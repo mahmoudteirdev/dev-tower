@@ -138,6 +138,7 @@ model Project {
   environments  Environment[]
   resourceLinks ProjectResourceLink[]
   backupJobs    BackupJob[]
+  events        ProjectEvent[]
 
   @@unique([userId, slug])
   @@map("dt_project")
@@ -295,4 +296,22 @@ model SecurityEvent {
 
   @@index([userId, createdAt])
   @@map("dt_security_event")
+}
+
+/// Project history: who changed what, from which device, with a short
+/// fingerprint (first and last 4 hex of the value's SHA-256). Never values.
+model ProjectEvent {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  actor       String // user name, "Dev Tower"
+  via         String // "web · Passkey", "dt CLI · MacBook", "nightly job"
+  kind        String // ENV | BACKUP | SECURITY
+  what        String
+  environment String?
+  fingerprint String?
+  createdAt   DateTime @default(now())
+
+  @@index([projectId, createdAt])
+  @@map("dt_project_event")
 }

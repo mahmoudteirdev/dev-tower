@@ -2,6 +2,7 @@ import { encryptSecret, redactEnvValue, sha256Hex } from "@dev-tower/core";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/db";
+import { fingerprint } from "@/lib/workspace";
 import {
   requireEnforcedSecurity,
   securityErrorResponse,
@@ -39,19 +40,22 @@ const UpsertProjectSchema = z.object({
     .default([]),
 });
 
-async function resolveUserId(request: Request): Promise<string> {
+const VIA: Record<string, string> = { CLI: "dt CLI", MCP: "MCP", MOBILE: "mobile" };
+
+/** Who is calling: a device token (CLI, MCP, mobile) or a signed-in web session. */
+async function resolveCaller(request: Request) {
   const authHeader = request.headers.get("authorization");
   if (authHeader?.startsWith("Bearer ")) {
     const token = await verifyDeviceBearerToken(authHeader);
-    return token.userId;
+    return { userId: token.userId, actor: token.user.name, via: `${VIA[token.kind] ?? token.kind} · ${token.label}` };
   }
   const { user } = await requireEnforcedSecurity(request.headers);
-  return user.id;
+  return { userId: user.id, actor: user.name, via: "web" };
 }
 
 export async function GET(request: Request) {
   try {
-    const userId = await resolveUserId(request);
+    const { userId } = await resolveCaller(request);
     const projects = await prisma.project.findMany({
       where: { userId },
       include: {
@@ -89,7 +93,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const userId = await resolveUserId(request);
+    const { userId, actor, via } = await resolveCaller(request);
     const body = UpsertProjectSchema.parse(await request.json());
     const masterKey = process.env.VAULT_MASTER_KEY;
     if (!masterKey && body.envEntries.length > 0) {
@@ -174,19 +178,37 @@ export async function POST(request: Request) {
           envCache.set(entry.environment, envId);
         }
 
+        const where = { environmentId_key: { environmentId: envId, key: entry.key } };
+        const valueHash = sha256Hex(entry.value);
+        const before = await prisma.encryptedSecret.findUnique({ where, select: { valueHash: true } });
+        if (before?.valueHash === valueHash) continue;
+
         await prisma.encryptedSecret.upsert({
-          where: { environmentId_key: { environmentId: envId, key: entry.key } },
+          where,
           create: {
             environmentId: envId,
             key: entry.key,
             encryptedVal: encryptSecret(entry.value, masterKey),
-            valueHash: sha256Hex(entry.value),
+            valueHash,
             redactedView: redactEnvValue(entry.key, entry.value),
           },
           update: {
             encryptedVal: encryptSecret(entry.value, masterKey),
-            valueHash: sha256Hex(entry.value),
+            valueHash,
             redactedView: redactEnvValue(entry.key, entry.value),
+          },
+        });
+
+        // History: who changed which key, with fingerprints only.
+        await prisma.projectEvent.create({
+          data: {
+            projectId: project.id,
+            actor,
+            via,
+            kind: "ENV",
+            what: `${before ? "Changed" : "Added"} ${entry.key}`,
+            environment: entry.environment,
+            fingerprint: before ? `${fingerprint(before.valueHash)} → ${fingerprint(valueHash)}` : `new · ${fingerprint(valueHash)}`,
           },
         });
       }

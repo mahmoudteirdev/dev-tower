@@ -196,5 +196,5 @@ export async function requireStepUp(headers: Headers, action: string, proof: unk
   const ctx = { userId: access.user.id, sessionId: access.session.id, action, headers };
   if (parsed.data.method === "totp") await verifyTotpCode(ctx, parsed.data.code);
   else await verifyPasskeyProof(ctx, parsed.data.challengeId, parsed.data.response);
-  return access;
+  return { ...access, method: parsed.data.method };
 }

@@ -115,6 +115,7 @@ export async function verifyDeviceBearerToken(
         select: {
           id: true,
           email: true,
+          name: true,
           twoFactorEnabled: true,
           recoveryCodesSavedAt: true,
           _count: { select: { passkeys: true } },

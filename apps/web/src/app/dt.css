@@ -284,3 +284,11 @@ dialog.ui-cmdk[open] { display: flex; }
 /* Auth (Step 3): a label for a field that isn't a single <label>ed input (the OTP group), and a button that reads as a link. */
 .dt-field-label { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .02em; color: var(--ink-muted); }
 .ui-linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--beacon-ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
+/* Step 5: Command Center and project workspace */
+.ui-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-cell-link { display: inline-block; max-width: 28ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; color: var(--ink); text-decoration: none; }
+.ui-cell-link:hover, .ui-cell-link:focus-visible { text-decoration: underline; }
+.ui-due { padding: var(--space-2) var(--space-1); border-bottom: 1px solid var(--line); }
+.ui-due:last-child { border-bottom: 0; }
+.dt-diff-value { display: inline-block; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; color: var(--ink); }

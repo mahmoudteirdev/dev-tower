@@ -16,7 +16,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 import { Badge, Button, WorkspaceSwitcher } from "@/components/ui";
-import { DEMO_ACCOUNT, DEMO_PROJECTS } from "@/lib/mock-workspace";
+import { DEMO_ACCOUNT } from "@/lib/mock-workspace";
 import { CommandPalette, type Command } from "./CommandPalette";
 import { CopilotDrawer } from "./CopilotDrawer";
 
@@ -38,8 +38,7 @@ const NAV: NavItem[] = [
   { href: "/settings/security", label: "Settings", icon: Settings, section: "/settings" },
 ];
 
-const COMMANDS: Command[] = [
-  ...[
+const GO_TO: Command[] = [
     ["Command Center", "/"],
     ["Dependency graph", "/graph"],
     ["All projects", "/projects"],
@@ -51,15 +50,7 @@ const COMMANDS: Command[] = [
     ["Team & workspaces", "/settings/team"],
     ["Billing", "/settings/billing"],
     ["Account settings", "/settings/account"],
-  ].map(([label, href]) => ({ group: "Go to", label: label!, href: href!, kind: "go" as const })),
-  ...DEMO_PROJECTS.map((p) => ({
-    group: "Projects",
-    label: p.name,
-    href: `/projects/${p.id}`,
-    hint: p.healthStatus,
-    kind: "project" as const,
-  })),
-];
+].map(([label, href]) => ({ group: "Go to", label: label!, href: href!, kind: "go" as const }));
 
 function isActive(pathname: string, item: NavItem) {
   const base = item.section ?? item.href;
@@ -67,8 +58,8 @@ function isActive(pathname: string, item: NavItem) {
 }
 
 /** Page name for the top bar: the palette's label for the route, else the path itself. */
-function pageName(pathname: string) {
-  return COMMANDS.find((c) => c.kind === "go" && c.href === pathname)?.label ?? pathname;
+function pageName(commands: Command[], pathname: string) {
+  return commands.find((c) => c.href === pathname)?.label ?? pathname;
 }
 
 function initials(name: string, email: string) {
@@ -79,6 +70,8 @@ function initials(name: string, email: string) {
 
 export interface AppShellProps {
   account: { name: string; email: string };
+  /** The user's projects, for the palette. */
+  projects?: { name: string; slug: string }[];
   /**
    * Below AAL2 (the security gate): nav items show but are locked, and the
    * top bar carries only `status` instead of search, Copilot and account.
@@ -94,8 +87,12 @@ export interface AppShellProps {
  * 900px the sidebar becomes a scrollable strip (dt.css). Rendered once by the
  * (app) layout so Copilot keeps its chat across pages; pages add a PageHeader.
  */
-export function AppShell({ account, locked, status, children }: AppShellProps) {
+export function AppShell({ account, projects = [], locked, status, children }: AppShellProps) {
   const pathname = usePathname();
+  const commands: Command[] = [
+    ...GO_TO,
+    ...projects.map((p) => ({ group: "Projects", label: p.name, href: `/projects/${p.slug}`, kind: "project" as const })),
+  ];
   const [copilotOpen, setCopilotOpen] = useState(false);
   const copilotButton = useRef<HTMLButtonElement>(null);
 
@@ -149,9 +146,9 @@ export function AppShell({ account, locked, status, children }: AppShellProps) {
       <div className="ui-main">
         <header className="ui-top">
           <span className="t-sm c-muted" aria-current="page">
-            {pageName(pathname)}
+            {pageName(commands, pathname)}
           </span>
-          {!locked && <CommandPalette commands={COMMANDS} />}
+          {!locked && <CommandPalette commands={commands} />}
           <span className="ui-grow" />
           {locked ? (
             status
