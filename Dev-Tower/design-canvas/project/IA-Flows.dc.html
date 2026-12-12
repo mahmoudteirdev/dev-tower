@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seven core user flows</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="doc" style="width: 1440px; min-height: 1860px">
+  <header class="ui-col" style="gap: 12px">
+    <div class="doc-kicker"><span class="t-codesm c-muted">Stage 2 · 2 of 3</span><span class="dt-badge dt-badge-plain dt-badge-beacon">FLOWS</span></div>
+    <h1 class="t-display">Seven core user flows</h1>
+    <div class="ui-row ui-wrap" style="gap: 16px">
+      <span class="ui-row t-sm c-muted"><span style="width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface)"></span>Step</span>
+      <span class="ui-row t-sm c-muted"><span style="width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--vault); background: var(--vault-soft)"></span>Gate or step-up</span>
+      <span class="ui-row t-sm c-muted"><span style="width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--danger); background: var(--danger-soft)"></span>Failure path</span>
+      <span class="ui-row t-sm c-muted"><span style="width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--ok); background: var(--surface)"></span>End state</span>
+    </div>
+  </header>
+
+  <sc-for list="{{flows}}" as="f" hint-placeholder-count="7">
+    <section class="ui-col" style="gap: 10px">
+      <div class="ui-row" style="gap: 12px">
+        <span class="t-codesm c-beacon">{{f.n}}</span>
+        <h2 class="t-heading">{{f.title}}</h2>
+        <span class="t-sm c-muted">{{f.where}}</span>
+      </div>
+      <div class="flow">
+        <sc-for list="{{f.steps}}" as="s" hint-placeholder-count="6">
+          <sc-if value="{{s.notFirst}}" hint-placeholder-val="{{ true }}">
+            <div class="flow-arrow"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></div>
+          </sc-if>
+          <div class="flow-step {{s.cls}}">
+            <span class="t-sm" style="font-weight: 600">{{s.t}}</span>
+            <span class="t-sm c-muted" style="overflow-wrap: anywhere">{{s.d}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const K = { s: '', g: 'is-gate', f: 'is-fail', e: 'is-end' };
+    const mk = (n, title, where, steps) => ({ n, title, where, steps: steps.map((x, i) => ({ t: x[1], d: x[2], cls: K[x[0]], notFirst: i > 0 })) });
+    return { flows: [
+      mk('01', 'Sign up → mandatory enrollment → unlock', 'Web · /onboarding/security', [
+        ['s', 'Create account', 'Email + verify link. Session starts at AAL1.'],
+        ['g', 'Redirected to the gate', 'Every route returns /onboarding/security. Nav shows locked.'],
+        ['g', 'Enroll Passkey', 'WebAuthn prompt. Name the device: “MacBook Pro”.'],
+        ['g', 'Set up 2FA TOTP', 'Scan QR, enter the 6-digit code from the app.'],
+        ['g', 'Save recovery codes', '10 single-use codes. Download or copy, then confirm.'],
+        ['f', 'Wrong code', '5 tries, then a 30 s cooldown. Passkey cancel keeps you on step 1.'],
+        ['e', 'AAL2 reached', 'Gate lifts; Command Center opens with an empty-state scan prompt.']
+      ]),
+      mk('02', 'Step-up verification before a risky action', 'Web + mobile · modal', [
+        ['s', 'Trigger', 'Reveal a value, restore a database or create an MCP token.'],
+        ['g', 'Step-up dialog', 'Names the action and object: “Reveal DATABASE_URL in acme-prod”.'],
+        ['g', 'Prove it', 'Touch Passkey, or enter a 6-digit TOTP.'],
+        ['f', '3 failed attempts', 'Dialog locks for 60 s. Attempt is written to the audit log.'],
+        ['e', 'Action runs once', 'One step-up, one action. Revealed values re-mask after 30 s.']
+      ]),
+      mk('03', 'Mobile device pairing', 'Web › Settings › Devices → Mobile', [
+        ['s', 'Show pairing QR', 'Web shows a QR that expires in 120 s.'],
+        ['s', 'Scan on phone', 'App sends the pairing code with its device key.'],
+        ['g', 'Server checks AAL2', 'Passkey and TOTP must both be enrolled.'],
+        ['f', 'Hard rejection', '“Pairing blocked. Finish Passkey + 2FA on the web first.” No retry until fixed.'],
+        ['g', 'Bind biometrics', 'FaceID / TouchID unlocks the vault on this device.'],
+        ['e', 'Paired', 'Opens Pulse. Device appears in Settings › Devices, revocable.']
+      ]),
+      mk('04', 'Discover projects and inspect shared DB hosts', 'CLI dt scan → Web /graph', [
+        ['s', 'Run dt scan', 'Inside a projects folder.'],
+        ['s', 'Read config files', 'package.json, .env*, prisma/schema.prisma, .vercel/project.json, wrangler.toml'],
+        ['s', 'Build the graph', 'Project → Hosting → Database → Service.'],
+        ['f', 'Shared host found', 'Two projects point to the same Neon host. Danger alert raised.'],
+        ['s', 'Click the database', 'Connected projects highlight; details drawer opens.'],
+        ['e', 'Resolve', 'Mark as intentional, or open the project’s env to split hosts.']
+      ]),
+      mk('05', 'Diff .env.local vs production and catch .gitignore leaks', 'Web · /projects/[id] › Env matrix', [
+        ['s', 'Open Env matrix', 'Local, preview, production and .env.example side by side, masked.'],
+        ['s', 'Read the flags', 'Differs, Missing, Only local. Keys only, never values.'],
+        ['f', 'Leak detected', '.env.local is not in .gitignore. Danger alert with the fix.'],
+        ['g', 'Reveal to compare', 'Optional. Needs step-up; auto re-masks in 30 s.'],
+        ['e', 'Fixed', 'Re-scan clears the alert and the drift count.']
+      ]),
+      mk('06', 'Encrypted backup to AWS S3 and Google Drive, then a restore drill', 'Web · /backups', [
+        ['s', 'Run backup', 'Scheduled or “Run backup now”.'],
+        ['s', 'Local pipeline', 'Dump → gzip → AES-256-GCM → SHA-256, before any upload.'],
+        ['s', 'Upload + verify', 'AWS S3 and Google Drive; hash checked at each destination.'],
+        ['f', 'Hash mismatch', 'Run marked Failed; alert on web and mobile; retry.'],
+        ['g', 'Start restore drill', 'Into a scratch branch. Type the project name, then step-up.'],
+        ['e', 'Drill passed', 'Row counts and checksums match. Badge: Verified.']
+      ]),
+      mk('07', 'Ask the Copilot and use the MCP hub with secrets redacted', 'Web drawer · Mobile AI · MCP clients', [
+        ['s', 'Ask a question', '“Why did last night’s acme-prod backup fail?”'],
+        ['g', 'Secret Redactor', 'Values become [REDACTED:DATABASE_URL] before any LLM call.'],
+        ['s', 'Answer with sources', 'Cites the job log and file it read. Badge: Secrets redacted · 0 sent.'],
+        ['s', 'MCP client call', 'Claude, Antigravity or Cursor calls backup.status.'],
+        ['e', 'Audited', 'Returns keys, hosts and statuses only. One audit row per call.']
+      ])
+    ] };
+  }
+}
+</script>
+</body>
+</html>

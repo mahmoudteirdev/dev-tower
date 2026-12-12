@@ -1,0 +1,20 @@
+<!-- @dsCard group="Backups" height=260 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BackupRun — preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+</head>
+<body>
+<div style="padding:var(--space-4)"><div class="dt-panel">
+<div class="dt-panel-head"><span class="dt-panel-title">Backups · acme-prod</span><button class="dt-btn dt-btn-sm dt-btn-primary">Run backup</button></div>
+<div class="dt-run"><div class="dt-run-title"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg>Nightly · 2026-12-08 02:00 UTC</div><span class="dt-badge dt-badge-ok">Verified</span>
+<div class="dt-pipeline"><span class="dt-pipe is-done"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>pg_dump</span><span class="dt-pipe-sep">→</span><span class="dt-pipe is-done"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>zstd</span><span class="dt-pipe-sep">→</span><span class="dt-pipe is-done"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>AES-256-GCM</span><span class="dt-pipe-sep">→</span><span class="dt-pipe is-done"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>SHA-256</span><span class="dt-pipe-sep">→</span><span class="dt-pipe is-done"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>S3</span><span class="dt-pipe is-done"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Google Drive</span></div>
+<div class="dt-run-meta"><span>1.4 GiB → 212 MiB</span><span>sha256:9f2c…e41a</span><span>drill passed 6 h ago</span></div></div>
+<div class="dt-run"><div class="dt-run-title"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg>On demand · 2026-12-07 18:41 UTC</div><span class="dt-badge dt-badge-danger">Failed</span>
+<div class="dt-pipeline"><span class="dt-pipe is-done"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>pg_dump</span><span class="dt-pipe-sep">→</span><span class="dt-pipe is-done"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>zstd</span><span class="dt-pipe-sep">→</span><span class="dt-pipe is-done"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>AES-256-GCM</span><span class="dt-pipe-sep">→</span><span class="dt-pipe is-done"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>SHA-256</span><span class="dt-pipe-sep">→</span><span class="dt-pipe is-failed">S3 · 403 AccessDenied</span></div>
+<div class="dt-run-meta"><span>Local copy kept, encrypted</span><span>Ask Copilot why</span></div></div>
+</div></div>
+</body>
+</html>

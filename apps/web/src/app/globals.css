@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@import "@dev-tower/design-tokens/tokens.css";
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-bg-canvas);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

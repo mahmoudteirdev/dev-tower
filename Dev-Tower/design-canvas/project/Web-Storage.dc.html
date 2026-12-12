@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings · Storage</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ui-shell" style="min-height: 1000px; position: relative; overflow: hidden">
+<a class="ui-skip" href="#main">Skip to content</a>
+<nav class="ui-side" aria-label="Primary">
+<div class="ui-brand"><span class="ui-brand-mark"></span>Dev Tower</div>
+<a class="ui-nav" href="Web-Team.dc.html" aria-label="Workspace: Personal. Switch workspace" style="height: 48px; border: 1px solid var(--line); margin-bottom: 8px; color: var(--ink)"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 6px; background: var(--surface-raised); border: 1px solid var(--line-control); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none">M</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25"><span class="t-sm" style="font-weight: 500">Personal</span><span class="c-muted" style="font-size: 12px">Studio · 3 workspaces</span></span><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></a>
+<a class="ui-nav" href="Web-CommandCenter.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><span>Overview</span></a>
+<a class="ui-nav" href="Web-Graph.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg><span>Graph</span></a>
+<a class="ui-nav" href="Web-Projects.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>Projects</span></a>
+<a class="ui-nav" href="Web-Backups.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><span>Backups</span></a>
+<a class="ui-nav" href="Web-Costs.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Costs</span></a>
+<a class="ui-nav" href="Web-MCP.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>MCP</span></a>
+<a class="ui-nav is-active" href="Web-MCP.dc.html" aria-current="page"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg><span>Settings</span></a>
+</nav>
+<div class="ui-main" id="main">
+<div class="ui-top">
+<span class="t-sm c-muted">Settings / Storage</span>
+<dc-import name="CmdK" hint-size="300px,36px"></dc-import>
+<span style="flex: 1"></span>
+<span class="dt-badge dt-badge-ok"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>AAL2</span><span aria-label="Account mahmoud" style="width: 28px; height: 28px; border-radius: 999px; background: var(--surface-raised); border: 1px solid var(--line-control); display: grid; place-items: center; font-size: 12px; font-weight: 600">MD</span>
+</div>
+<main class="ui-content">
+  <div class="ui-col" style="gap: 2px"><h1 class="t-title">Settings</h1><span class="t-sm c-muted">Where encrypted backups are stored. Files are encrypted on your side before upload.</span></div>
+  <nav class="ui-tabs" aria-label="Settings"><a class="ui-tab" href="Web-MCP.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Security</a><a class="ui-tab is-active" href="Web-Storage.dc.html" style="display: inline-flex; align-items: center; text-decoration: none" aria-current="page">Storage</a><a class="ui-tab" href="Web-AI.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">AI providers</a><a class="ui-tab" href="Web-Team.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Team</a><a class="ui-tab" href="Web-Billing.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Billing</a><a class="ui-tab" href="Web-Account.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Account</a></nav>
+  <sc-if value="{{driveExpired}}" hint-placeholder-val="{{ true }}"><div class="dt-alert dt-alert-danger"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16h.01"/><path d="M12 8v4"/><path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"/></svg><div><div class="dt-alert-title">Google Drive access expired on 2026-12-07</div><div class="dt-alert-body">1 backup is waiting to upload. Reconnect to resume; nothing is lost while S3 keeps working.</div></div><button type="button" class="dt-btn dt-btn-sm dt-btn-primary" onClick="{{reconnect}}">{{reconnectLabel}}</button></div></sc-if>
+  <div class="dt-alert dt-alert-vault"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><div><div class="dt-alert-title">Save your Recovery Kit</div><div class="dt-alert-body">Backups are encrypted with a key only you hold. Without the kit, losing your account means losing every backup.</div></div><a class="dt-btn dt-btn-sm dt-btn-vault" href="Web-RecoveryKit.dc.html">Create kit</a></div>
+  <div class="ui-grid2">
+    <section class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">AWS S3</h2><span class="dt-badge dt-badge-ok">CONNECTED</span></div>
+      <dl style="display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 10px 12px; margin: 0; padding: 16px" class="t-sm">
+        <dt class="c-muted">Bucket</dt><dd style="margin: 0"><code class="dt-code">dt-backups-mahmoud</code></dd>
+        <dt class="c-muted">Region</dt><dd style="margin: 0"><code class="dt-code">eu-central-1</code></dd>
+        <dt class="c-muted">Access key</dt><dd style="margin: 0"><span class="dt-secret-value" style="display: inline-flex">AKIA••••••••</span></dd>
+        <dt class="c-muted">Stored</dt><dd style="margin: 0" class="t-code">14 snapshots · 18.2 GiB</dd>
+        <dt class="c-muted">Last test</dt><dd style="margin: 0">{{s3Test}}</dd>
+      </dl>
+      <div class="ui-row" style="padding: 0 16px 16px"><button type="button" class="dt-btn dt-btn-sm" onClick="{{testS3}}">Test upload</button><button type="button" class="dt-btn dt-btn-sm dt-btn-vault"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Replace keys</button></div>
+    </section>
+    <section class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">Google Drive</h2><span class="dt-badge {{driveBadge}}">{{driveStatus}}</span></div>
+      <dl style="display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 10px 12px; margin: 0; padding: 16px" class="t-sm">
+        <dt class="c-muted">Account</dt><dd style="margin: 0">mahmoud@dev.example</dd>
+        <dt class="c-muted">Folder</dt><dd style="margin: 0"><code class="dt-code">Drive › Dev Tower Backups</code></dd>
+        <dt class="c-muted">Access</dt><dd style="margin: 0">Only files Dev Tower creates</dd>
+        <dt class="c-muted">Stored</dt><dd style="margin: 0" class="t-code">13 snapshots · 16.8 GiB</dd>
+      </dl>
+      <div class="ui-row" style="padding: 0 16px 16px"><button type="button" class="dt-btn dt-btn-sm" onClick="{{reconnect}}">Reconnect</button><button type="button" class="dt-btn dt-btn-sm dt-btn-ghost">Disconnect</button></div>
+    </section>
+  </div>
+  <section class="dt-panel">
+    <div class="dt-panel-head"><h2 class="dt-panel-title">Schedule and retention</h2></div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; padding: 16px">
+      <div class="dt-field"><label>Schedule</label><div class="ui-row" role="group" aria-label="Schedule"><sc-for list="{{sched}}" as="x" hint-placeholder-count="3"><button type="button" class="ui-chip {{x.on}}" onClick="{{x.pick}}">{{x.label}}</button></sc-for></div></div>
+      <div class="dt-field"><label>Keep</label><div class="ui-row" role="group" aria-label="Retention"><sc-for list="{{keep}}" as="x" hint-placeholder-count="3"><button type="button" class="ui-chip {{x.on}}" onClick="{{x.pick}}">{{x.label}}</button></sc-for></div></div>
+      <div class="dt-field"><label>Restore drills</label><span class="t-sm">Monthly, into a scratch branch · <span class="c-ok">4 / 4 passed</span></span></div>
+    </div>
+    <div class="ui-row t-sm c-muted" style="padding: 0 16px 16px">Encryption: AES-256-GCM on your side, key held in your vault. Storage providers only ever see ciphertext.</div>
+  </section>
+</main>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { drive: 'expired', s3: 'idle', sched: 'Nightly', keep: '30 days' }; }
+renderVals() {
+  const s = this.state;
+  return {
+    driveExpired: s.drive !== 'ok', driveBadge: s.drive === 'ok' ? 'dt-badge-ok' : 'dt-badge-danger', driveStatus: s.drive === 'ok' ? 'CONNECTED' : 'EXPIRED',
+    reconnectLabel: s.drive === 'busy' ? 'Waiting for Google…' : 'Reconnect Google Drive',
+    reconnect: () => { if (s.drive === 'busy') return; this.setState({ drive: 'busy' }); setTimeout(() => this.setState({ drive: 'ok' }), 1500); },
+    s3Test: s.s3 === 'idle' ? 'Passed 2 h ago' : s.s3 === 'busy' ? 'Uploading 1 KiB test file…' : 'Passed just now · read back and verified',
+    testS3: () => { this.setState({ s3: 'busy' }); setTimeout(() => this.setState({ s3: 'done' }), 1200); },
+    sched: ['Hourly', 'Nightly', 'Weekly'].map((label) => ({ label, on: s.sched === label ? 'is-on' : '', pick: () => this.setState({ sched: label }) })),
+    keep: ['7 days', '30 days', '90 days'].map((label) => ({ label, on: s.keep === label ? 'is-on' : '', pick: () => this.setState({ keep: label }) }))
+  };
+}
+
+}
+</script>
+</body>
+</html>

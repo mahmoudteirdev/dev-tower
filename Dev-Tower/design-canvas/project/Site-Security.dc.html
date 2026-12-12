@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dev Tower · How we protect your data</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.s-wrap{max-width:1200px;margin:0 auto;padding:0 24px;box-sizing:border-box;width:100%}
+.s-nav{display:flex;align-items:center;gap:24px;height:64px;flex-wrap:wrap}
+.s-nav a{color:var(--ink-muted);text-decoration:none;font-size:14px}
+.s-nav a:hover{color:var(--ink)}
+.s-h1{font-size:clamp(36px,5vw,64px);line-height:1.05;font-weight:600;letter-spacing:-0.03em;margin:0;text-wrap:balance}
+.s-h2{font-size:clamp(26px,3vw,36px);line-height:1.15;font-weight:600;letter-spacing:-0.02em;margin:0;text-wrap:balance}
+.s-lead{font-size:18px;line-height:28px;color:var(--ink-muted);margin:0;max-width:640px;text-wrap:pretty}
+.s-sec{padding:72px 0;border-top:1px solid var(--line)}
+.s-grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px}
+.s-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.s-eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;color:var(--beacon-ink);text-transform:uppercase}
+</style>
+</helmet>
+<div style="background: var(--bg); color: var(--ink); font-family: var(--font-sans)">
+<header style="border-bottom: 1px solid var(--line)"><div class="s-wrap s-nav">
+  <a class="ui-row" href="Site-Landing.dc.html" style="gap: 10px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 16px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 64 64" style="display: block; flex: none"><rect x="26" y="4" width="12" height="12" rx="3" fill="var(--beacon)"/><path d="M19 10h-6M45 10h6" stroke="var(--beacon)" stroke-width="3" stroke-linecap="round"/><rect x="22" y="22" width="20" height="9" rx="2.5" fill="var(--ink)"/><rect x="16" y="35" width="32" height="9" rx="2.5" fill="var(--ink)"/><rect x="10" y="48" width="44" height="11" rx="2.5" fill="var(--ink)"/></svg>Dev Tower</a>
+  <nav aria-label="Site" class="ui-row" style="gap: 24px"><a href="Site-Landing.dc.html">Product</a><a href="Site-Security.dc.html" aria-current="page" style="color: var(--ink)">Security</a><a href="Site-Pricing.dc.html">Pricing</a><a href="Site-Docs.dc.html">Docs</a></nav>
+  <span style="flex: 1"></span>
+  <a href="Auth-SignIn.dc.html">Sign in</a>
+  <a class="dt-btn dt-btn-primary" href="Auth-SignIn.dc.html" style="color: var(--on-beacon)">Start free</a>
+</div></header>
+<main id="main">
+  <section style="padding: 80px 0 48px"><div class="s-wrap ui-col" style="gap: 16px; max-width: 900px; margin: 0 auto">
+    <span class="s-eyebrow">Security</span>
+    <h1 class="s-h1" style="font-size: clamp(34px, 4.5vw, 56px)">We built Dev Tower so we can’t read your secrets.</h1>
+    <p class="s-lead">You’re trusting us with the keys to everything you’ve built. Here’s exactly what that means, in plain words.</p>
+  </div></section>
+  <section class="s-sec"><div class="s-wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 40px">
+    <div class="ui-col" style="gap: 8px"><h2 class="s-h2" style="font-size: 26px">What we can see</h2><span class="t-sm c-muted">Enough to draw your map and send alerts.</span><ul style="list-style: none; padding: 0; margin: 8px 0 0"><li class="ui-row" style="gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line)"><span class="c-muted" style="font-weight: 600">○</span><span class="t-body">Project, host and database names</span></li><li class="ui-row" style="gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line)"><span class="c-muted" style="font-weight: 600">○</span><span class="t-body">Env key names (e.g. DATABASE_URL), never values</span></li><li class="ui-row" style="gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line)"><span class="c-muted" style="font-weight: 600">○</span><span class="t-body">Statuses, sizes and timestamps</span></li><li class="ui-row" style="gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line)"><span class="c-muted" style="font-weight: 600">○</span><span class="t-body">Who did what, from which device</span></li></ul></div>
+    <div class="ui-col" style="gap: 8px"><h2 class="s-h2" style="font-size: 26px">What we can’t see</h2><span class="t-sm c-muted">Not our staff, not a court order, not an attacker who gets our database.</span><ul style="list-style: none; padding: 0; margin: 8px 0 0"><li class="ui-row" style="gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line)"><span class="c-ok" style="font-weight: 600">●</span><span class="t-body">Any secret value, in any environment</span></li><li class="ui-row" style="gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line)"><span class="c-ok" style="font-weight: 600">●</span><span class="t-body">The contents of your backups</span></li><li class="ui-row" style="gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line)"><span class="c-ok" style="font-weight: 600">●</span><span class="t-body">Your Recovery Kit words</span></li><li class="ui-row" style="gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line)"><span class="c-ok" style="font-weight: 600">●</span><span class="t-body">Your secrets in AI prompts: they’re redacted first</span></li></ul></div>
+  </div></section>
+  <section class="s-sec"><div class="s-wrap ui-col" style="gap: 24px">
+    <h2 class="s-h2">How a secret travels</h2>
+    <div class="ui-row ui-wrap" style="gap: 12px; align-items: stretch"><div class="s-card" style="flex: 1 1 220px"><span class="s-eyebrow">Step 1</span><span class="t-sub">On your machine</span><span class="t-sm c-muted">The CLI or backup worker reads the value or dumps the database.</span></div><span class="c-subtle" aria-hidden="true" style="align-self: center; font-size: 20px">→</span><div class="s-card" style="flex: 1 1 220px"><span class="s-eyebrow">Step 2</span><span class="t-sub">Encrypted there</span><span class="t-sm c-muted">AES-256-GCM with a key derived from your account, which only you can unlock.</span></div><span class="c-subtle" aria-hidden="true" style="align-self: center; font-size: 20px">→</span><div class="s-card" style="flex: 1 1 220px"><span class="s-eyebrow">Step 3</span><span class="t-sub">Stored as ciphertext</span><span class="t-sm c-muted">In Dev Tower for secrets; in your own S3 and Drive for backups.</span></div><span class="c-subtle" aria-hidden="true" style="align-self: center; font-size: 20px">→</span><div class="s-card" style="flex: 1 1 220px"><span class="s-eyebrow">Step 4</span><span class="t-sub">Opened only by you</span><span class="t-sm c-muted">After Passkey or 2FA, for 30 seconds, then hidden again.</span></div></div>
+  </div></section>
+  <section class="s-sec"><div class="s-wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 40px">
+    <div class="ui-col" style="gap: 12px"><h2 class="s-h2">Proof before power</h2><p class="s-lead">Every account needs a Passkey and a 2FA app before anything opens. Then, anything that adds access or weakens security asks again: revealing a value, restoring a database, creating an AI token, removing a Passkey. Taking access away stays one click, so you can cut off a lost device fast.</p></div>
+    <div class="ui-col" style="gap: 12px"><h2 class="s-h2">AI without the leak</h2><p class="s-lead">The assistant uses your own model key. Before any request leaves, every value from your vault and anything shaped like a secret becomes <span class="dt-redact">[REDACTED]</span>. AI agents connecting through MCP get names and statuses only, and every call is logged for you to read.</p></div>
+  </div></section>
+  <section class="s-sec"><div class="s-wrap ui-col" style="gap: 24px">
+    <h2 class="s-h2">When things go wrong</h2>
+    <div class="s-grid3"><div class="s-card"><span class="t-sub">You lose your phone</span><span class="t-sm c-muted">Revoke it from any browser in one click. It can’t open the vault without Face ID and your 2FA code.</span></div><div class="s-card"><span class="t-sub">You lose your Passkey</span><span class="t-sm c-muted">Sign in with a recovery code, then enroll a new one. Other sessions end.</span></div><div class="s-card"><span class="t-sub">You lose everything</span><span class="t-sm c-muted">We wait 72 hours and confirm through two email addresses before letting anyone back in.</span></div><div class="s-card"><span class="t-sub">Dev Tower disappears</span><span class="t-sm c-muted">Your backups are files in your own storage. Your Recovery Kit and the free dt CLI decrypt them without us.</span></div><div class="s-card"><span class="t-sub">A key leaks into Git</span><span class="t-sm c-muted">We find it in history, walk you through rotating it, and prove the old key is dead.</span></div></div>
+  </div></section>
+  <section class="s-sec"><div class="s-wrap ui-row ui-wrap" style="gap: 24px; justify-content: space-between">
+    <div class="ui-col" style="gap: 8px"><h2 class="s-h2" style="font-size: 26px">Found a vulnerability?</h2><span class="t-body c-muted">Email <code class="dt-code">security@devtower.app</code>. We reply within one business day.</span></div>
+    <a class="dt-btn dt-btn-touch" href="Site-Disclosure.dc.html" style="padding: 0 20px">Read our disclosure policy</a>
+  </div></section>
+</main>
+<footer style="border-top: 1px solid var(--line); padding: 40px 0"><div class="s-wrap ui-row ui-wrap" style="gap: 24px">
+  <span class="ui-row" style="gap: 8px; font-weight: 600"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 64 64" style="display: block; flex: none"><rect x="26" y="4" width="12" height="12" rx="3" fill="var(--beacon)"/><path d="M19 10h-6M45 10h6" stroke="var(--beacon)" stroke-width="3" stroke-linecap="round"/><rect x="22" y="22" width="20" height="9" rx="2.5" fill="var(--ink)"/><rect x="16" y="35" width="32" height="9" rx="2.5" fill="var(--ink)"/><rect x="10" y="48" width="44" height="11" rx="2.5" fill="var(--ink)"/></svg> Dev Tower</span>
+  <span class="t-sm c-muted">The control tower for your side projects.</span>
+  <span style="flex: 1"></span>
+  <a class="t-sm" href="Site-Security.dc.html">Security</a><a class="t-sm" href="Site-Pricing.dc.html">Pricing</a><a class="t-sm" href="Site-Status.dc.html">Status</a><a class="t-sm" href="Site-Privacy.dc.html">Privacy</a>
+</div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

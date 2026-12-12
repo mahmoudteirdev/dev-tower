@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings · AI providers</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ui-shell" style="min-height: 900px; position: relative; overflow: hidden">
+<a class="ui-skip" href="#main">Skip to content</a>
+<nav class="ui-side" aria-label="Primary">
+<div class="ui-brand"><span class="ui-brand-mark"></span>Dev Tower</div>
+<a class="ui-nav" href="Web-Team.dc.html" aria-label="Workspace: Personal. Switch workspace" style="height: 48px; border: 1px solid var(--line); margin-bottom: 8px; color: var(--ink)"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 6px; background: var(--surface-raised); border: 1px solid var(--line-control); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none">M</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25"><span class="t-sm" style="font-weight: 500">Personal</span><span class="c-muted" style="font-size: 12px">Studio · 3 workspaces</span></span><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></a>
+<a class="ui-nav" href="Web-CommandCenter.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><span>Overview</span></a>
+<a class="ui-nav" href="Web-Graph.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg><span>Graph</span></a>
+<a class="ui-nav" href="Web-Projects.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>Projects</span></a>
+<a class="ui-nav" href="Web-Backups.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><span>Backups</span></a>
+<a class="ui-nav" href="Web-Costs.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Costs</span></a>
+<a class="ui-nav" href="Web-MCP.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>MCP</span></a>
+<a class="ui-nav is-active" href="Web-MCP.dc.html" aria-current="page"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg><span>Settings</span></a>
+</nav>
+<div class="ui-main" id="main">
+<div class="ui-top">
+<span class="t-sm c-muted">Settings / AI providers</span>
+<dc-import name="CmdK" hint-size="300px,36px"></dc-import>
+<span style="flex: 1"></span>
+<span class="dt-badge dt-badge-ok"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>AAL2</span><span aria-label="Account mahmoud" style="width: 28px; height: 28px; border-radius: 999px; background: var(--surface-raised); border: 1px solid var(--line-control); display: grid; place-items: center; font-size: 12px; font-weight: 600">MD</span>
+</div>
+<main class="ui-content">
+  <div class="ui-row ui-wrap" style="justify-content: space-between; gap: 16px"><div class="ui-col" style="gap: 2px"><h1 class="t-title">Settings</h1><span class="t-sm c-muted">Bring your own model keys. Every request passes the Secret Redactor first.</span></div><span class="dt-badge dt-badge-vault">SECRETS REDACTED · ALWAYS ON</span></div>
+  <nav class="ui-tabs" aria-label="Settings"><a class="ui-tab" href="Web-MCP.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Security</a><a class="ui-tab" href="Web-Storage.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Storage</a><a class="ui-tab is-active" href="Web-AI.dc.html" style="display: inline-flex; align-items: center; text-decoration: none" aria-current="page">AI providers</a><a class="ui-tab" href="Web-Team.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Team</a><a class="ui-tab" href="Web-Billing.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Billing</a><a class="ui-tab" href="Web-Account.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Account</a></nav>
+  <section class="dt-panel">
+    <div class="dt-panel-head"><h2 class="dt-panel-title">Providers</h2><span class="t-sm c-muted">Keys are encrypted in your vault and never shown again</span></div>
+    <sc-for list="{{providers}}" as="p" hint-placeholder-count="3">
+      <div class="ui-row ui-wrap" style="padding: 12px 16px; border-bottom: 1px solid var(--line); gap: 16px">
+        <div class="ui-col" style="gap: 2px; width: 200px"><span class="t-sub">{{p.name}}</span><span class="t-sm c-muted">{{p.model}}</span></div>
+        <div style="flex: 1; min-width: 200px">
+          <sc-if value="{{p.hasKey}}" hint-placeholder-val="{{ true }}"><span class="dt-secret-value" style="display: inline-flex">{{p.prefix}}••••••••••••</span></sc-if>
+          <sc-if value="{{p.adding}}" hint-placeholder-val="{{ false }}"><input class="dt-input" style="width: 100%" type="password" placeholder="Paste API key" aria-label="{{p.aria}}"></sc-if>
+          <sc-if value="{{p.none}}" hint-placeholder-val="{{ false }}"><span class="t-sm c-muted">No key</span></sc-if>
+        </div>
+        <span class="dt-badge {{p.badge}}">{{p.status}}</span>
+        <label class="ui-row t-sm" style="min-height: 28px"><input type="radio" name="default-provider" checked="{{p.isDefault}}" onChange="{{p.setDefault}}" disabled="{{p.cantDefault}}" style="accent-color: var(--beacon)">Default</label>
+        <button type="button" class="dt-btn dt-btn-sm" onClick="{{p.act}}">{{p.actLabel}}</button>
+      </div>
+    </sc-for>
+  </section>
+  <div class="ui-grid2">
+    <section class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">Secret Redactor</h2><span class="dt-badge dt-badge-ok">ON</span></div>
+      <div class="ui-col" style="padding: 16px; gap: 10px">
+        <span class="t-sm">Before any request leaves Dev Tower, values from your vault, connection strings, tokens and anything matching 140+ secret formats are replaced with <span class="dt-redact">[REDACTED:KEY]</span>.</span>
+        <span class="t-sm c-muted">It can’t be turned off. Last 30 days: 412 requests, 1,906 values redacted, 0 sent.</span>
+      </div>
+    </section>
+    <section class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">Try the redactor</h2></div>
+      <div class="ui-col" style="padding: 16px; gap: 10px">
+        <pre class="dt-term" style="white-space: pre-wrap">{{sample}}</pre>
+        <div class="ui-row"><button type="button" class="dt-btn dt-btn-sm" onClick="{{toggleSample}}">{{sampleLabel}}</button><span class="t-sm c-muted">Sample text only, not from your vault</span></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { def: 'Claude', adding: null, keys: { Claude: true, Gemini: false, OpenAI: true }, redacted: true }; }
+renderVals() {
+  const s = this.state;
+  const meta = { Claude: ['Anthropic · claude-sonnet', 'sk-ant-'], Gemini: ['Google · gemini-pro', 'AIza'], OpenAI: ['OpenAI · gpt', 'sk-'] };
+  const providers = Object.keys(meta).map((name) => {
+    const has = s.keys[name], adding = s.adding === name;
+    return { name, model: meta[name][0], prefix: meta[name][1], hasKey: has && !adding, adding, none: !has && !adding, aria: name + ' API key',
+      badge: has ? 'dt-badge-ok' : '', status: has ? 'VERIFIED' : 'NOT SET', isDefault: s.def === name, cantDefault: !has,
+      setDefault: () => this.setState({ def: name }),
+      actLabel: adding ? 'Save key' : has ? 'Replace' : 'Add key',
+      act: () => adding ? this.setState({ adding: null, keys: { ...s.keys, [name]: true } }) : this.setState({ adding: name }) };
+  });
+  const raw = 'Backup failed: could not connect to\npostgres://app:Xk29fLq@ep-cool-42.neon.tech/app\nGDRIVE_TOKEN=ya29.a0AfH6SMB…';
+  const red = 'Backup failed: could not connect to\n[REDACTED:DATABASE_URL]\nGDRIVE_TOKEN=[REDACTED:GDRIVE_TOKEN]';
+  return { providers, sample: s.redacted ? red : raw, sampleLabel: s.redacted ? 'Show original' : 'Show what the model sees', toggleSample: () => this.setState({ redacted: !s.redacted }) };
+}
+
+}
+</script>
+</body>
+</html>

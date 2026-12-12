@@ -1,0 +1,22 @@
+<!-- @dsCard group="Security" height=400 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StepUpDialog — preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+</head>
+<body>
+<div style="padding:var(--space-4);display:flex;justify-content:center;background:var(--bg)">
+<div class="dt-dialog" role="dialog" aria-labelledby="su-t">
+<div class="dt-dialog-head"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><h2 id="su-t">Confirm it's you</h2></div>
+<div class="dt-dialog-body">
+<div>Restore <span class="dt-code">acme-prod</span> from the <span class="dt-code">14:02 UTC</span> backup. This replaces the current data.</div>
+<button class="dt-btn dt-btn-vault" style="justify-content:center"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v3a8 8 0 0 1-2 5M8 7.5A5 5 0 0 1 17 11v2a12 12 0 0 1-1 5M6 11a6 6 0 0 1 .5-2.5M12 3a8 8 0 0 1 8 8v1M4 15a12 12 0 0 0 1-4"/></svg>Use Passkey</button>
+<div class="dt-divider">or enter a 6-digit code</div>
+<div class="dt-otp"><input aria-label="Digit 1" value="4"><input aria-label="Digit 2" value="1"><input aria-label="Digit 3"><input aria-label="Digit 4"><input aria-label="Digit 5"><input aria-label="Digit 6"></div>
+</div>
+<div class="dt-dialog-foot"><button class="dt-btn dt-btn-ghost">Cancel</button><button class="dt-btn dt-btn-danger">Restore database</button></div>
+</div></div>
+</body>
+</html>

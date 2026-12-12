@@ -1,0 +1,29 @@
+<div class="phone-top"><h1 class="t-title">Pulse</h1><span style="flex: 1"></span><span class="dt-badge dt-badge-ok">AAL2</span><a href="Mobile-Settings.dc.html" class="dt-iconbtn" aria-label="Settings" style="width: 44px; height: 44px"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 22px; height: 22px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a></div>
+<div class="phone-body">
+  <div class="ui-card ui-col" style="gap: 4px">
+    <span class="t-label c-muted">Projects healthy</span>
+    <div class="ui-row" style="align-items: baseline"><span class="t-metric">4 / 6</span><span class="t-sm c-warn">2 need you</span></div>
+    <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: 8px"><span style="height: 6px; border-radius: 3px; background: var(--ok)"></span><span style="height: 6px; border-radius: 3px; background: var(--ok)"></span><span style="height: 6px; border-radius: 3px; background: var(--ok)"></span><span style="height: 6px; border-radius: 3px; background: var(--ok)"></span><span style="height: 6px; border-radius: 3px; background: var(--warn)"></span><span style="height: 6px; border-radius: 3px; background: var(--danger)"></span></div>
+  </div>
+  <div class="ui-row" role="group" aria-label="Filter alerts"><sc-for list="{{filters}}" as="f" hint-placeholder-count="2"><button type="button" class="ui-chip {{f.on}}" style="height: 44px" onClick="{{f.pick}}">{{f.label}}</button></sc-for></div>
+  <div class="ui-col" style="gap: 8px">
+    <sc-for list="{{alerts}}" as="a" hint-placeholder-count="3">
+      <div class="ui-card" style="padding: 0">
+        <button type="button" class="m-row" style="width: 100%; padding: 12px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer" onClick="{{a.toggle}}" aria-expanded="{{a.open}}">
+          <span class="ui-dot {{a.dot}}"></span>
+          <span class="ui-col" style="gap: 0; flex: 1; min-width: 0"><span class="t-sub">{{a.title}}</span><span class="t-sm c-muted">{{a.body}}</span></span>
+          <svg class="dt-icon c-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="{{a.chev}}"/></svg>
+        </button>
+        <sc-if value="{{a.open}}" hint-placeholder-val="{{ false }}">
+          <div class="ui-col" style="padding: 0 12px 12px; gap: 12px">
+            <p class="t-sm">{{a.detail}}</p>
+            <sc-if value="{{a.leak}}" hint-placeholder-val="{{ false }}"><a class="dt-btn dt-btn-primary dt-btn-touch" href="Mobile-Leak.dc.html">Start leak response</a></sc-if><sc-if value="{{a.retryable}}" hint-placeholder-val="{{ false }}"><button type="button" class="dt-btn dt-btn-primary dt-btn-touch" onClick="{{a.retry}}">{{a.retryLabel}}</button><a class="dt-btn dt-btn-touch" href="Mobile-Incident.dc.html">View details</a></sc-if>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="ui-col" style="align-items: center; padding: 32px; text-align: center"><span class="t-sub">Nothing critical</span><span class="t-sm c-muted">You’ll get a push alert if that changes.</span></div></sc-if>
+  </div>
+  <div class="ui-col" style="gap: 6px"><div class="ui-row" style="justify-content: space-between"><span class="t-label c-muted">COMING UP</span><a class="t-sm" href="Mobile-Alerts.dc.html">All alerts →</a></div><div class="ui-row t-sm"><span class="t-code c-danger" style="width: 40px">5 d</span>SSL · acme.app</div><div class="ui-row t-sm"><span class="t-code c-warn" style="width: 40px">2 d</span>Neon pause · blog-cms</div></div>
+  <div class="ui-row t-sm c-muted" style="margin-top: auto"><svg class="dt-icon c-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Last backup acme-prod · 4 min ago · verified</div>
+</div>

@@ -1,0 +1,157 @@
+import {
+  evaluateSecurityGate,
+  sha256Hex,
+  type SecurityGateResult,
+} from "@dev-tower/core";
+import { NextResponse } from "next/server";
+import { auth } from "./auth";
+import prisma from "./db";
+
+export class SecurityGateError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly details: Partial<SecurityGateResult>;
+
+  constructor(
+    message: string,
+    status: number,
+    code: string,
+    details: Partial<SecurityGateResult> = {},
+  ) {
+    super(message);
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+}
+
+export interface EnforcedSecurityOptions {
+  maxStepUpAgeMinutes?: number;
+}
+
+/**
+ * Zero-bypass mandatory security guard for all protected Web APIs and Server Actions.
+ * Blocks any user without BOTH an enrolled Passkey AND active 2FA TOTP + verified AAL2 session.
+ */
+export async function requireEnforcedSecurity(
+  headers: Headers,
+  options: EnforcedSecurityOptions = {},
+) {
+  const sessionResult = await auth.api.getSession({ headers });
+  if (!sessionResult?.user || !sessionResult?.session) {
+    throw new SecurityGateError("Authentication required.", 401, "UNAUTHORIZED");
+  }
+
+  const [userRecord, passkeyCount, dbSession] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: sessionResult.user.id },
+      select: { id: true, email: true, name: true, twoFactorEnabled: true },
+    }),
+    prisma.passkey.count({ where: { userId: sessionResult.user.id } }),
+    prisma.session.findUnique({
+      where: { id: sessionResult.session.id },
+      select: { id: true, mfaVerifiedAt: true },
+    }),
+  ]);
+
+  if (!userRecord) {
+    throw new SecurityGateError("User not found.", 401, "UNAUTHORIZED");
+  }
+
+  const gate = evaluateSecurityGate({
+    passkeyCount,
+    twoFactorEnabled: Boolean(userRecord.twoFactorEnabled),
+    mfaVerifiedAt: dbSession?.mfaVerifiedAt ?? null,
+    maxStepUpAgeMinutes: options.maxStepUpAgeMinutes,
+  });
+
+  if (!gate.allowed) {
+    throw new SecurityGateError(
+      gate.code === "SECURITY_ENROLLMENT_REQUIRED"
+        ? "Mandatory Passkey and 2FA setup must be completed before accessing Dev Tower."
+        : "Passkey or 2FA verification is required for this session.",
+      403,
+      gate.code,
+      gate,
+    );
+  }
+
+  return {
+    user: userRecord,
+    session: sessionResult.session,
+    gate,
+  };
+}
+
+/**
+ * Validates Mobile, CLI, and MCP bearer tokens and ensures the owning user STILL enforces Passkey + 2FA.
+ */
+export async function verifyDeviceBearerToken(
+  authHeader: string | null,
+  expectedKind?: "MOBILE" | "CLI" | "MCP",
+) {
+  if (!authHeader?.startsWith("Bearer ")) {
+    throw new SecurityGateError("Missing Bearer device token.", 401, "UNAUTHORIZED");
+  }
+  const rawToken = authHeader.slice("Bearer ".length).trim();
+  const tokenHash = sha256Hex(rawToken);
+
+  const token = await prisma.deviceToken.findUnique({
+    where: { tokenHash },
+    include: {
+      user: {
+        select: {
+          id: true,
+          email: true,
+          twoFactorEnabled: true,
+          _count: { select: { passkeys: true } },
+        },
+      },
+    },
+  });
+
+  if (!token || token.revokedAt || (token.expiresAt && token.expiresAt < new Date())) {
+    throw new SecurityGateError("Invalid or expired device token.", 401, "TOKEN_INVALID");
+  }
+
+  if (expectedKind && token.kind !== expectedKind) {
+    throw new SecurityGateError(`Token kind ${token.kind} cannot access ${expectedKind} endpoints.`, 403, "FORBIDDEN_TOKEN_KIND");
+  }
+
+  const gate = evaluateSecurityGate({
+    passkeyCount: token.user._count.passkeys,
+    twoFactorEnabled: Boolean(token.user.twoFactorEnabled),
+    mfaVerifiedAt: token.createdAt, // Token could only be minted under an AAL2 session
+  });
+
+  if (!gate.allowed) {
+    throw new SecurityGateError(
+      "Owning account no longer meets mandatory Passkey + 2FA policy.",
+      403,
+      gate.code,
+      gate,
+    );
+  }
+
+  await prisma.deviceToken.update({
+    where: { id: token.id },
+    data: { lastUsedAt: new Date() },
+  });
+
+  return token;
+}
+
+export function securityErrorResponse(err: unknown) {
+  if (err instanceof SecurityGateError) {
+    return NextResponse.json(
+      {
+        error: err.message,
+        code: err.code,
+        ...err.details,
+      },
+      { status: err.status },
+    );
+  }
+  console.error("[SecurityGate] Unexpected error:", err);
+  return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+}

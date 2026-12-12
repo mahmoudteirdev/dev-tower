@@ -1,0 +1,37 @@
+<div class="phone-top"><h1 class="t-title">Vault</h1><span style="flex: 1"></span><span class="dt-badge {{lockBadge}}">{{lockLabel}}</span></div>
+<div class="phone-body">
+  <div class="ui-row" role="group" aria-label="Environment"><sc-for list="{{envs}}" as="e" hint-placeholder-count="3"><button type="button" class="ui-chip {{e.on}}" style="height: 44px" onClick="{{e.pick}}">{{e.label}}</button></sc-for></div>
+  <span class="t-sm c-muted"><code class="dt-code">acme-prod</code> · values stay masked; copy puts them on the clipboard only.</span>
+  <div class="ui-col" style="gap: 8px">
+    <sc-for list="{{keys}}" as="k" hint-placeholder-count="5">
+      <div class="m-row ui-card" style="padding: 8px 8px 8px 12px">
+        <div class="ui-col" style="gap: 2px; flex: 1; min-width: 0"><code class="t-code" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{k.key}}</code><span class="t-codesm c-subtle" style="letter-spacing: .08em">••••••••••••</span></div>
+        <button type="button" class="dt-btn {{k.btn}}" style="height: 44px; min-width: 88px" onClick="{{k.copy}}" aria-label="{{k.aria}}">{{k.label}}</button>
+      </div>
+    </sc-for>
+  </div>
+</div>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+  <div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 96px; background: var(--surface-raised); box-shadow: var(--shadow-overlay); border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; z-index: 3">
+    <svg class="dt-icon c-vault" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+    <span class="ui-col" style="gap: 0; flex: 1"><span class="t-sm" style="font-weight: 600">{{copied}} copied</span><span class="t-sm c-muted">Clipboard clears in {{secs}} s</span></span>
+    <span class="t-metric" style="font-size: 20px; color: var(--vault)">{{secs}}</span>
+  </div>
+</sc-if>
+<sc-if value="{{locked}}" hint-placeholder-val="{{ true }}">
+  <div class="ui-scrim" style="background: rgba(0,0,0,.5); z-index: 3"></div>
+  <div class="sheet" role="dialog" aria-labelledby="vault-unlock">
+    <div class="sheet-grab"></div>
+    <div class="ui-row" style="gap: 12px">
+      <div style="width: 44px; height: 44px; border-radius: 10px; background: var(--vault-soft); color: var(--vault); display: grid; place-items: center"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 24px; height: 24px"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg></div>
+      <div class="ui-col" style="gap: 0"><h2 id="vault-unlock" class="t-heading">Unlock vault</h2><span class="t-sm c-muted">Face ID, then your TOTP code</span></div>
+    </div>
+    <sc-if value="{{needFace}}" hint-placeholder-val="{{ true }}"><button type="button" class="dt-btn dt-btn-primary dt-btn-touch" style="width: 100%" onClick="{{face}}">Use Face ID</button></sc-if>
+    <sc-if value="{{needTotp}}" hint-placeholder-val="{{ false }}">
+      <span class="dt-badge dt-badge-ok" style="align-self: flex-start">FACE ID VERIFIED</span>
+      <div class="dt-otp" style="justify-content: space-between"><input aria-label="Digit 1" inputmode="numeric" style="width: 48px; height: 52px"><input aria-label="Digit 2" inputmode="numeric" style="width: 48px; height: 52px"><input aria-label="Digit 3" inputmode="numeric" style="width: 48px; height: 52px"><input aria-label="Digit 4" inputmode="numeric" style="width: 48px; height: 52px"><input aria-label="Digit 5" inputmode="numeric" style="width: 48px; height: 52px"><input aria-label="Digit 6" inputmode="numeric" style="width: 48px; height: 52px"></div>
+      <button type="button" class="dt-btn dt-btn-primary dt-btn-touch" style="width: 100%" onClick="{{unlock}}">Unlock for 5 minutes</button>
+    </sc-if>
+    <p class="t-sm c-muted">Re-locks when the app goes to the background.</p>
+  </div>
+</sc-if>

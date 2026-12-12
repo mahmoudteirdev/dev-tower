@@ -1,0 +1,57 @@
+<main class="ui-content" style="max-width: none; padding-right: {{padR}}">
+  <div class="ui-row ui-wrap" style="justify-content: space-between; gap: 16px">
+    <div class="ui-col" style="gap: 2px"><h1 class="t-title">Dependency graph</h1><span class="t-sm c-muted">Project → Hosting → Database → Service · click a database to trace it</span></div>
+    <div class="ui-row" role="group" aria-label="Filter graph"><sc-for list="{{filters}}" as="f" hint-placeholder-count="2"><button type="button" class="ui-chip {{f.on}}" onClick="{{f.pick}}">{{f.label}}</button></sc-for></div>
+  </div>
+  <div class="dt-alert dt-alert-danger"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16h.01"/><path d="M12 8v4"/><path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"/></svg><div><div class="dt-alert-title">Shared host · ep-cool-42.neon.tech</div><div class="dt-alert-body">Two projects write to the same database. A migration in one can break the other.</div></div><button type="button" class="dt-btn dt-btn-sm" onClick="{{pickShared}}">Trace</button></div>
+
+  <section class="ui-sunken ui-scroll" style="background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 16px 16px; padding: 16px 24px">
+    <div style="display: grid; grid-template-columns: 168px 32px 200px 32px 200px 32px minmax(140px, 1fr); min-width: 860px; padding-bottom: 8px">
+      <span class="t-label c-muted">PROJECT</span><span></span><span class="t-label c-muted">HOSTING</span><span></span><span class="t-label c-muted">DATABASES</span><span></span><span class="t-label c-muted">SERVICES</span>
+    </div>
+    <div class="ui-col" style="gap: 12px; min-width: 860px">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+        <div style="display: grid; grid-template-columns: 168px 32px 200px 32px 200px 32px minmax(140px, 1fr); align-items: center; opacity: {{r.op}}">
+          <div class="dt-node"><span class="dt-node-kind"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>APP</span><span class="dt-node-name">{{r.name}}</span></div>
+          <div class="dt-edge"></div>
+          <div class="dt-node" style="width: 200px"><span class="dt-node-kind"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg>{{r.hostKind}}</span><span class="dt-node-name">{{r.host}}</span></div>
+          <div class="dt-edge {{r.edge}}"></div>
+          <div class="dt-col" style="gap: 8px">
+            <sc-for list="{{r.dbs}}" as="d" hint-placeholder-count="1">
+              <button type="button" class="dt-node {{d.cls}}" style="width: 200px" onClick="{{d.pick}}" aria-pressed="{{d.sel}}">
+                <span class="dt-node-kind"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>{{d.kind}}</span>
+                <span class="dt-node-name">{{d.id}}</span>
+                <sc-if value="{{d.shared}}" hint-placeholder-val="{{ false }}"><span class="dt-badge dt-badge-danger" style="align-self: flex-start">SHARED · 2</span></sc-if>
+              </button>
+            </sc-for>
+          </div>
+          <div class="dt-edge"></div>
+          <div class="ui-row ui-wrap"><sc-for list="{{r.svc}}" as="x" hint-placeholder-count="2"><span class="dt-badge dt-badge-plain">{{x}}</span></sc-for></div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+</main>
+
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ true }}">
+  <aside class="ui-drawer" aria-label="Database details">
+    <div class="dt-panel-head">
+      <svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+      <h2 class="dt-panel-title" style="font-family: var(--font-mono); font-size: 14px">{{sel.id}}</h2>
+      <button type="button" class="dt-iconbtn" aria-label="Close details" onClick="{{close}}"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="ui-col" style="padding: 16px; gap: 16px; overflow: auto">
+      <sc-if value="{{sel.shared}}" hint-placeholder-val="{{ true }}"><div class="dt-alert dt-alert-danger"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16h.01"/><path d="M12 8v4"/><path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"/></svg><div><div class="dt-alert-title">Used by 2 projects</div><div class="dt-alert-body">Give blog-cms its own Neon branch, or mark this as intentional.</div></div><span></span></div></sc-if>
+      <dl style="display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px 12px; margin: 0" class="t-sm">
+        <dt class="c-muted">Provider</dt><dd style="margin: 0">{{sel.kindName}}</dd>
+        <dt class="c-muted">Host</dt><dd style="margin: 0"><code class="dt-code">{{sel.host}}</code></dd>
+        <dt class="c-muted">Region</dt><dd style="margin: 0">{{sel.region}}</dd>
+        <dt class="c-muted">Size</dt><dd style="margin: 0" class="t-code">{{sel.size}}</dd>
+        <dt class="c-muted">Last backup</dt><dd style="margin: 0">{{sel.backup}}</dd>
+      </dl>
+      <div class="ui-col" style="gap: 8px"><span class="t-label c-muted">Connected projects</span><sc-for list="{{sel.projects}}" as="p" hint-placeholder-count="2"><a class="ui-row ui-card" href="Web-Project.dc.html" style="padding: 10px 12px; text-decoration: none; color: var(--ink)"><code class="t-code">{{p}}</code><span style="flex: 1"></span><svg class="dt-icon c-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></sc-for></div>
+      <div class="ui-col" style="gap: 8px"><span class="t-label c-muted">Referenced by env keys</span><div class="ui-row ui-wrap"><sc-for list="{{sel.keys}}" as="k" hint-placeholder-count="2"><code class="dt-code">{{k}}</code></sc-for></div></div>
+      <sc-if value="{{sel.shared}}" hint-placeholder-val="{{ true }}"><div class="ui-row"><button type="button" class="dt-btn dt-btn-primary">Split host</button><button type="button" class="dt-btn">Mark intentional</button></div></sc-if>
+    </div>
+  </aside>
+</sc-if>

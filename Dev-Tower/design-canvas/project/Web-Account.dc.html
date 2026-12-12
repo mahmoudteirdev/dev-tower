@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings · Account</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ui-shell" style="min-height: 1150px; position: relative; overflow: hidden">
+<a class="ui-skip" href="#main">Skip to content</a>
+<nav class="ui-side" aria-label="Primary">
+<div class="ui-brand"><span class="ui-brand-mark"></span>Dev Tower</div>
+<a class="ui-nav" href="Web-Team.dc.html" aria-label="Workspace: Personal. Switch workspace" style="height: 48px; border: 1px solid var(--line); margin-bottom: 8px; color: var(--ink)"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 6px; background: var(--surface-raised); border: 1px solid var(--line-control); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none">M</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25"><span class="t-sm" style="font-weight: 500">Personal</span><span class="c-muted" style="font-size: 12px">Studio · 3 workspaces</span></span><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></a>
+<a class="ui-nav" href="Web-CommandCenter.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><span>Overview</span></a>
+<a class="ui-nav" href="Web-Graph.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg><span>Graph</span></a>
+<a class="ui-nav" href="Web-Projects.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>Projects</span></a>
+<a class="ui-nav" href="Web-Backups.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><span>Backups</span></a>
+<a class="ui-nav" href="Web-Costs.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Costs</span></a>
+<a class="ui-nav" href="Web-MCP.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>MCP</span></a>
+<a class="ui-nav is-active" href="Web-MCP.dc.html" aria-current="page"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg><span>Settings</span></a>
+</nav>
+<div class="ui-main" id="main">
+<div class="ui-top">
+<span class="t-sm c-muted">Settings / Account</span>
+<dc-import name="CmdK" hint-size="300px,36px"></dc-import>
+<span style="flex: 1"></span>
+<span class="dt-badge dt-badge-ok"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>AAL2</span><span aria-label="Account mahmoud" style="width: 28px; height: 28px; border-radius: 999px; background: var(--surface-raised); border: 1px solid var(--line-control); display: grid; place-items: center; font-size: 12px; font-weight: 600">MD</span>
+</div>
+<main class="ui-content" style="max-width: 1100px">
+  <div class="ui-col" style="gap: 2px"><h1 class="t-title">Settings</h1><span class="t-sm c-muted">Your account, your data, and how to leave with all of it.</span></div>
+  <nav class="ui-tabs" aria-label="Settings"><a class="ui-tab" href="Web-MCP.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Security</a><a class="ui-tab" href="Web-Storage.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Storage</a><a class="ui-tab" href="Web-AI.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">AI providers</a><a class="ui-tab" href="Web-Team.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Team</a><a class="ui-tab" href="Web-Billing.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Billing</a><a class="ui-tab is-active" href="Web-Account.dc.html" style="display: inline-flex; align-items: center; text-decoration: none" aria-current="page">Account</a></nav>
+  <section class="dt-panel">
+    <div class="dt-panel-head"><h2 class="dt-panel-title">Account</h2></div>
+    <div class="ui-grid2" style="padding: 16px; gap: 16px">
+      <div class="dt-field"><label for="ac-name">Name</label><input id="ac-name" class="dt-input" value="Mahmoud"></div>
+      <div class="dt-field"><label for="ac-mail">Email</label><input id="ac-mail" class="dt-input" value="mahmoud@hey.dev" autocomplete="email"><span class="t-sm c-muted">Changing it asks for step-up and confirms on both addresses.</span></div>
+    </div>
+  </section>
+  <section class="dt-panel">
+    <div class="dt-panel-head"><h2 class="dt-panel-title">Export your data</h2><span class="dt-badge dt-badge-plain">{{exportBadge}}</span></div>
+    <div class="ui-col" style="padding: 16px; gap: 14px">
+      <p class="t-body c-muted" style="margin: 0; max-width: 760px">Take everything with you, any time, on any plan. The file is encrypted with your Recovery Kit key, so it’s safe in your Downloads folder.</p>
+      <div class="ui-col" style="gap: 8px" role="group" aria-label="What to include">
+        <sc-for list="{{parts}}" as="p" hint-placeholder-count="5">
+          <label class="ui-row" style="gap: 10px; align-items: start"><input type="checkbox" checked="{{p.on}}" onChange="{{p.toggle}}" disabled="{{p.fixed}}" style="margin-top: 3px"><span class="ui-col" style="gap: 2px"><span class="t-sub">{{p.name}}</span><span class="t-sm c-muted">{{p.help}}</span></span></label>
+        </sc-for>
+      </div>
+      <sc-if value="{{exIdle}}" hint-placeholder-val="{{ true }}"><div class="ui-row ui-wrap"><button type="button" class="dt-btn {{exportBtnCls}}" onClick="{{startExport}}">{{exportLabel}}</button><span class="t-sm c-muted">{{exportHint}}</span></div></sc-if>
+      <sc-if value="{{exBusy}}" hint-placeholder-val="{{ false }}"><div class="ui-row"><span class="dt-badge dt-badge-vault">PREPARING</span><span class="t-sm c-muted">Usually under a minute. We’ll also email you a link.</span></div></sc-if>
+      <sc-if value="{{exReady}}" hint-placeholder-val="{{ false }}">
+        <div class="dt-alert dt-alert-ok"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><div class="dt-alert-title">devtower-export-2026-12-09.zip is ready · 4.2 MB</div><div class="dt-alert-body">Link works for 24 hours, on this device only. Open it with <code class="dt-code">dt export open</code> and your Recovery Kit.</div></div><button type="button" class="dt-btn dt-btn-sm">Download</button></div>
+      </sc-if>
+    </div>
+  </section>
+  <section class="dt-panel" style="border-color: color-mix(in oklab, var(--danger) 45%, var(--line))">
+    <div class="dt-panel-head"><h2 class="dt-panel-title">Delete account</h2><span class="dt-badge {{delBadgeCls}}">{{delBadge}}</span></div>
+    <sc-if value="{{notScheduled}}" hint-placeholder-val="{{ true }}">
+      <div class="ui-grid2" style="padding: 16px; gap: 24px; align-items: start">
+        <div class="ui-col" style="gap: 10px">
+          <span class="t-sub">What happens</span>
+          <ul class="t-sm c-muted" style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px">
+            <li>Right away: phones sign out, MCP and CLI tokens stop working, scheduled backups pause.</li>
+            <li>For 7 days: nothing is erased. Sign in and cancel any time.</li>
+            <li>On day 7: your map, vault and audit log are erased from our servers and our backups within 30 days.</li>
+            <li style="color: var(--ink)">Your backup files stay in <b>your</b> S3 and Drive. We never delete your storage. Keep your Recovery Kit to open them.</li>
+          </ul>
+        </div>
+        <div class="ui-col" style="gap: 12px">
+          <div class="dt-field"><label for="del-name">Type <code class="dt-code">delete mahmoud</code> to continue</label><input id="del-name" class="dt-input" value="{{typed}}" onInput="{{onType}}" autocomplete="off"></div>
+          <label class="ui-row t-sm" style="gap: 8px"><input type="checkbox" checked="{{exported}}" onChange="{{toggleExported}}">I’ve exported what I need, or I don’t need it</label>
+          <div class="ui-row"><button type="button" class="dt-btn dt-btn-danger" onClick="{{ask}}" disabled="{{cantDelete}}"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Verify and schedule deletion</button></div>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{scheduled}}" hint-placeholder-val="{{ false }}">
+      <div class="ui-col" style="padding: 16px; gap: 12px">
+        <div class="dt-alert dt-alert-danger"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><div><div class="dt-alert-title">Your account will be erased on Dec 16, 2026</div><div class="dt-alert-body">Devices are signed out and tokens revoked. We emailed mahmoud@hey.dev with a cancel link. Backups in your S3 and Drive are untouched.</div></div><span></span></div>
+        <div class="ui-row ui-wrap"><button type="button" class="dt-btn dt-btn-primary" onClick="{{cancelDelete}}">Cancel deletion and keep my account</button><button type="button" class="dt-btn" onClick="{{startExport}}">Export my data first</button></div>
+      </div>
+    </sc-if>
+  </section>
+</main>
+<sc-if value="{{asking}}" hint-placeholder-val="{{ false }}">
+  <div class="ui-scrim"><div class="dt-dialog" role="dialog" aria-labelledby="del-h">
+    <div class="dt-dialog-head"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><h2 id="del-h">Confirm it’s you</h2></div>
+    <div class="dt-dialog-body">
+      <span class="t-sm c-muted">Deleting an account needs your Passkey or a 2FA code, even with an active session.</span>
+      <button type="button" class="dt-btn" onClick="{{confirm}}">Use Passkey</button>
+      <a href="Auth-Recover.dc.html" class="t-sm">Can’t verify? Use a recovery code</a>
+    </div>
+    <div class="dt-dialog-foot"><button type="button" class="dt-btn dt-btn-ghost" onClick="{{cancel}}">Keep my account</button><button type="button" class="dt-btn dt-btn-danger" onClick="{{confirm}}">Verify and schedule</button></div>
+  </div></div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scheduled":{"editor":"boolean","default":false,"label":"Deletion scheduled","section":"Preview"},"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { inc: { secrets: true, audit: true, chats: false }, ex: 'idle', exSecretsVerified: false, typed: '', exported: false, asking: false, sched: null }; }
+componentWillUnmount() { clearTimeout(this.t); }
+renderVals() {
+  const s = this.state;
+  const scheduled = s.sched === null ? !!this.props.scheduled : s.sched;
+  const P = [
+    { id: 'map', name: 'Projects, hosting and database map', help: 'JSON, including dependencies and history.', fixed: true },
+    { id: 'names', name: 'Env key names per environment', help: 'Which keys exist where. No values.', fixed: true },
+    { id: 'secrets', name: 'Secret values', help: 'Encrypted with your Recovery Kit key. Needs step-up.' },
+    { id: 'audit', name: 'Audit log', help: 'Every reveal, restore, sign-in and token, as CSV.' },
+    { id: 'chats', name: 'Copilot conversations', help: 'Already redacted. Markdown.' }
+  ];
+  const needStepUp = s.inc.secrets;
+  const start = () => { clearTimeout(this.t); this.setState({ ex: 'busy' }); this.t = setTimeout(() => this.setState({ ex: 'ready' }), 1500); };
+  const ok = s.typed.trim().toLowerCase() === 'delete mahmoud' && s.exported;
+  return {
+    parts: P.map((p) => ({ ...p, fixed: !!p.fixed, on: p.fixed ? true : !!s.inc[p.id], toggle: () => p.fixed ? null : this.setState({ inc: { ...s.inc, [p.id]: !s.inc[p.id] }, ex: 'idle' }) })),
+    exportBadge: s.ex === 'ready' ? 'READY' : 'ANY PLAN', exIdle: s.ex === 'idle', exBusy: s.ex === 'busy', exReady: s.ex === 'ready',
+    exportLabel: needStepUp ? 'Verify and prepare export' : 'Prepare export', exportBtnCls: needStepUp ? 'dt-btn-vault' : 'dt-btn-primary',
+    exportHint: needStepUp ? 'Includes secret values, so we ask for your Passkey first.' : 'No secret values, so no step-up needed.',
+    startExport: start,
+    delBadge: scheduled ? 'SCHEDULED' : '7-DAY GRACE', delBadgeCls: scheduled ? 'dt-badge-danger' : 'dt-badge-plain',
+    notScheduled: !scheduled, scheduled,
+    typed: s.typed, onType: (e) => this.setState({ typed: e.target.value }), exported: s.exported, toggleExported: () => this.setState({ exported: !s.exported }),
+    cantDelete: !ok, ask: () => ok && this.setState({ asking: true }), asking: s.asking,
+    cancel: () => this.setState({ asking: false }), confirm: () => this.setState({ asking: false, sched: true }),
+    cancelDelete: () => this.setState({ sched: false, typed: '', exported: false })
+  };
+}
+
+}
+</script>
+</body>
+</html>

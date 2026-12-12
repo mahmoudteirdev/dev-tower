@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design QA and handoff</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="doc" style="width: 1440px; min-height: 1260px">
+  <header class="ui-col" style="gap: 12px">
+    <div class="doc-kicker"><span class="t-codesm c-muted">Stage 6</span><span class="dt-badge dt-badge-plain dt-badge-beacon">QA &amp; HANDOFF</span></div>
+    <h1 class="t-display">Design QA</h1>
+    <p class="t-body c-muted" style="max-width: 860px">Updated after Steps 8–11. 14 web screens, 8 mobile screens, the UI kit and the foundations, checked against the Dev Tower design system. Contrast figures are computed from the tokens, not estimated.</p>
+  </header>
+
+  <section class="ui-kpis" style="grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <div class="ui-kpi"><span class="t-label c-muted">Consistency</span><span class="t-metric">Pass</span><span class="t-sm c-muted">2 fixes applied</span></div>
+    <div class="ui-kpi"><span class="t-label c-muted">WCAG AA text contrast</span><span class="t-metric">46 / 46</span><span class="t-sm c-muted">23 text pairs × 2 themes</span></div>
+    <div class="ui-kpi"><span class="t-label c-muted">Secrets unmasked w/o step-up</span><span class="t-metric">0</span><span class="t-sm c-muted">1 labelled kit demo</span></div>
+    <div class="ui-kpi"><span class="t-label c-muted">Destructive confirms</span><span class="t-metric">3 / 3</span><span class="t-sm c-ok">All decided</span></div>
+  </section>
+
+  <section class="dt-panel">
+    <div class="dt-panel-head"><h2 class="dt-panel-title">Findings</h2><span class="t-sm c-muted">Severity · where · what changed</span></div>
+    <div class="ui-scroll"><table class="ui-table">
+      <thead><tr><th>Status</th><th>Check</th><th>Where</th><th>Finding</th><th>Resolution</th></tr></thead>
+      <tbody>
+        <tr><td><span class="dt-badge dt-badge-ok">FIXED</span></td><td>Colour tokens</td><td><code class="dt-code">Main.dc.html</code></td><td class="t-sm">Brief board used literal hex values, so it couldn’t follow the light theme.</td><td class="t-sm c-muted">Rebound to <code class="dt-code">var(--token)</code>; links the shared stylesheet.</td></tr>
+        <tr><td><span class="dt-badge dt-badge-ok">FIXED</span></td><td>Type scale</td><td>Mobile tab bar</td><td class="t-sm">Tab labels were 11 px, below the 12 px <code class="dt-code">label</code> floor.</td><td class="t-sm c-muted">Raised to 12/16 across all mobile frames.</td></tr>
+        <tr><td><span class="dt-badge dt-badge-ok">PASS</span></td><td>Contrast</td><td>All grounds</td><td class="t-sm">Lowest text pair: <code class="dt-code">subtle</code> on <code class="dt-code">sunken</code>, light, 4.56:1. Controls: <code class="dt-code">line-control</code> 3.15:1 dark, 3.68:1 light.</td><td class="t-sm c-muted">No change.</td></tr>
+        <tr><td><span class="dt-badge dt-badge-ok">PASS</span></td><td>Masking</td><td>Env matrix, Vault, MCP</td><td class="t-sm">Env values reveal only after step-up and re-mask at 30 s. Mobile copy never displays the value. MCP token is shown masked, copy-only.</td><td class="t-sm c-muted">No change.</td></tr>
+        <tr><td><span class="dt-badge dt-badge-ok">PASS</span></td><td>Redaction</td><td>Copilot drawer, Mobile AI, MCP</td><td class="t-sm">“Secrets redacted” badge visible on every AI and MCP surface; chips replace values.</td><td class="t-sm c-muted">No change.</td></tr>
+        <tr><td><span class="dt-badge dt-badge-ok">PASS</span></td><td>Restore</td><td><code class="dt-code">/backups</code></td><td class="t-sm">Typed project name + step-up; production target turns the button to danger and repeats the object name.</td><td class="t-sm c-muted">No change.</td></tr>
+        <tr><td><span class="dt-badge dt-badge-plain">NOTE</span></td><td>Kit demo</td><td>UI kit · Env diff row</td><td class="t-sm">Reveal skips straight to the countdown so the state can be previewed.</td><td class="t-sm c-muted">Labelled on the board; product flow uses the step-up dialog.</td></tr>
+        <tr><td><span class="dt-badge dt-badge-ok">FIXED</span></td><td>Step-up coverage</td><td><code class="dt-code">/settings/security</code></td><td class="t-sm">“Remove Passkey” and “Regenerate recovery codes” had no step-up.</td><td class="t-sm c-muted">Both now go through step-up (Step 8).</td></tr>
+        <tr><td><span class="dt-badge dt-badge-plain">DECISION</span></td><td>Device revoke</td><td><code class="dt-code">/settings/security</code></td><td class="t-sm">Revoking a device is confirm-only, no step-up.</td><td class="t-sm c-muted">Rule: adding access or weakening security needs proof; taking access away stays fast. A lost phone must be revocable without that phone. An email confirms every revoke.</td></tr>
+        <tr><td><span class="dt-badge dt-badge-warn">NOTE</span></td><td>Graph</td><td><code class="dt-code">/graph</code></td><td class="t-sm">Drawn as one row per project to keep the left-to-right order exact.</td><td class="t-sm c-muted">In code, a node library (e.g. React Flow) can keep the same column order.</td></tr>
+        <tr><td><span class="dt-badge dt-badge-plain">DECISION</span></td><td>Monospace</td><td>Everywhere</td><td class="t-sm">Plan named JetBrains Mono; the saved system uses Geist Mono.</td><td class="t-sm c-muted">Kept Geist Mono, with <code class="dt-code">tabular-nums</code> on metrics and TOTP inputs.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start">
+    <div class="ui-card ui-col" style="gap: 8px"><code class="t-code">DESIGN.md</code><span class="t-sm c-muted">Theme, semantic palette with web and mobile usage, type scale, density rules, security UI patterns, voice.</span></div>
+    <div class="ui-card ui-col" style="gap: 8px"><code class="t-code">tokens.css</code><span class="t-sm c-muted">Tailwind v4 <code class="dt-code">@theme</code>, dark default, light under <code class="dt-code">.theme-light</code>.</span></div>
+    <div class="ui-card ui-col" style="gap: 8px"><code class="t-code">tokens.ts</code><span class="t-sm c-muted">Typed object for Expo / NativeWind: colors per theme, type, space, radius, control sizes.</span></div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1260}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

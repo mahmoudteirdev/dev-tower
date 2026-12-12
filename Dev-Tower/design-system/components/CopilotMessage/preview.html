@@ -1,0 +1,17 @@
+<!-- @dsCard group="Copilot" height=280 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CopilotMessage — preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+</head>
+<body>
+<div class="dt-chat">
+<div class="dt-msg dt-msg-user">Why did last night's backup for acme-prod fail?</div>
+<div class="dt-msg dt-msg-bot"><div class="dt-msg-who"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 4v4M9 13v2M15 13v2"/></svg>Copilot · Claude</div>
+The upload to S3 returned <span class="dt-code">403 AccessDenied</span>. The bucket policy for <span class="dt-code">dt-backups-eu</span> no longer allows <span class="dt-code">s3:PutObject</span> for the key in <span class="dt-redact"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>REDACTED:AWS_SECRET_ACCESS_KEY</span>. The encrypted local copy is intact.
+<div class="dt-msg-foot"><span class="dt-badge dt-badge-vault">2 values redacted</span><span>Read: backup log 18:41, bucket policy</span></div></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<div class="phone-top"><a href="Mobile-Pulse.dc.html" class="dt-iconbtn" aria-label="Back to Pulse" style="width: 44px; height: 44px"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 22px; height: 22px"><path d="m15 18-6-6 6-6"/></svg></a><span class="dt-badge {{badge}}">{{stateLabel}}</span></div>
+<div class="phone-body">
+  <div class="ui-col" style="gap: 4px"><h1 class="t-title">Backup failed</h1><span class="t-sm c-muted"><code class="dt-code">shop-api</code> · run #412 · 02:00 UTC</span></div>
+  <div class="ui-card ui-col" style="gap: 8px">
+    <span class="t-label c-muted">WHAT HAPPENED</span>
+    <span class="t-sm">The Google Drive upload returned 403: Dev Tower’s access expired on 2026-12-07. The AWS S3 copy uploaded and its hash verified.</span>
+    <div class="dt-pipeline"><span class="dt-pipe is-done">dump</span><span class="dt-pipe is-done">encrypt</span><span class="dt-pipe is-done">S3 ✓</span><span class="dt-pipe {{driveCls}}">{{driveLabel}}</span></div>
+  </div>
+  <div class="ui-card ui-col" style="gap: 8px">
+    <span class="t-label c-muted">TIMELINE</span>
+    <sc-for list="{{timeline}}" as="t" hint-placeholder-count="4"><div class="ui-row t-sm" style="gap: 10px"><code class="t-codesm c-muted" style="width: 48px">{{t.at}}</code><span>{{t.what}}</span></div></sc-for>
+  </div>
+  <div class="ui-col" style="gap: 8px; margin-top: auto">
+    <sc-if value="{{open}}" hint-placeholder-val="{{ true }}"><button type="button" class="dt-btn dt-btn-primary dt-btn-touch" style="width: 100%" onClick="{{retry}}">{{retryLabel}}</button></sc-if>
+    <div class="ui-row"><button type="button" class="dt-btn dt-btn-touch" style="flex: 1" onClick="{{ack}}">{{ackLabel}}</button><a class="dt-btn dt-btn-touch" style="flex: 1" href="Mobile-Assistant.dc.html">Ask Copilot</a></div>
+  </div>
+</div>

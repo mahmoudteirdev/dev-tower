@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Step 11 · Responsive and accessibility pass</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="doc" style="width: 1440px; min-height: 1800px">
+  <header class="ui-col" style="gap: 12px">
+    <div class="doc-kicker"><span class="t-codesm c-muted">Step 11</span><span class="dt-badge dt-badge-plain dt-badge-vault">UI</span></div>
+    <h1 class="t-display">Responsive and accessibility pass</h1>
+    <p class="t-body c-muted" style="max-width: 900px">Mobile, tablet and desktop checked against the layout rules; contrast computed from the tokens; text size, touch targets, keyboard and screen-reader behaviour scanned across all 11 screens. Target: WCAG 2.1 AA.</p>
+  </header>
+
+  <section style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+    <div class="ui-kpi"><span class="t-label c-muted">Checks</span><span class="t-metric">23</span><span class="t-sm c-muted">6 areas</span></div>
+    <div class="ui-kpi"><span class="t-label c-muted">Pass</span><span class="t-metric">17</span><span class="t-sm c-ok">As designed</span></div>
+    <div class="ui-kpi"><span class="t-label c-muted">Fixed now</span><span class="t-metric">3</span><span class="t-sm c-ok">Tablet nav, phone grids, skip link</span></div>
+    <div class="ui-kpi"><span class="t-label c-muted">For build / open</span><span class="t-metric">3</span><span class="t-sm c-warn">Dialog focus, arrow keys, live region</span></div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; align-items: start">
+    <div class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">Accessibility checklist</h2><span class="t-sm c-muted">PASS · FIXED · BUILD (needs real code) · OPEN</span></div>
+      <table class="ui-table"><tbody><tr><td colspan="3" style="background: var(--surface-raised)"><span class="t-sub">Colour and contrast</span></td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">PASS</span></td><td class="t-sm" style="width: 440px">Body and secondary text ≥ 4.5:1 in both themes</td><td class="t-sm c-muted">Lowest text pair 4.56:1 (ink-subtle on surface-sunken, light).</td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">PASS</span></td><td class="t-sm" style="width: 440px">Control borders and focus ring ≥ 3:1</td><td class="t-sm c-muted">line-control 3.15 / 3.68; focus ring 9.75 / 4.40.</td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">PASS</span></td><td class="t-sm" style="width: 440px">Colour never the only signal</td><td class="t-sm c-muted">Every badge, alert and diff cell carries a word; healthy is blue, not green.</td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">PASS</span></td><td class="t-sm" style="width: 440px">Both themes defined from the same tokens</td><td class="t-sm c-muted">Light mirrors every dark token.</td></tr><tr><td colspan="3" style="background: var(--surface-raised)"><span class="t-sub">Text size and zoom</span></td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">PASS</span></td><td class="t-sm" style="width: 440px">No text under 12 px on any final screen</td><td class="t-sm c-muted">Scanned all 11 screens and both kits. Lo-fi wireframes are exempt.</td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">PASS</span></td><td class="t-sm" style="width: 440px">Body 14 px, line height ≥ 1.5</td><td class="t-sm c-muted">14/22 web and mobile.</td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">PASS</span></td><td class="t-sm" style="width: 440px">Reflows at 200% zoom / 320 px without loss</td><td class="t-sm c-muted">Fluid pages, wrapping toolbars, tables scroll inside their own box.</td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">FIXED</span></td><td class="t-sm" style="width: 440px">Grids collapse to one column on phones</td><td class="t-sm c-muted">Two-up panels needed 380 px and overflowed a 390 px phone; now they wrap.</td></tr><tr><td colspan="3" style="background: var(--surface-raised)"><span class="t-sub">Touch targets</span></td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">PASS</span></td><td class="t-sm" style="width: 440px">Mobile targets ≥ 44 × 44 px</td><td class="t-sm c-muted">Buttons, tabs (48), OTP cells (48 × 52), list rows, checkbox labels.</td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">FIXED</span></td><td class="t-sm" style="width: 440px">Tablet nav items ≥ 44 px</td><td class="t-sm c-muted">Sidebar becomes a 44 px horizontal bar under 900 px.</td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">PASS</span></td><td class="t-sm" style="width: 440px">Dense web controls 28–36 px only with pointer</td><td class="t-sm c-muted">Tables and toolbars; mobile never uses them.</td></tr><tr><td colspan="3" style="background: var(--surface-raised)"><span class="t-sub">Keyboard</span></td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">PASS</span></td><td class="t-sm" style="width: 440px">Everything interactive is a real button, link or input</td><td class="t-sm c-muted">No clickable divs or spans found.</td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">PASS</span></td><td class="t-sm" style="width: 440px">Visible focus on every element</td><td class="t-sm c-muted">2 px focus ring, 2 px offset, both themes.</td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">FIXED</span></td><td class="t-sm" style="width: 440px">Skip to content</td><td class="t-sm c-muted">Added to all six web screens; appears on first Tab.</td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-vault">BUILD</span></td><td class="t-sm" style="width: 440px">Dialogs move focus in, trap it, close on Esc, return focus</td><td class="t-sm c-muted">Prototype opens them without moving focus. Use a dialog primitive (e.g. Radix) in build.</td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-vault">BUILD</span></td><td class="t-sm" style="width: 440px">Tabs and chip groups use arrow keys</td><td class="t-sm c-muted">Roles are set (tab, aria-selected); add roving tabindex in build.</td></tr><tr><td colspan="3" style="background: var(--surface-raised)"><span class="t-sub">Screen readers</span></td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">PASS</span></td><td class="t-sm" style="width: 440px">Landmarks and names</td><td class="t-sm c-muted">nav with labels, main content region, every dialog and icon-only button named.</td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">PASS</span></td><td class="t-sm" style="width: 440px">Decorative icons hidden</td><td class="t-sm c-muted">All icons aria-hidden; meaning sits in the visible label.</td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">PASS</span></td><td class="t-sm" style="width: 440px">State exposed</td><td class="t-sm c-muted">aria-current on nav, aria-selected on tabs, aria-pressed on graph nodes, aria-expanded on alerts.</td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-warn">OPEN</span></td><td class="t-sm" style="width: 440px">Announcements</td><td class="t-sm c-muted">Copied, verified and re-masked events need a polite live region (the mobile copy toast already has one). Don’t announce the 30 s countdown each second.</td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">PASS</span></td><td class="t-sm" style="width: 440px">Secrets never read aloud</td><td class="t-sm c-muted">Masked values read as “masked”; nothing reveals without step-up.</td></tr><tr><td colspan="3" style="background: var(--surface-raised)"><span class="t-sub">Motion</span></td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">PASS</span></td><td class="t-sm" style="width: 440px">Respects reduced motion</td><td class="t-sm c-muted">All animation and transitions off when the OS asks.</td></tr><tr style="vertical-align: top"><td style="width: 90px"><span class="dt-badge dt-badge-ok">PASS</span></td><td class="t-sm" style="width: 440px">Nothing flashes or auto-plays</td><td class="t-sm c-muted">Transitions 120–180 ms, no loops.</td></tr></tbody></table>
+    </div>
+    <div class="ui-col" style="gap: 24px">
+      <div class="dt-panel">
+        <div class="dt-panel-head"><h2 class="dt-panel-title">Breakpoints</h2></div>
+        <table class="ui-table"><tbody><tr><td class="t-sub">Phone</td><td><code class="t-codesm">390</code></td><td class="t-sm">Sidebar becomes a scrolling top bar; KPI and panel grids collapse to one column (fixed); drawers and dialogs go full width; tables and the graph scroll sideways in their own box.</td></tr><tr><td class="t-sub">Tablet</td><td><code class="t-codesm">768</code></td><td class="t-sm">Top nav bar (fixed: was a tall stacked column); two-column KPIs; split panels stack.</td></tr><tr><td class="t-sub">Desktop</td><td><code class="t-codesm">1440</code></td><td class="t-sm">240 sidebar, 12-column content capped at 1320, drawers overlay at 420.</td></tr></tbody></table>
+      </div>
+      <div class="dt-panel" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 10px">
+        <span class="t-sub">How to re-check before launch</span>
+        <span class="t-sm">· Tab through each screen with no mouse; nothing should be skipped or trapped.</span>
+        <span class="t-sm">· VoiceOver (iOS, macOS) and TalkBack on the gate, vault and restore drill.</span>
+        <span class="t-sm">· Browser zoom to 200% and a 320 px window.</span>
+        <span class="t-sm">· Turn on reduced motion and Increase Contrast in the OS.</span>
+        <span class="t-sm">· Run axe or Lighthouse on the built pages.</span>
+      </div>
+      <div class="dt-alert dt-alert-warn"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div><div class="dt-alert-title">If an Arabic version ships</div><div class="dt-alert-body">Set <code class="dt-code">dir="rtl"</code>, mirror the sidebar and arrows, keep env keys, hashes and code left-to-right, and check Geist’s Arabic fallback.</div></div><span></span></div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

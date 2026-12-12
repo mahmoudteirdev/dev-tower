@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings · Billing</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ui-shell" style="min-height: 1000px; position: relative; overflow: hidden">
+<a class="ui-skip" href="#main">Skip to content</a>
+<nav class="ui-side" aria-label="Primary">
+<div class="ui-brand"><span class="ui-brand-mark"></span>Dev Tower</div>
+<a class="ui-nav" href="Web-Team.dc.html" aria-label="Workspace: Personal. Switch workspace" style="height: 48px; border: 1px solid var(--line); margin-bottom: 8px; color: var(--ink)"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 6px; background: var(--surface-raised); border: 1px solid var(--line-control); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none">M</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25"><span class="t-sm" style="font-weight: 500">Personal</span><span class="c-muted" style="font-size: 12px">Studio · 3 workspaces</span></span><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></a>
+<a class="ui-nav" href="Web-CommandCenter.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><span>Overview</span></a>
+<a class="ui-nav" href="Web-Graph.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg><span>Graph</span></a>
+<a class="ui-nav" href="Web-Projects.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>Projects</span></a>
+<a class="ui-nav" href="Web-Backups.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><span>Backups</span></a>
+<a class="ui-nav" href="Web-Costs.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Costs</span></a>
+<a class="ui-nav" href="Web-MCP.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>MCP</span></a>
+<a class="ui-nav is-active" href="Web-MCP.dc.html" aria-current="page"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg><span>Settings</span></a>
+</nav>
+<div class="ui-main" id="main">
+<div class="ui-top">
+<span class="t-sm c-muted">Settings / Billing</span>
+<dc-import name="CmdK" hint-size="300px,36px"></dc-import>
+<span style="flex: 1"></span>
+<span class="dt-badge dt-badge-ok"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>AAL2</span><span aria-label="Account mahmoud" style="width: 28px; height: 28px; border-radius: 999px; background: var(--surface-raised); border: 1px solid var(--line-control); display: grid; place-items: center; font-size: 12px; font-weight: 600">MD</span>
+</div>
+<main class="ui-content" style="max-width: 1200px">
+  <div class="ui-col" style="gap: 2px"><h1 class="t-title">Settings</h1><span class="t-sm c-muted">Your plan, what you use, and every invoice. Security features are on every plan.</span></div>
+  <nav class="ui-tabs" aria-label="Settings"><a class="ui-tab" href="Web-MCP.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Security</a><a class="ui-tab" href="Web-Storage.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Storage</a><a class="ui-tab" href="Web-AI.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">AI providers</a><a class="ui-tab" href="Web-Team.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Team</a><a class="ui-tab is-active" href="Web-Billing.dc.html" style="display: inline-flex; align-items: center; text-decoration: none" aria-current="page">Billing</a><a class="ui-tab" href="Web-Account.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Account</a></nav>
+  <sc-if value="{{trial}}" hint-placeholder-val="{{ false }}"><div class="dt-alert dt-alert-vault"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><div><div class="dt-alert-title">Your Studio trial ends in 3 days</div><div class="dt-alert-body">Add a card to keep client workspaces and proof reports. If you don’t, you move to Hobby on Dec 12: nothing is deleted, and projects over the limit become read-only.</div></div><button type="button" class="dt-btn dt-btn-sm dt-btn-primary">Add a card</button></div></sc-if>
+  <sc-if value="{{failed}}" hint-placeholder-val="{{ false }}"><div class="dt-alert dt-alert-danger"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg><div><div class="dt-alert-title">We couldn’t charge your Visa ending 4242</div><div class="dt-alert-body">The bank declined $29 on Dec 9. We’ll retry on Dec 11 and Dec 14. Everything keeps working, backups included, until Dec 16.</div></div><button type="button" class="dt-btn dt-btn-sm dt-btn-primary">Update card</button></div></sc-if>
+  <div class="ui-grid2" style="align-items: start">
+    <section class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">Plan</h2><span class="dt-badge {{planBadgeCls}}">{{planBadge}}</span></div>
+      <div class="ui-col" style="padding: 16px; gap: 14px">
+        <div class="ui-row" style="align-items: baseline; gap: 8px"><span class="t-title">Studio</span><span class="t-sm c-muted">$29 a month + $8 per extra seat</span></div>
+        <span class="t-sm c-muted">{{renew}}</span>
+        <div class="ui-row ui-wrap"><a class="dt-btn" href="Site-Pricing.dc.html">Compare plans</a><button type="button" class="dt-btn dt-btn-ghost" onClick="{{askDown}}">Switch to Hobby</button></div>
+        <sc-if value="{{down}}" hint-placeholder-val="{{ false }}">
+          <div class="ui-sunken ui-col" style="padding: 14px; gap: 8px">
+            <span class="t-sub">If you switch to Hobby on Jan 9</span>
+            <ul class="t-sm c-muted" style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px"><li>Client workspaces become read-only. Members keep access to what they can see now.</li><li>3 projects stay active, you pick which. The other 6 keep their last backup and stop new ones.</li><li>Nothing is deleted. Upgrade again any time to pick up where you left off.</li></ul>
+            <div class="ui-row"><button type="button" class="dt-btn dt-btn-sm dt-btn-ghost" onClick="{{keep}}">Keep Studio</button><button type="button" class="dt-btn dt-btn-sm" onClick="{{keep}}">Switch on Jan 9</button></div>
+          </div>
+        </sc-if>
+      </div>
+    </section>
+    <section class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">Usage this month</h2></div>
+      <div class="ui-col" style="padding: 16px; gap: 14px">
+        <sc-for list="{{usage}}" as="u" hint-placeholder-count="4">
+          <div class="ui-col" style="gap: 6px"><div class="ui-row" style="justify-content: space-between"><span class="t-sm">{{u.what}}</span><span class="t-codesm c-muted">{{u.val}}</span></div><div role="meter" aria-label="{{u.what}}" aria-valuenow="{{u.pct}}" aria-valuemin="0" aria-valuemax="100" style="height: 6px; border-radius: 3px; background: var(--surface-raised); overflow: hidden"><div style="height: 100%; width: {{u.pct}}%; background: {{u.color}}"></div></div></div>
+        </sc-for>
+        <span class="t-sm c-muted">Backup storage is billed by your own S3 and Drive, not by us.</span>
+      </div>
+    </section>
+  </div>
+  <div class="ui-grid2" style="align-items: start">
+    <section class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">Payment</h2></div>
+      <div class="ui-col" style="padding: 16px; gap: 12px">
+        <div class="ui-row"><span class="dt-badge dt-badge-plain">VISA</span><span class="t-sub">•••• 4242</span><span class="t-sm c-muted">expires 08/28</span><span style="flex: 1"></span><button type="button" class="dt-btn dt-btn-sm">Update</button></div>
+        <span class="t-sm c-muted">Card details are handled by our payment provider. Dev Tower never sees or stores the number.</span>
+        <div class="dt-field"><label for="bill-mail">Invoices go to</label><input id="bill-mail" class="dt-input" value="billing@hey.dev" autocomplete="email"></div>
+        <div class="dt-field"><label for="bill-vat">Company name and tax ID (optional)</label><input id="bill-vat" class="dt-input" placeholder="Shown on invoices"></div>
+      </div>
+    </section>
+    <section class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">Invoices</h2></div>
+      <div role="table" aria-label="Invoices" style="padding: 4px 16px 12px">
+        <sc-for list="{{invoices}}" as="i" hint-placeholder-count="5">
+          <div role="row" class="ui-row" style="padding: 10px 0; border-bottom: 1px solid var(--line)"><span role="cell" class="t-sm" style="flex: 1">{{i.date}}</span><span role="cell" class="t-sm c-muted" style="flex: 2">{{i.what}}</span><span role="cell" class="t-codesm" style="width: 70px; text-align: right">{{i.amt}}</span><span role="cell" style="width: 90px; text-align: right"><span class="dt-badge {{i.cls}}">{{i.status}}</span></span><span role="cell" style="width: 60px; text-align: right"><a class="t-sm" href="#invoice" style="color: var(--ink-muted)" aria-label="Download invoice PDF for {{i.date}}">PDF</a></span></div>
+        </sc-for>
+        <sc-if value="{{noInvoices}}" hint-placeholder-val="{{ false }}"><span class="t-sm c-muted" style="display: block; padding: 12px 0">No invoices yet. Your first one comes when the trial ends.</span></sc-if>
+      </div>
+    </section>
+  </div>
+</main>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["Paid up","Trial ending","Payment failed"],"default":"Paid up","label":"Billing state","section":"Preview"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { down: false }; }
+renderVals() {
+  const st = this.props.state || 'Paid up';
+  const failed = st === 'Payment failed', trial = st === 'Trial ending';
+  const inv = [
+    { date: 'Dec 9, 2026', what: 'Studio · Dec 9 – Jan 8', amt: '$29.00', status: failed ? 'FAILED' : 'PAID', cls: failed ? 'dt-badge-danger' : 'dt-badge-ok' },
+    { date: 'Nov 9, 2026', what: 'Studio · Nov 9 – Dec 8', amt: '$29.00', status: 'PAID', cls: 'dt-badge-ok' },
+    { date: 'Oct 9, 2026', what: 'Studio + 1 seat, prorated', amt: '$33.10', status: 'PAID', cls: 'dt-badge-ok' },
+    { date: 'Sep 9, 2026', what: 'Pro → Studio upgrade', amt: '$17.00', status: 'PAID', cls: 'dt-badge-ok' },
+    { date: 'Aug 9, 2026', what: 'Pro · Aug 9 – Sep 8', amt: '$12.00', status: 'PAID', cls: 'dt-badge-ok' }
+  ];
+  const u = (what, val, pct) => ({ what, val, pct: String(pct), color: pct >= 90 ? 'var(--warn)' : 'var(--beacon)' });
+  return {
+    trial: trial, failed: failed,
+    planBadge: trial ? 'TRIAL · 3 DAYS LEFT' : failed ? 'PAYMENT DUE' : 'ACTIVE', planBadgeCls: trial ? 'dt-badge-vault' : failed ? 'dt-badge-danger' : 'dt-badge-ok',
+    renew: trial ? 'Trial started Nov 25. No card on file yet.' : failed ? 'Payment for Dec 9 is overdue. Retrying Dec 11.' : 'Renews Jan 9, 2027 for $29.00 on the Visa ending 4242.',
+    usage: [u('Seats', '2 of 3', 67), u('Client workspaces', '2 · no limit', 20), u('Projects', '9 · no limit', 30), u('Restore drills', 'weekly · 4 of 4 passed', 100)].map((x, i) => i === 3 ? { ...x, color: 'var(--ok)' } : x),
+    invoices: trial ? [] : inv, noInvoices: trial,
+    down: this.state.down, askDown: () => this.setState({ down: true }), keep: () => this.setState({ down: false })
+  };
+}
+
+}
+</script>
+</body>
+</html>

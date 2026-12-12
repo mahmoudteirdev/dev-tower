@@ -1,0 +1,77 @@
+<main class="ui-content" style="max-width: 1180px">
+  <div class="ui-col" style="gap: 4px">
+    <a href="Web-Project.dc.html" class="t-sm">← shop-api</a>
+    <div class="ui-row ui-wrap"><h1 class="t-title">Leak response</h1><span class="dt-badge {{sevCls}}">{{sev}}</span><code class="dt-code">shop-api</code></div>
+    <p class="t-body c-muted" style="max-width: 780px">Adding <code class="dt-code">.env.local</code> to <code class="dt-code">.gitignore</code> stops the next leak, not this one. If a key reached Git history, treat it as public: rotate it, then prove the old one is dead.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start">
+    <ol class="dt-steps" style="margin: 0">
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+        <li class="dt-step {{s.cls}}" style="grid-template-columns: 28px minmax(0, 1fr)"><span class="dt-step-mark">{{s.mark}}</span><span><span class="dt-step-name">{{s.name}}</span><span class="dt-step-help" style="display: block">{{s.help}}</span></span></li>
+      </sc-for>
+    </ol>
+    <div class="ui-col" style="gap: 16px">
+      <section class="dt-panel">
+        <div class="dt-panel-head"><span class="t-codesm c-beacon">1</span><h2 class="dt-panel-title">Where it went</h2><span class="dt-badge dt-badge-danger">PUSHED</span></div>
+        <div class="ui-col" style="padding: 16px; gap: 12px">
+          <div class="ui-row ui-wrap" style="gap: 24px">
+            <div class="ui-col" style="gap: 2px"><span class="t-label c-muted">Commits</span><span class="t-sub">3 commits since 2026-11-29</span></div>
+            <div class="ui-col" style="gap: 2px"><span class="t-label c-muted">Remote</span><span class="t-sub">origin · GitHub · private</span></div>
+            <div class="ui-col" style="gap: 2px"><span class="t-label c-muted">Forks / clones</span><span class="t-sub">Unknown</span></div>
+          </div>
+          <pre class="dt-term">$ dt leak scan
+<span class="d">scanned 214 commits · .env* and 140+ secret formats</span>
+<span class="err">✕</span> a91f3c2  .env.local  STRIPE_SECRET_KEY          <span class="v">[REDACTED]</span>
+<span class="err">✕</span> a91f3c2  .env.local  SUPABASE_SERVICE_ROLE_KEY  <span class="v">[REDACTED]</span>
+<span class="err">✕</span> 7d04e18  .env.local  (same values)
+<span class="ok">✓</span> RESEND_API_KEY not found in history</pre>
+          <span class="t-sm c-muted">A private repo still counts: anyone with access, any CI log and any fork has it.</span>
+        </div>
+      </section>
+      <section class="dt-panel">
+        <div class="dt-panel-head"><span class="t-codesm c-beacon">2–4</span><h2 class="dt-panel-title">Rotate, update, verify</h2><span class="t-sm c-muted">{{doneCount}} of 2 keys safe</span></div>
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="2">
+          <div style="display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); align-items: center">
+            <div class="ui-col" style="gap: 2px; min-width: 0"><code class="t-code">{{k.key}}</code><span class="t-sm c-muted">{{k.provider}}</span></div>
+            <div class="ui-col" style="gap: 4px"><span class="t-label c-muted">Rotate</span>
+              <sc-if value="{{k.notRotated}}" hint-placeholder-val="{{ true }}"><div class="ui-row"><a class="dt-btn dt-btn-sm" href="#provider">Open {{k.short}} ↗</a><button type="button" class="dt-btn dt-btn-sm dt-btn-ghost" onClick="{{k.rotate}}">Done</button></div></sc-if>
+              <sc-if value="{{k.rotated}}" hint-placeholder-val="{{ false }}"><span class="dt-badge dt-badge-ok" style="align-self: flex-start">ROTATED</span></sc-if>
+            </div>
+            <div class="ui-col" style="gap: 4px"><span class="t-label c-muted">Update 3 environments</span>
+              <sc-if value="{{k.canUpdate}}" hint-placeholder-val="{{ false }}"><button type="button" class="dt-btn dt-btn-sm dt-btn-vault" onClick="{{k.update}}"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Paste new value</button></sc-if>
+              <sc-if value="{{k.waitUpdate}}" hint-placeholder-val="{{ true }}"><span class="t-sm c-subtle">After rotating</span></sc-if>
+              <sc-if value="{{k.updated}}" hint-placeholder-val="{{ false }}"><span class="dt-badge dt-badge-ok" style="align-self: flex-start">LOCAL · PREVIEW · PROD</span></sc-if>
+            </div>
+            <div class="ui-col" style="gap: 4px"><span class="t-label c-muted">Verify</span>
+              <sc-if value="{{k.waitVerify}}" hint-placeholder-val="{{ true }}"><span class="t-sm c-subtle">After updating</span></sc-if>
+              <sc-if value="{{k.verified}}" hint-placeholder-val="{{ false }}"><span class="t-sm"><span class="c-ok">✓</span> new ≠ leaked<br><span class="c-ok">✓</span> old key rejected (401)</span></sc-if>
+            </div>
+          </div>
+        </sc-for>
+        <p class="t-sm c-muted" style="padding: 12px 16px; margin: 0">We compare hashes only: the new value is never shown, and the leaked one is checked by calling the provider with it.</p>
+      </section>
+      <section class="dt-panel">
+        <div class="dt-panel-head"><span class="t-codesm c-beacon">5</span><h2 class="dt-panel-title">Clean up</h2></div>
+        <div class="ui-col" style="padding: 16px; gap: 12px">
+          <label class="ui-row t-sm"><input type="checkbox" checked="{{ignored}}" onChange="{{toggleIgnored}}" style="width: 16px; height: 16px; accent-color: var(--beacon)"><code class="dt-code">.env*.local</code> is in <code class="dt-code">.gitignore</code></label>
+          <label class="ui-row t-sm"><input type="checkbox" checked="{{guard}}" onChange="{{toggleGuard}}" style="width: 16px; height: 16px; accent-color: var(--beacon)">Install <code class="dt-code">dt guard</code> so the next commit is blocked before it happens</label>
+          <details class="t-sm"><summary style="cursor: pointer">Optional: remove it from history</summary><div class="ui-col" style="gap: 8px; padding-top: 8px"><span class="c-muted">Only after rotating. Rewrites history: every collaborator must re-clone.</span><pre class="dt-term">git filter-repo --path .env.local --invert-paths
+git push --force-with-lease</pre></div></details>
+          <div class="ui-row" style="margin-top: 4px"><button type="button" class="dt-btn dt-btn-primary" onClick="{{resolve}}" disabled="{{cantResolve}}">{{resolveLabel}}</button><span class="t-sm c-muted">{{resolveHint}}</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<sc-if value="{{asking}}" hint-placeholder-val="{{ false }}">
+  <div class="ui-scrim"><div class="dt-dialog" role="dialog" aria-labelledby="lr-h">
+    <div class="dt-dialog-head"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><h2 id="lr-h">Update {{askKey}}</h2></div>
+    <div class="dt-dialog-body">
+      <div class="dt-field"><label for="lr-new">New value from the provider</label><input id="lr-new" class="dt-input" type="password" placeholder="Paste here" autocomplete="off"></div>
+      <span class="t-sm c-muted">Written to local, preview and production, synced to Cloudflare. Requires step-up.</span>
+      <button type="button" class="dt-btn" onClick="{{confirmUpdate}}">Use Passkey</button>
+      <a href="Auth-Recover.dc.html" class="t-sm">Can’t verify? Use a recovery code</a>
+    </div>
+    <div class="dt-dialog-foot"><button type="button" class="dt-btn dt-btn-ghost" onClick="{{cancel}}">Cancel</button><button type="button" class="dt-btn dt-btn-primary" onClick="{{confirmUpdate}}">Verify and update</button></div>
+  </div></div>
+</sc-if>

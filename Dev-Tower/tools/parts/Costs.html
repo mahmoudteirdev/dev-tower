@@ -1,0 +1,58 @@
+<main class="ui-content" style="max-width: 1320px">
+  <div class="ui-row ui-wrap" style="justify-content: space-between; gap: 16px">
+    <div class="ui-col" style="gap: 2px"><h1 class="t-title">Costs</h1><span class="t-sm c-muted">Read from Vercel, Cloudflare, Upstash, Neon and your registrar every night. Final amounts are on each provider’s invoice.</span></div>
+    <span class="dt-badge dt-badge-plain">DECEMBER 2026 · DAY 9 OF 31</span>
+  </div>
+  <section class="ui-kpis" style="grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <div class="ui-kpi"><span class="t-label c-muted">Month to date</span><span class="t-metric">$14.20</span><span class="t-sm c-muted">across 5 providers</span></div>
+    <div class="ui-kpi"><span class="t-label c-muted">Projected December</span><span class="t-metric">$47</span><span class="t-sm c-warn">+$2 vs November</span></div>
+    <a class="ui-kpi" href="Web-Sunset.dc.html" style="text-decoration: none; color: var(--ink)"><span class="t-label c-muted">Paying for idle things</span><span class="t-metric">$19<span class="t-sm c-muted"> /mo</span></span><span class="t-sm" style="color: var(--beacon-ink)">blog-cms · no traffic in 61 days →</span></a>
+    <div class="ui-kpi"><span class="t-label c-muted">Budget alert</span><span class="t-metric">{{budgetShown}}</span><span class="t-sm c-muted">{{budgetHint}}</span></div>
+  </section>
+  <div style="display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start">
+    <section class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">Last 6 months</h2><span class="t-sm c-muted">December is projected</span></div>
+      <div style="padding: 16px 20px 12px">
+        <div role="img" aria-label="Monthly spend: July $28, August $30, September $36, October $41, November $45, December projected $47" style="display: flex; align-items: flex-end; gap: 16px; height: 200px; border-bottom: 1px solid var(--line); position: relative">
+          <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: {{budgetPct}}%; border-top: 1px dashed var(--warn)"><span class="t-codesm c-warn" style="position: absolute; right: 0; top: -18px">budget ${{budget}}</span></div>
+          <sc-for list="{{months}}" as="m" hint-placeholder-count="6">
+            <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px"><span class="t-codesm">{{m.v}}</span><div style="width: 100%; max-width: 56px; height: {{m.h}}%; border-radius: 4px 4px 0 0; {{m.style}}"></div></div>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 16px; padding-top: 8px"><sc-for list="{{months}}" as="m" hint-placeholder-count="6"><span class="t-sm c-muted" style="flex: 1; text-align: center">{{m.label}}</span></sc-for></div>
+      </div>
+    </section>
+    <section class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">By provider</h2><span class="t-sm c-muted">projected</span></div>
+      <div style="padding: 4px 16px 12px">
+        <sc-for list="{{providers}}" as="p" hint-placeholder-count="6">
+          <div class="ui-col" style="gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--line)">
+            <div class="ui-row"><span class="t-sub" style="flex: 1">{{p.name}}</span><span class="t-sm c-muted">{{p.what}}</span><span class="t-code" style="width: 56px; text-align: right">{{p.amt}}</span></div>
+            <div aria-hidden="true" style="height: 4px; border-radius: 2px; background: var(--surface-raised)"><div style="height: 100%; width: {{p.pct}}%; border-radius: 2px; background: var(--beacon)"></div></div>
+            <sc-if value="{{p.hasNote}}" hint-placeholder-val="{{ false }}"><span class="t-sm c-warn">{{p.note}}</span></sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+  <div class="ui-grid2" style="align-items: start">
+    <section class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">By project</h2><span class="t-sm c-muted">December, projected</span></div>
+      <div role="table" aria-label="Spend by project" style="padding: 4px 16px 12px">
+        <sc-for list="{{projects}}" as="p" hint-placeholder-count="4">
+          <div role="row" class="ui-row" style="padding: 10px 0; border-bottom: 1px solid var(--line)"><span role="cell" class="ui-col" style="flex: 1; gap: 2px"><span class="t-code">{{p.name}}</span><span class="t-sm c-muted">{{p.what}}</span></span><span role="cell"><sc-if value="{{p.idle}}" hint-placeholder-val="{{ false }}"><span class="dt-badge dt-badge-warn">IDLE</span></sc-if></span><span role="cell" class="t-code" style="width: 64px; text-align: right">{{p.amt}}</span></div>
+        </sc-for>
+        <span class="t-sm c-muted" style="display: block; padding-top: 10px">4 more projects run on free tiers: $0.</span>
+      </div>
+    </section>
+    <section class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">Worth a look</h2></div>
+      <div class="ui-col" style="padding: 12px 16px 16px; gap: 12px">
+        <sc-for list="{{tips}}" as="t" hint-placeholder-count="3">
+          <div class="ui-row" style="gap: 12px; align-items: start; padding-bottom: 12px; border-bottom: 1px solid var(--line)"><span class="ui-col" style="flex: 1; gap: 2px"><span class="t-sub">{{t.title}}</span><span class="t-sm c-muted">{{t.body}}</span></span><a class="dt-btn dt-btn-sm" href="{{t.href}}">{{t.cta}}</a></div>
+        </sc-for>
+        <div class="dt-field"><label for="budget">Alert me when the projected month passes</label><div class="ui-row"><span class="t-code c-muted">$</span><input id="budget" class="dt-input" inputmode="numeric" value="{{budget}}" onInput="{{onBudget}}" style="max-width: 120px"><span class="t-sm c-muted">Sent to your phone and email.</span></div></div>
+      </div>
+    </section>
+  </div>
+</main>

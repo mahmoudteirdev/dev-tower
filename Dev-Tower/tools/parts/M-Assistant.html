@@ -1,0 +1,35 @@
+<div class="phone-top"><h1 class="t-title">AI</h1><span style="flex: 1"></span><span class="dt-badge dt-badge-vault">SECRETS REDACTED</span></div>
+<div class="phone-body" style="padding: 0">
+  <div class="dt-chat" style="flex: 1; overflow: hidden; padding: 0 16px">
+    <div class="dt-msg dt-msg-user">Is shop-api safe if Drive is down?</div>
+    <div class="dt-msg dt-msg-bot">
+      <div class="dt-msg-who">Copilot · Claude</div>
+      Yes for now. Last night’s AWS S3 copy uploaded and its hash verified. Drive failed because <span class="dt-redact">[REDACTED:GDRIVE_TOKEN]</span> expired. I can run a fresh backup to S3 now.
+      <div class="dt-msg-foot"><span class="dt-badge dt-badge-vault">0 SECRETS SENT</span><span>Read run #412</span></div>
+    </div>
+    <sc-if value="{{showRun}}" hint-placeholder-val="{{ false }}">
+      <div class="ui-card ui-col" style="gap: 8px">
+        <div class="ui-row"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><span class="t-sub">Backup · shop-api</span><span class="dt-badge {{runBadge}}" style="margin-left: auto">{{runLabel}}</span></div>
+        <div class="dt-pipeline"><sc-for list="{{pipe}}" as="p" hint-placeholder-count="5"><span class="dt-pipe {{p.cls}}">{{p.label}}</span></sc-for></div>
+        <sc-if value="{{runDone}}" hint-placeholder-val="{{ false }}"><span class="t-codesm c-muted">sha256:e07a…92c4 · 3.1 GiB · AWS S3</span></sc-if>
+      </div>
+    </sc-if>
+  </div>
+  <div class="ui-col" style="padding: 12px 16px; gap: 8px; border-top: 1px solid var(--line)">
+    <div class="ui-row" style="overflow: hidden">
+      <button type="button" class="ui-chip" style="height: 44px; flex: none" onClick="{{askRun}}"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>Run backup now</button>
+      <button type="button" class="ui-chip" style="height: 44px; flex: none">Explain drift</button>
+    </div>
+    <div class="ui-row"><input class="dt-input ui-grow" style="height: 44px" placeholder="Ask about your infrastructure" aria-label="Ask Copilot"><button type="button" class="dt-btn dt-btn-primary" style="height: 44px; width: 44px; padding: 0" aria-label="Send"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button></div>
+  </div>
+</div>
+<sc-if value="{{confirming}}" hint-placeholder-val="{{ false }}">
+  <div class="ui-scrim" style="background: rgba(0,0,0,.5); z-index: 3"></div>
+  <div class="sheet" role="dialog" aria-labelledby="run-h">
+    <div class="sheet-grab"></div>
+    <h2 id="run-h" class="t-heading">Run backup for <code class="t-code" style="font-size: 16px">shop-api</code>?</h2>
+    <p class="t-sm c-muted">Dumps Supabase, encrypts on the server worker with AES-256-GCM, uploads to AWS S3. Google Drive is skipped until reconnected.</p>
+    <button type="button" class="dt-btn dt-btn-primary dt-btn-touch" style="width: 100%" onClick="{{run}}">Confirm with Face ID</button>
+    <button type="button" class="dt-btn dt-btn-ghost dt-btn-touch" style="width: 100%" onClick="{{cancel}}">Cancel</button>
+  </div>
+</sc-if>

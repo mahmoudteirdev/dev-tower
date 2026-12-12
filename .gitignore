@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.expo/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+!.env.example
+*.enc
+backups/
+.vercel/

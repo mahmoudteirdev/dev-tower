@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Email templates</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap"></helmet>
+<div style="background: var(--bg); color: var(--ink); font-family: var(--font-sans); padding: 48px; width: 1440px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
+  <header class="ui-col" style="gap: 8px"><span class="t-label c-muted">Communication</span><h1 class="t-display" style="margin: 0">Email templates</h1><p class="t-body c-muted" style="margin: 0; max-width: 900px">Every “we email you” in the product, written out. Light theme on purpose: most inboxes are light, and dark emails break in Outlook. Rules: no secret values, no sign-in links, one clear action, and the footer says why you got it.</p></header>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px 40px"><article class="ui-col" style="gap: 8px">
+  <div class="ui-row" style="gap: 8px"><span class="dt-badge dt-badge-vault">SECURITY</span><span class="t-sm c-muted">Security · sent when a device is removed</span></div>
+  <div style="border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface)">
+    <div style="padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-raised)"><div class="t-sm"><b>Dev Tower</b> <span class="c-muted">&lt;notify@devtower.app&gt;</span></div><div class="t-sub" style="margin-top: 2px">A phone was signed out of Dev Tower</div><div class="t-sm c-muted">iPhone 15 · removed from Chrome on MacBook</div></div>
+    <div class="theme-light" style="background: var(--bg); color: var(--ink); padding: 28px 32px; font-family: var(--font-sans)">
+      <div style="max-width: 520px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 28px">
+        <div class="ui-row" style="gap: 8px; font-weight: 600; margin-bottom: 20px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 64 64" style="display: block; flex: none"><rect x="26" y="4" width="12" height="12" rx="3" fill="var(--beacon)"/><path d="M19 10h-6M45 10h6" stroke="var(--beacon)" stroke-width="3" stroke-linecap="round"/><rect x="22" y="22" width="20" height="9" rx="2.5" fill="var(--ink)"/><rect x="16" y="35" width="32" height="9" rx="2.5" fill="var(--ink)"/><rect x="10" y="48" width="44" height="11" rx="2.5" fill="var(--ink)"/></svg>Dev Tower</div>
+        <h3 style="font-size: 20px; line-height: 28px; margin: 0 0 10px; font-weight: 600">iPhone 15 was signed out</h3>
+        <p style="font-size: 14px; line-height: 22px; margin: 0 0 14px; color: var(--ink-muted)">Someone signed in as you removed this device. If it was you, there’s nothing to do. You can pair it again any time.</p>
+        <table role="presentation" style="width: 100%; border-collapse: collapse; font-size: 14px; margin: 4px 0 16px"><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Device</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">iPhone 15 · Dev Tower 1.4</td></tr><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Removed from</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">Chrome · MacBook · Hebron</td></tr><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">When</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">Dec 9, 2026, 11:04</td></tr></table>
+        <div style="margin: 4px 0 18px"><a href="#" style="display: inline-block; background: var(--danger); color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 18px; border-radius: 8px">Wasn’t me: lock my account</a></div>
+        <p style="font-size: 12px; line-height: 18px; margin: 0; color: var(--ink-subtle); border-top: 1px solid var(--line); padding-top: 14px">Security emails can’t be turned off. We never put secret values or sign-in links in email. If this looks off, go to devtower.app yourself instead of clicking.</p>
+      </div>
+    </div>
+  </div>
+</article><article class="ui-col" style="gap: 8px">
+  <div class="ui-row" style="gap: 8px"><span class="dt-badge dt-badge-vault">SECURITY</span><span class="t-sm c-muted">Security · first sign-in from a new device</span></div>
+  <div style="border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface)">
+    <div style="padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-raised)"><div class="t-sm"><b>Dev Tower</b> <span class="c-muted">&lt;notify@devtower.app&gt;</span></div><div class="t-sub" style="margin-top: 2px">New sign-in to Dev Tower</div><div class="t-sm c-muted">Firefox on Windows · passkey + 2FA</div></div>
+    <div class="theme-light" style="background: var(--bg); color: var(--ink); padding: 28px 32px; font-family: var(--font-sans)">
+      <div style="max-width: 520px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 28px">
+        <div class="ui-row" style="gap: 8px; font-weight: 600; margin-bottom: 20px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 64 64" style="display: block; flex: none"><rect x="26" y="4" width="12" height="12" rx="3" fill="var(--beacon)"/><path d="M19 10h-6M45 10h6" stroke="var(--beacon)" stroke-width="3" stroke-linecap="round"/><rect x="22" y="22" width="20" height="9" rx="2.5" fill="var(--ink)"/><rect x="16" y="35" width="32" height="9" rx="2.5" fill="var(--ink)"/><rect x="10" y="48" width="44" height="11" rx="2.5" fill="var(--ink)"/></svg>Dev Tower</div>
+        <h3 style="font-size: 20px; line-height: 28px; margin: 0 0 10px; font-weight: 600">New sign-in from Firefox on Windows</h3>
+        <p style="font-size: 14px; line-height: 22px; margin: 0 0 14px; color: var(--ink-muted)">This device passed your Passkey and 2FA. If you don’t recognize it, sign it out and change your 2FA app.</p>
+        <table role="presentation" style="width: 100%; border-collapse: collapse; font-size: 14px; margin: 4px 0 16px"><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Device</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">Firefox 133 · Windows</td></tr><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Approximate place</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">Ramallah, PS</td></tr><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">When</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">Dec 9, 2026, 09:12</td></tr></table>
+        <div style="margin: 4px 0 18px"><a href="#" style="display: inline-block; background: var(--surface-raised); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 18px; border-radius: 8px">Review devices</a></div>
+        <p style="font-size: 12px; line-height: 18px; margin: 0; color: var(--ink-subtle); border-top: 1px solid var(--line); padding-top: 14px">Security emails can’t be turned off. We never put secret values or sign-in links in email. If this looks off, go to devtower.app yourself instead of clicking.</p>
+      </div>
+    </div>
+  </div>
+</article><article class="ui-col" style="gap: 8px">
+  <div class="ui-row" style="gap: 8px"><span class="dt-badge dt-badge-danger">URGENT</span><span class="t-sm c-muted">Urgent · leak detected</span></div>
+  <div style="border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface)">
+    <div style="padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-raised)"><div class="t-sm"><b>Dev Tower</b> <span class="c-muted">&lt;notify@devtower.app&gt;</span></div><div class="t-sub" style="margin-top: 2px">Action needed: a Stripe key is in shop-api’s Git history</div><div class="t-sm c-muted">STRIPE_SECRET_KEY was found in commit 4f2a9c1</div></div>
+    <div class="theme-light" style="background: var(--bg); color: var(--ink); padding: 28px 32px; font-family: var(--font-sans)">
+      <div style="max-width: 520px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 28px">
+        <div class="ui-row" style="gap: 8px; font-weight: 600; margin-bottom: 20px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 64 64" style="display: block; flex: none"><rect x="26" y="4" width="12" height="12" rx="3" fill="var(--beacon)"/><path d="M19 10h-6M45 10h6" stroke="var(--beacon)" stroke-width="3" stroke-linecap="round"/><rect x="22" y="22" width="20" height="9" rx="2.5" fill="var(--ink)"/><rect x="16" y="35" width="32" height="9" rx="2.5" fill="var(--ink)"/><rect x="10" y="48" width="44" height="11" rx="2.5" fill="var(--ink)"/></svg>Dev Tower</div>
+        <h3 style="font-size: 20px; line-height: 28px; margin: 0 0 10px; font-weight: 600">A secret key was pushed to GitHub</h3>
+        <p style="font-size: 14px; line-height: 22px; margin: 0 0 14px; color: var(--ink-muted)">We found a value from your vault in a public commit. Rotate it at Stripe first, then update it in Dev Tower. The leak response walks you through both.</p>
+        <table role="presentation" style="width: 100%; border-collapse: collapse; font-size: 14px; margin: 4px 0 16px"><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Project</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">shop-api</td></tr><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Key</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">STRIPE_SECRET_KEY</td></tr><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Commit</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">4f2a9c1 · main · 14 min ago</td></tr><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Repo visibility</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">Public</td></tr></table>
+        <div style="margin: 4px 0 18px"><a href="#" style="display: inline-block; background: var(--beacon); color: var(--on-beacon); text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 18px; border-radius: 8px">Start leak response</a></div>
+        <p style="font-size: 12px; line-height: 18px; margin: 0; color: var(--ink-subtle); border-top: 1px solid var(--line); padding-top: 14px">You get this for every leak because leaks can’t wait. The key value is never included in this email.</p>
+      </div>
+    </div>
+  </div>
+</article><article class="ui-col" style="gap: 8px">
+  <div class="ui-row" style="gap: 8px"><span class="dt-badge dt-badge-warn">BACKUPS</span><span class="t-sm c-muted">Backups · a run failed</span></div>
+  <div style="border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface)">
+    <div style="padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-raised)"><div class="t-sm"><b>Dev Tower</b> <span class="c-muted">&lt;notify@devtower.app&gt;</span></div><div class="t-sub" style="margin-top: 2px">Backup failed: blog-cms · Neon ep-cool-42</div><div class="t-sm c-muted">Both destinations failed · retrying in 1 h</div></div>
+    <div class="theme-light" style="background: var(--bg); color: var(--ink); padding: 28px 32px; font-family: var(--font-sans)">
+      <div style="max-width: 520px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 28px">
+        <div class="ui-row" style="gap: 8px; font-weight: 600; margin-bottom: 20px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 64 64" style="display: block; flex: none"><rect x="26" y="4" width="12" height="12" rx="3" fill="var(--beacon)"/><path d="M19 10h-6M45 10h6" stroke="var(--beacon)" stroke-width="3" stroke-linecap="round"/><rect x="22" y="22" width="20" height="9" rx="2.5" fill="var(--ink)"/><rect x="16" y="35" width="32" height="9" rx="2.5" fill="var(--ink)"/><rect x="10" y="48" width="44" height="11" rx="2.5" fill="var(--ink)"/></svg>Dev Tower</div>
+        <h3 style="font-size: 20px; line-height: 28px; margin: 0 0 10px; font-weight: 600">Last night’s backup of blog-cms didn’t finish</h3>
+        <p style="font-size: 14px; line-height: 22px; margin: 0 0 14px; color: var(--ink-muted)">We couldn’t reach the database. Your last good backup is from yesterday and still restorable. We retry automatically.</p>
+        <table role="presentation" style="width: 100%; border-collapse: collapse; font-size: 14px; margin: 4px 0 16px"><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Database</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">ep-cool-42 · Neon</td></tr><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Error</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">connection refused (5432)</td></tr><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Last good backup</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">Dec 8, 03:00 · verified</td></tr><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Next retry</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">12:00 today</td></tr></table>
+        <div style="margin: 4px 0 18px"><a href="#" style="display: inline-block; background: var(--beacon); color: var(--on-beacon); text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 18px; border-radius: 8px">Open the run</a></div>
+        <p style="font-size: 12px; line-height: 18px; margin: 0; color: var(--ink-subtle); border-top: 1px solid var(--line); padding-top: 14px">Turn backup emails on or off in Settings → Alerts.</p>
+      </div>
+    </div>
+  </div>
+</article><article class="ui-col" style="gap: 8px">
+  <div class="ui-row" style="gap: 8px"><span class="dt-badge dt-badge-plain">ACCOUNT</span><span class="t-sm c-muted">Account · export finished</span></div>
+  <div style="border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface)">
+    <div style="padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-raised)"><div class="t-sm"><b>Dev Tower</b> <span class="c-muted">&lt;notify@devtower.app&gt;</span></div><div class="t-sub" style="margin-top: 2px">Your Dev Tower export is ready</div><div class="t-sm c-muted">4.2 MB · link works for 24 hours</div></div>
+    <div class="theme-light" style="background: var(--bg); color: var(--ink); padding: 28px 32px; font-family: var(--font-sans)">
+      <div style="max-width: 520px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 28px">
+        <div class="ui-row" style="gap: 8px; font-weight: 600; margin-bottom: 20px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 64 64" style="display: block; flex: none"><rect x="26" y="4" width="12" height="12" rx="3" fill="var(--beacon)"/><path d="M19 10h-6M45 10h6" stroke="var(--beacon)" stroke-width="3" stroke-linecap="round"/><rect x="22" y="22" width="20" height="9" rx="2.5" fill="var(--ink)"/><rect x="16" y="35" width="32" height="9" rx="2.5" fill="var(--ink)"/><rect x="10" y="48" width="44" height="11" rx="2.5" fill="var(--ink)"/></svg>Dev Tower</div>
+        <h3 style="font-size: 20px; line-height: 28px; margin: 0 0 10px; font-weight: 600">Your data export is ready</h3>
+        <p style="font-size: 14px; line-height: 22px; margin: 0 0 14px; color: var(--ink-muted)">Download it from Settings on the device that asked for it. It’s encrypted with your Recovery Kit key.</p>
+        <table role="presentation" style="width: 100%; border-collapse: collapse; font-size: 14px; margin: 4px 0 16px"><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Includes</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">map, key names, secret values, audit log</td></tr><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Size</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">4.2 MB</td></tr><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Expires</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">Dec 10, 2026, 11:20</td></tr></table>
+        <div style="margin: 4px 0 18px"><a href="#" style="display: inline-block; background: var(--beacon); color: var(--on-beacon); text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 18px; border-radius: 8px">Go to Settings → Account</a></div>
+        <p style="font-size: 12px; line-height: 18px; margin: 0; color: var(--ink-subtle); border-top: 1px solid var(--line); padding-top: 14px">The download link only works when you’re signed in. We don’t attach the file to email.</p>
+      </div>
+    </div>
+  </div>
+</article><article class="ui-col" style="gap: 8px">
+  <div class="ui-row" style="gap: 8px"><span class="dt-badge dt-badge-danger">ACCOUNT</span><span class="t-sm c-muted">Account · deletion scheduled</span></div>
+  <div style="border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface)">
+    <div style="padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-raised)"><div class="t-sm"><b>Dev Tower</b> <span class="c-muted">&lt;notify@devtower.app&gt;</span></div><div class="t-sub" style="margin-top: 2px">Your Dev Tower account will be deleted on Dec 16</div><div class="t-sm c-muted">7 days to change your mind</div></div>
+    <div class="theme-light" style="background: var(--bg); color: var(--ink); padding: 28px 32px; font-family: var(--font-sans)">
+      <div style="max-width: 520px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 28px">
+        <div class="ui-row" style="gap: 8px; font-weight: 600; margin-bottom: 20px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 64 64" style="display: block; flex: none"><rect x="26" y="4" width="12" height="12" rx="3" fill="var(--beacon)"/><path d="M19 10h-6M45 10h6" stroke="var(--beacon)" stroke-width="3" stroke-linecap="round"/><rect x="22" y="22" width="20" height="9" rx="2.5" fill="var(--ink)"/><rect x="16" y="35" width="32" height="9" rx="2.5" fill="var(--ink)"/><rect x="10" y="48" width="44" height="11" rx="2.5" fill="var(--ink)"/></svg>Dev Tower</div>
+        <h3 style="font-size: 20px; line-height: 28px; margin: 0 0 10px; font-weight: 600">Your account is scheduled for deletion</h3>
+        <p style="font-size: 14px; line-height: 22px; margin: 0 0 14px; color: var(--ink-muted)">Devices are signed out and tokens stopped. On Dec 16 we erase your map, vault and audit log. Backups in your own S3 and Drive stay yours.</p>
+        <table role="presentation" style="width: 100%; border-collapse: collapse; font-size: 14px; margin: 4px 0 16px"><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Scheduled by</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">Chrome · MacBook · passkey verified</td></tr><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Erased on</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">Dec 16, 2026</td></tr></table>
+        <div style="margin: 4px 0 18px"><a href="#" style="display: inline-block; background: var(--beacon); color: var(--on-beacon); text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 18px; border-radius: 8px">Cancel deletion</a></div>
+        <p style="font-size: 12px; line-height: 18px; margin: 0; color: var(--ink-subtle); border-top: 1px solid var(--line); padding-top: 14px">Cancel by signing in before Dec 16. If you didn’t ask for this, sign in and cancel, then change your 2FA app.</p>
+      </div>
+    </div>
+  </div>
+</article><article class="ui-col" style="gap: 8px">
+  <div class="ui-row" style="gap: 8px"><span class="dt-badge dt-badge-plain">TEAM</span><span class="t-sm c-muted">Team · invite</span></div>
+  <div style="border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface)">
+    <div style="padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-raised)"><div class="t-sm"><b>Dev Tower</b> <span class="c-muted">&lt;notify@devtower.app&gt;</span></div><div class="t-sub" style="margin-top: 2px">Mahmoud invited you to Atlas Clinic on Dev Tower</div><div class="t-sm c-muted">Developer access · expires in 7 days</div></div>
+    <div class="theme-light" style="background: var(--bg); color: var(--ink); padding: 28px 32px; font-family: var(--font-sans)">
+      <div style="max-width: 520px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 28px">
+        <div class="ui-row" style="gap: 8px; font-weight: 600; margin-bottom: 20px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 64 64" style="display: block; flex: none"><rect x="26" y="4" width="12" height="12" rx="3" fill="var(--beacon)"/><path d="M19 10h-6M45 10h6" stroke="var(--beacon)" stroke-width="3" stroke-linecap="round"/><rect x="22" y="22" width="20" height="9" rx="2.5" fill="var(--ink)"/><rect x="16" y="35" width="32" height="9" rx="2.5" fill="var(--ink)"/><rect x="10" y="48" width="44" height="11" rx="2.5" fill="var(--ink)"/></svg>Dev Tower</div>
+        <h3 style="font-size: 20px; line-height: 28px; margin: 0 0 10px; font-weight: 600">Join Atlas Clinic on Dev Tower</h3>
+        <p style="font-size: 14px; line-height: 22px; margin: 0 0 14px; color: var(--ink-muted)">Mahmoud added you as a Developer. You’ll set up a Passkey and a 2FA app before you can see anything.</p>
+        <table role="presentation" style="width: 100%; border-collapse: collapse; font-size: 14px; margin: 4px 0 16px"><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Workspace</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">Atlas Clinic</td></tr><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Role</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">Developer</td></tr><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Invited by</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">mahmoud@hey.dev</td></tr></table>
+        <div style="margin: 4px 0 18px"><a href="#" style="display: inline-block; background: var(--beacon); color: var(--on-beacon); text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 18px; border-radius: 8px">Accept invite</a></div>
+        <p style="font-size: 12px; line-height: 18px; margin: 0; color: var(--ink-subtle); border-top: 1px solid var(--line); padding-top: 14px">Not expecting this? Ignore it and the invite expires on Dec 16.</p>
+      </div>
+    </div>
+  </div>
+</article><article class="ui-col" style="gap: 8px">
+  <div class="ui-row" style="gap: 8px"><span class="dt-badge dt-badge-warn">BILLING</span><span class="t-sm c-muted">Billing · payment failed</span></div>
+  <div style="border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface)">
+    <div style="padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-raised)"><div class="t-sm"><b>Dev Tower</b> <span class="c-muted">&lt;notify@devtower.app&gt;</span></div><div class="t-sub" style="margin-top: 2px">We couldn’t charge your card for Studio</div><div class="t-sm c-muted">Retrying Dec 11 · everything keeps working</div></div>
+    <div class="theme-light" style="background: var(--bg); color: var(--ink); padding: 28px 32px; font-family: var(--font-sans)">
+      <div style="max-width: 520px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 28px">
+        <div class="ui-row" style="gap: 8px; font-weight: 600; margin-bottom: 20px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 64 64" style="display: block; flex: none"><rect x="26" y="4" width="12" height="12" rx="3" fill="var(--beacon)"/><path d="M19 10h-6M45 10h6" stroke="var(--beacon)" stroke-width="3" stroke-linecap="round"/><rect x="22" y="22" width="20" height="9" rx="2.5" fill="var(--ink)"/><rect x="16" y="35" width="32" height="9" rx="2.5" fill="var(--ink)"/><rect x="10" y="48" width="44" height="11" rx="2.5" fill="var(--ink)"/></svg>Dev Tower</div>
+        <h3 style="font-size: 20px; line-height: 28px; margin: 0 0 10px; font-weight: 600">Your payment didn’t go through</h3>
+        <p style="font-size: 14px; line-height: 22px; margin: 0 0 14px; color: var(--ink-muted)">The bank declined $29.00 for the Visa ending 4242. Nothing stops until Dec 16, backups included.</p>
+        <table role="presentation" style="width: 100%; border-collapse: collapse; font-size: 14px; margin: 4px 0 16px"><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Plan</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">Studio · monthly</td></tr><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Amount</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">$29.00</td></tr><tr><td style="padding: 8px 0; color: var(--ink-muted); border-bottom: 1px solid var(--line); width: 40%">Next retry</td><td style="padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px">Dec 11, 2026</td></tr></table>
+        <div style="margin: 4px 0 18px"><a href="#" style="display: inline-block; background: var(--beacon); color: var(--on-beacon); text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 18px; border-radius: 8px">Update card</a></div>
+        <p style="font-size: 12px; line-height: 18px; margin: 0; color: var(--ink-subtle); border-top: 1px solid var(--line); padding-top: 14px">We never ask for card details by email. Update them only inside Settings → Billing.</p>
+      </div>
+    </div>
+  </div>
+</article><article class="ui-col" style="gap: 8px; grid-column: 1 / -1">
+  <div class="ui-row" style="gap: 8px"><span class="dt-badge dt-badge-ok">DIGEST</span><span class="t-sm c-muted">Weekly · Monday 08:00 local · opt-out any time</span></div>
+  <div style="border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface)">
+    <div style="padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-raised)"><div class="t-sm"><b>Dev Tower</b> <span class="c-muted">&lt;digest@devtower.app&gt;</span></div><div class="t-sub" style="margin-top: 2px">Your week: 1 thing to fix, 14 backups verified</div><div class="t-sm c-muted">Dec 1 – Dec 7 · 6 projects · 9 databases</div></div>
+    <div class="theme-light" style="background: var(--bg); color: var(--ink); padding: 28px 32px; font-family: var(--font-sans)">
+      <div style="max-width: 620px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 28px">
+        <div class="ui-row" style="gap: 8px; font-weight: 600; margin-bottom: 20px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 64 64" style="display: block; flex: none"><rect x="26" y="4" width="12" height="12" rx="3" fill="var(--beacon)"/><path d="M19 10h-6M45 10h6" stroke="var(--beacon)" stroke-width="3" stroke-linecap="round"/><rect x="22" y="22" width="20" height="9" rx="2.5" fill="var(--ink)"/><rect x="16" y="35" width="32" height="9" rx="2.5" fill="var(--ink)"/><rect x="10" y="48" width="44" height="11" rx="2.5" fill="var(--ink)"/></svg>Dev Tower</div>
+        <h3 style="font-size: 20px; line-height: 28px; margin: 0 0 16px; font-weight: 600">One thing to fix this week</h3>
+        <div style="border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: 8px; padding: 12px 14px; margin-bottom: 18px; font-size: 14px"><b>blog-cms and mahmoud-dev share ep-cool-42.</b> <span style="color: var(--ink-muted)">A migration in one can break the other.</span> <a href="#" style="color: var(--ink)">See the map →</a></div>
+        <table role="presentation" style="width: 100%; border-collapse: collapse; text-align: center; margin-bottom: 18px"><tr>
+          <td style="padding: 10px; border: 1px solid var(--line)"><div style="font-size: 24px; font-weight: 600">14</div><div style="font-size: 12px; color: var(--ink-muted)">backups verified</div></td>
+          <td style="padding: 10px; border: 1px solid var(--line)"><div style="font-size: 24px; font-weight: 600">1</div><div style="font-size: 12px; color: var(--ink-muted)">restore drill passed</div></td>
+          <td style="padding: 10px; border: 1px solid var(--line)"><div style="font-size: 24px; font-weight: 600">3</div><div style="font-size: 12px; color: var(--ink-muted)">keys changed</div></td>
+          <td style="padding: 10px; border: 1px solid var(--line)"><div style="font-size: 24px; font-weight: 600">$11</div><div style="font-size: 12px; color: var(--ink-muted)">spent this week</div></td>
+        </tr></table>
+        <div style="font-size: 13px; font-weight: 600; margin-bottom: 6px">Coming up</div>
+        <ul style="margin: 0 0 18px; padding-left: 18px; font-size: 14px; line-height: 22px; color: var(--ink-muted)"><li>Neon free tier for mahmoud-dev hits its storage limit in ~9 days</li><li>devtower-demo.com renews Dec 21 ($12)</li><li>MCP token “cursor-laptop” expires Dec 14</li></ul>
+        <a href="#" style="display: inline-block; background: var(--beacon); color: var(--on-beacon); text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 18px; border-radius: 8px">Open Command Center</a>
+        <p style="font-size: 12px; line-height: 18px; margin: 18px 0 0; color: var(--ink-subtle); border-top: 1px solid var(--line); padding-top: 14px">Sent every Monday. Change the day or turn it off in Settings → Alerts. Key names only, never values.</p>
+      </div>
+    </div>
+  </div>
+</article></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3560}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

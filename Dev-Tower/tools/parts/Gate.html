@@ -1,0 +1,68 @@
+<main class="ui-content" style="max-width: 760px; margin: 0 auto">
+  <div class="ui-col" style="gap: 8px">
+    <span class="t-label c-vault">REQUIRED BEFORE ANYTHING ELSE</span>
+    <h1 class="t-title">Secure your account</h1>
+    <p class="t-body c-muted">Dev Tower holds your secrets and database access. A Passkey and 2FA TOTP are both required to open the dashboard, pair mobile, sign in the CLI or mint MCP tokens.</p>
+  </div>
+
+  <ol class="dt-steps" style="margin: 0">
+    <li class="dt-step {{s1.cls}}">
+      <span class="dt-step-mark">{{s1.mark}}</span>
+      <span><span class="dt-step-name">Passkey</span><span class="dt-step-help" style="display: block">{{s1.help}}</span></span>
+      <span class="dt-badge {{s1.badge}}">{{s1.label}}</span>
+    </li>
+    <li class="dt-step {{s2.cls}}">
+      <span class="dt-step-mark">{{s2.mark}}</span>
+      <span><span class="dt-step-name">2FA TOTP</span><span class="dt-step-help" style="display: block">{{s2.help}}</span></span>
+      <span class="dt-badge {{s2.badge}}">{{s2.label}}</span>
+    </li>
+    <li class="dt-step {{s3.cls}}">
+      <span class="dt-step-mark">{{s3.mark}}</span>
+      <span><span class="dt-step-name">Recovery codes</span><span class="dt-step-help" style="display: block">{{s3.help}}</span></span>
+      <span class="dt-badge {{s3.badge}}">{{s3.label}}</span>
+    </li>
+  </ol>
+
+  <section class="dt-panel" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <sc-if value="{{at1}}" hint-placeholder-val="{{ true }}">
+      <div class="ui-row" style="gap: 16px; align-items: start">
+        <div style="width: 48px; height: 48px; border-radius: 10px; background: var(--vault-soft); color: var(--vault); display: grid; place-items: center; flex: none"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 24px; height: 24px"><path d="M2 12a10 10 0 0 1 18-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/></svg></div>
+        <div class="ui-col" style="gap: 4px"><h2 class="t-heading">Create a Passkey</h2><p class="t-sm c-muted">Your browser will ask for Touch ID, Windows Hello or a security key. Nothing leaves this device but a public key.</p></div>
+      </div>
+      <div class="dt-field" style="max-width: 360px"><label for="pk-name">Device name</label><input id="pk-name" class="dt-input" value="MacBook Pro"></div>
+      <div class="ui-row"><button type="button" class="dt-btn dt-btn-primary" onClick="{{next}}">Create Passkey</button></div>
+    </sc-if>
+
+    <sc-if value="{{at2}}" hint-placeholder-val="{{ false }}">
+      <h2 class="t-heading">Set up your authenticator</h2>
+      <div class="ui-row ui-wrap" style="gap: 24px; align-items: start">
+        <div role="img" aria-label="TOTP QR code" style="width: 168px; height: 168px; padding: 12px; box-sizing: border-box; background: #ffffff; border-radius: 6px; display: grid; grid-template-columns: repeat(21, minmax(0, 1fr)); flex: none">
+          <sc-for list="{{qr}}" as="q" hint-placeholder-count="441"><span style="background: {{q}}"></span></sc-for>
+        </div>
+        <div class="ui-col" style="gap: 16px; flex: 1 1 260px">
+          <div class="dt-field"><label>Or enter this key</label><div class="ui-row"><code class="dt-code" style="font-size: 13px; padding: 6px 10px">JBSW Y3DP EHPK 3PXP 7Q2A</code><button type="button" class="dt-iconbtn" aria-label="Copy setup key"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div></div>
+          <div class="dt-field"><label>6-digit code</label>
+            <div class="dt-otp" style="{{otpStyle}}"><input aria-label="Digit 1" inputmode="numeric"><input aria-label="Digit 2" inputmode="numeric"><input aria-label="Digit 3" inputmode="numeric"><input aria-label="Digit 4" inputmode="numeric"><input aria-label="Digit 5" inputmode="numeric"><input aria-label="Digit 6" inputmode="numeric"></div>
+          </div>
+          <sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><p class="t-sm c-danger">That code didn’t match. Check your phone’s clock and try the newest code. 4 attempts left.</p></sc-if>
+          <div class="ui-row"><button type="button" class="dt-btn dt-btn-primary" onClick="{{next}}">Verify code</button><button type="button" class="dt-btn dt-btn-ghost">Use another app</button></div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{at3}}" hint-placeholder-val="{{ false }}">
+      <h2 class="t-heading">Save your recovery codes</h2>
+      <p class="t-sm c-muted">Each works once if you lose your Passkey and phone. Store them in your password manager. We won’t show them again.</p>
+      <div class="ui-sunken" style="padding: 16px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 16px">
+        <sc-for list="{{codes}}" as="c" hint-placeholder-count="10"><code class="t-code">{{c}}</code></sc-for>
+      </div>
+      <div class="ui-row ui-wrap"><button type="button" class="dt-btn">Download .txt</button><button type="button" class="dt-btn">Copy all</button><span style="flex: 1"></span><button type="button" class="dt-btn dt-btn-primary" onClick="{{next}}">I saved these codes</button></div>
+    </sc-if>
+
+    <sc-if value="{{at4}}" hint-placeholder-val="{{ false }}">
+      <div class="dt-alert dt-alert-ok"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><div><div class="dt-alert-title">AAL2 reached</div><div class="dt-alert-body">Passkey and 2FA verified. Dev Tower is unlocked on this account.</div></div><span></span></div>
+      <div class="ui-row"><a class="dt-btn dt-btn-primary" href="Web-CommandCenter.dc.html">Open Command Center</a><button type="button" class="dt-btn dt-btn-ghost" onClick="{{reset}}">Restart preview</button></div>
+    </sc-if>
+  </section>
+  <p class="t-sm c-muted">Lost access? <a href="#recover">Use a recovery code</a>. Signed in as <code class="dt-code">mahmoud@dev.example</code>.</p>
+</main>

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Step 6 · Visual foundations style guide</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="doc" style="width: 1440px; min-height: 2640px">
+  <header class="ui-col" style="gap: 12px">
+    <div class="doc-kicker"><span class="t-codesm c-muted">Step 06</span><span class="dt-badge dt-badge-plain dt-badge-vault">UI</span></div>
+    <h1 class="t-display">Visual foundations</h1>
+    <p class="t-body c-muted" style="max-width: 880px">The style guide every screen draws from: one primary, one secondary, a neutral ramp, two typefaces from one family, a 4 px spacing scale and a grid for web and mobile. Brand words: <b style="color: var(--ink)">calm, exact, trustworthy</b>.</p>
+  </header>
+
+  <section class="ui-col" style="gap: 16px">
+    <div class="ui-row"><span class="t-codesm c-beacon">01</span><h2 class="t-heading">Colour</h2></div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+      <div class="dt-panel">
+        <div style="height: 120px; background: var(--beacon); display: flex; align-items: end; padding: 16px; color: var(--on-beacon)"><span class="t-heading">Beacon · primary</span></div>
+        <div class="ui-col" style="padding: 16px; gap: 8px">
+          <div class="ui-row ui-wrap" style="gap: 6px"><span class="dt-code">#ffa62b dark</span><span class="dt-code">#f29100 light</span><span class="dt-code">beacon-ink #ffb547 / #9a4a00</span><span class="dt-code">beacon-soft #2e2210 / #fff1dc</span></div>
+          <p class="t-sm c-muted">The control-tower light. Used once per view: the primary action, the active nav marker, the focus ring. Text in this hue always uses <code class="dt-code">beacon-ink</code>.</p>
+        </div>
+      </div>
+      <div class="dt-panel">
+        <div style="height: 120px; background: var(--vault-soft); display: flex; align-items: end; padding: 16px; color: var(--vault); border-bottom: 1px solid var(--line)"><span class="t-heading">Vault · secondary</span></div>
+        <div class="ui-col" style="padding: 16px; gap: 8px">
+          <div class="ui-row ui-wrap" style="gap: 6px"><span class="dt-code">vault #b8a4ff / #6447d1</span><span class="dt-code">vault-soft #231d3d / #f0ecfd</span></div>
+          <p class="t-sm c-muted">Means “secret or gated”. Locks, step-up, redaction chips, the security gate. Never decorative, so its meaning stays sharp.</p>
+        </div>
+      </div>
+    </div>
+    <div class="dt-panel">
+      <div class="dt-panel-head"><h3 class="dt-panel-title">Neutrals</h3><span class="t-sm c-muted">Dark is the default; light mirrors each step</span></div>
+      <div style="display: grid; grid-template-columns: repeat(9, minmax(0, 1fr))">
+        <sc-for list="{{neutrals}}" as="n" hint-placeholder-count="9">
+          <div class="ui-col" style="gap: 0">
+            <div style="height: 56px; background: {{n.dark}}"></div>
+            <div style="height: 28px; background: {{n.light}}"></div>
+            <div class="ui-col" style="padding: 8px 10px; gap: 2px"><code class="t-codesm">{{n.name}}</code><span class="t-codesm c-subtle">{{n.dark}}</span></div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div class="ui-row ui-wrap" style="gap: 8px">
+      <span class="t-sm c-muted" style="margin-right: 8px">Status (supporting, always with a word):</span>
+      <span class="dt-badge dt-badge-ok">VERIFIED</span><span class="dt-badge dt-badge-warn">DRIFT</span><span class="dt-badge dt-badge-danger">LEAK</span><span class="dt-badge dt-badge-vault">LOCKED</span>
+      <span class="t-sm c-muted" style="margin-left: 8px">Healthy is blue, not green, so it never relies on red/green hue alone.</span>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: start">
+    <div class="ui-col" style="gap: 16px">
+      <div class="ui-row"><span class="t-codesm c-beacon">02</span><h2 class="t-heading">Typefaces</h2></div>
+      <div class="dt-panel" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <div class="ui-row" style="justify-content: space-between; align-items: end"><span style="font-size: 56px; line-height: 60px; font-weight: 600; letter-spacing: -0.02em">Geist</span><span class="t-sm c-muted">Interface · 400 / 500 / 600</span></div>
+        <p class="t-body">Two projects point to the same database host. Split them before your next migration.</p>
+        <div style="height: 1px; background: var(--line)"></div>
+        <div class="ui-row" style="justify-content: space-between; align-items: end"><span style="font-family: var(--font-mono); font-size: 48px; line-height: 56px; font-weight: 500; letter-spacing: -0.02em">Geist Mono</span><span class="t-sm c-muted">Machine text · 400 / 500</span></div>
+        <p class="t-code">DATABASE_URL=•••••••• · ep-cool-42.neon.tech · sha256:9f2c…e41a · 482917</p>
+        <p class="t-sm c-muted">One superfamily: the sans and mono share proportions, so keys sit comfortably inside sentences. Both free on Google Fonts.</p>
+      </div>
+      <div class="dt-panel">
+        <div class="dt-panel-head"><h3 class="dt-panel-title">Scale</h3><span class="t-sm c-muted">px, same on web and mobile</span></div>
+        <sc-for list="{{type}}" as="t" hint-placeholder-count="9">
+          <div style="display: grid; grid-template-columns: 96px 96px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 8px 16px; border-top: 1px solid var(--line)"><code class="t-codesm">{{t.name}}</code><span class="t-codesm c-subtle">{{t.spec}}</span><span class="{{t.cls}}" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.sample}}</span></div>
+        </sc-for>
+      </div>
+    </div>
+    <div class="ui-col" style="gap: 16px">
+      <div class="ui-row"><span class="t-codesm c-beacon">03</span><h2 class="t-heading">Font tips applied</h2></div>
+      <div class="dt-panel" style="padding: 16px 20px">
+        <sc-for list="{{tips}}" as="t" hint-placeholder-count="8">
+          <div style="display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line)">
+            <svg class="dt-icon c-ok" viewBox="0 0 24 24" aria-hidden="true" style="margin-top: 3px"><path d="M20 6 9 17l-5-5"/></svg>
+            <div class="ui-col" style="gap: 2px"><span class="t-sm" style="font-weight: 600">{{t.tip}}</span><span class="t-sm c-muted">{{t.how}}</span></div>
+          </div>
+        </sc-for>
+        <p class="t-sm c-warn" style="margin-top: 12px">Check against your guide’s section 3 — I didn’t have it, so these are standard tips.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ui-col" style="gap: 16px">
+    <div class="ui-row"><span class="t-codesm c-beacon">04</span><h2 class="t-heading">Spacing and grid</h2></div>
+    <div style="display: grid; grid-template-columns: 360px minmax(0, 1fr) 260px; gap: 24px; align-items: start">
+      <div class="dt-panel" style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <span class="t-sub">Spacing · 4 px base</span>
+        <sc-for list="{{space}}" as="s" hint-placeholder-count="7">
+          <div class="ui-row" style="gap: 12px"><code class="t-codesm" style="width: 72px">{{s.name}}</code><span class="t-codesm c-subtle" style="width: 36px">{{s.px}}</span><span style="height: 12px; width: {{s.w}}; background: var(--beacon); border-radius: 2px"></span><span class="t-sm c-muted">{{s.use}}</span></div>
+        </sc-for>
+      </div>
+      <div class="dt-panel" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <div class="ui-row"><span class="t-sub">Web · 1440</span><span class="t-sm c-muted">240 sidebar · 12 columns · 24 gutter · 24 margin</span></div>
+        <div style="display: flex; height: 180px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden">
+          <div style="width: 17%; background: var(--surface-raised); border-right: 1px solid var(--line); display: grid; place-items: center" class="t-codesm c-muted">240</div>
+          <div style="flex: 1; padding: 0 12px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; background: var(--bg)">
+            <sc-for list="{{cols12}}" as="c" hint-placeholder-count="12"><span style="background: var(--danger-soft)"></span></sc-for>
+          </div>
+        </div>
+        <p class="t-sm c-muted">KPI cards span 3 columns; split panels span 6; tables span 12. Content caps at 1320 so lines stay readable on wide screens.</p>
+      </div>
+      <div class="dt-panel" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <div class="ui-row"><span class="t-sub">Mobile · 390</span></div>
+        <div style="height: 180px; width: 100px; align-self: center; border: 1px solid var(--line); border-radius: 12px; padding: 0 6px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: var(--bg)">
+          <span style="background: var(--danger-soft)"></span><span style="background: var(--danger-soft)"></span><span style="background: var(--danger-soft)"></span><span style="background: var(--danger-soft)"></span>
+        </div>
+        <p class="t-sm c-muted">4 columns · 16 margin · 12 gutter. Targets ≥ 44 px.</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: start">
+    <div class="ui-col" style="gap: 16px">
+      <div class="ui-row"><span class="t-codesm c-beacon">05</span><h2 class="t-heading">Contrast check</h2><span class="t-sm c-muted">WCAG 2.1 · computed from the tokens</span></div>
+      <div class="dt-panel">
+        <table class="ui-table">
+          <thead><tr><th>Pair</th><th>Sample</th><th>Dark</th><th>Light</th><th>Result</th></tr></thead>
+          <tbody>
+            <sc-for list="{{contrast}}" as="c" hint-placeholder-count="10">
+              <tr><td><code class="t-codesm">{{c.pair}}</code></td><td><span style="display: inline-block; padding: 2px 8px; border-radius: 4px; background: var({{c.bgVar}}); color: var({{c.fgVar}}); font-weight: 500">Aa 123</span></td><td class="t-codesm">{{c.dark}}</td><td class="t-codesm">{{c.light}}</td><td><span class="dt-badge {{c.badge}}">{{c.result}}</span></td></tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <p class="t-sm c-muted">Text needs 4.5:1 and control borders 3:1. Lowest text pair: <code class="dt-code">ink-subtle</code> on <code class="dt-code">surface-sunken</code>, light theme, 4.56:1.</p>
+    </div>
+    <div class="ui-col" style="gap: 16px">
+      <div class="ui-row"><span class="t-codesm c-beacon">06</span><h2 class="t-heading">Brand fit</h2></div>
+      <div class="dt-panel" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 14px">
+        <div class="ui-col" style="gap: 4px"><span class="t-label c-beacon">CALM</span><span class="t-sm">Dark neutral ground, borders instead of shadows, one accent per view. Nothing flashes or animates in.</span></div>
+        <div class="ui-col" style="gap: 4px"><span class="t-label c-beacon">EXACT</span><span class="t-sm">Mono for every value a developer might copy, tabular figures, a strict 4 px grid.</span></div>
+        <div class="ui-col" style="gap: 4px"><span class="t-label c-beacon">TRUSTWORTHY</span><span class="t-sm">A dedicated hue for anything secret, masked values by default, status always spelled out.</span></div>
+        <div class="dt-alert dt-alert-warn" style="margin-top: 4px"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div><div class="dt-alert-title">Watch: amber + yellow</div><div class="dt-alert-body"><code class="dt-code">beacon</code> and <code class="dt-code">warn</code> sit close in hue. Keep beacon to fills and warn to text with a word, and test them side by side.</div></div><span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="ui-row ui-wrap" style="justify-content: space-between; gap: 16px; padding: 16px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px">
+    <div class="ui-row ui-wrap" style="gap: 24px"><span class="t-label c-muted">OUTPUT</span><span class="ui-row">Style guide <span class="dt-badge dt-badge-ok">DONE</span></span><span class="t-sm c-muted">Tokens: <code class="dt-code">tokens.css</code>, <code class="dt-code">tokens.ts</code>, <code class="dt-code">DESIGN.md</code></span></div>
+    <a class="dt-btn" href="DS-Foundations.dc.html">Full token reference</a>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const n = (name, dark, light) => ({ name, dark, light });
+    const c = (pair, fgVar, bgVar, dark, light, kind) => {
+      const lo = Math.min(parseFloat(dark), parseFloat(light));
+      const need = kind === 'ui' ? 3 : 4.5;
+      return { pair, fgVar, bgVar, dark: dark + ':1', light: light + ':1', result: lo >= need ? (kind === 'ui' ? 'PASS · UI' : lo >= 7 ? 'AAA' : 'AA') : 'FAIL', badge: lo >= need ? 'dt-badge-ok' : 'dt-badge-danger' };
+    };
+    return {
+      neutrals: [n('surface-sunken', '#0a0b0d', '#eceef1'), n('bg', '#0e1013', '#f4f5f7'), n('surface', '#15181d', '#ffffff'), n('surface-raised', '#1c2027', '#fbfbfc'), n('line', '#262b33', '#e1e4e8'), n('line-control', '#5f6874', '#7e8692'), n('ink-subtle', '#848d99', '#646c79'), n('ink-muted', '#a3abb6', '#4f5763'), n('ink', '#e8eaed', '#14171c')],
+      type: [
+        { name: 'display', spec: '40/44 · 600', cls: 't-display', sample: 'Every database, accounted for.' },
+        { name: 'title', spec: '24/32 · 600', cls: 't-title', sample: 'acme-web' },
+        { name: 'heading', spec: '18/26 · 600', cls: 't-heading', sample: 'Environment diff' },
+        { name: 'subheading', spec: '15/22 · 600', cls: 't-sub', sample: 'Restore drills' },
+        { name: 'body', spec: '14/22 · 400', cls: 't-body', sample: 'Two projects point to the same host.' },
+        { name: 'body-sm', spec: '13/20 · 400', cls: 't-sm', sample: 'Last verified 4 minutes ago' },
+        { name: 'label', spec: '12/16 · 500', cls: 't-label', sample: 'PRODUCTION' },
+        { name: 'metric', spec: 'mono 28/32', cls: 't-metric', sample: '14 / 14' },
+        { name: 'code', spec: 'mono 13/20', cls: 't-code', sample: 'dt backup run' }
+      ],
+      tips: [
+        { tip: 'Two typefaces at most', how: 'Geist for words, Geist Mono for machine text. Same family, so they pair without clashing.' },
+        { tip: 'Few weights, used for meaning', how: '400 body, 500 labels and buttons, 600 headings. No light or black weights.' },
+        { tip: 'Readable body size', how: '14 px body on web and mobile; nothing below 12 px.' },
+        { tip: 'Generous line height', how: '1.5–1.6× for body (14/22), tighter (1.1×) only for large display text.' },
+        { tip: 'Line length 45–90 characters', how: 'Paragraphs cap near 760 px; tables use 13 px with padding instead.' },
+        { tip: 'Tabular figures for numbers', how: 'Metrics, hashes, times and 6-digit codes align in columns.' },
+        { tip: 'Sentence case', how: 'Uppercase only for status and environment badges, with +0.02em tracking.' },
+        { tip: 'Tighten big type slightly', how: '-0.02em on display and metric sizes so they read as one shape.' }
+      ],
+      space: [
+        { name: 'space-1', px: '4', w: '4px', use: 'Icon to label' },
+        { name: 'space-2', px: '8', w: '8px', use: 'Inside controls' },
+        { name: 'space-3', px: '12', w: '12px', use: 'Table cells' },
+        { name: 'space-4', px: '16', w: '16px', use: 'Cards, mobile margin' },
+        { name: 'space-6', px: '24', w: '24px', use: 'Panels, gutters' },
+        { name: 'space-8', px: '32', w: '32px', use: 'Sections' },
+        { name: 'space-12', px: '48', w: '48px', use: 'Page top, empty states' }
+      ],
+      cols12: Array.from({ length: 12 }, (_, i) => i),
+      contrast: [
+        c('ink / surface', '--ink', '--surface', '14.76', '17.96', 'text'),
+        c('ink-muted / surface', '--ink-muted', '--surface', '7.67', '7.30', 'text'),
+        c('ink-subtle / surface-raised', '--ink-subtle', '--surface-raised', '4.86', '5.12', 'text'),
+        c('ink-subtle / surface-sunken', '--ink-subtle', '--surface-sunken', '5.86', '4.56', 'text'),
+        c('on-beacon / beacon', '--on-beacon', '--beacon', '9.43', '7.75', 'text'),
+        c('beacon-ink / surface', '--beacon-ink', '--surface', '10.13', '6.26', 'text'),
+        c('vault / vault-soft', '--vault', '--vault-soft', '7.45', '5.39', 'text'),
+        c('ok / ok-soft', '--ok', '--ok-soft', '7.17', '4.96', 'text'),
+        c('danger / danger-soft', '--danger', '--danger-soft', '5.73', '4.86', 'text'),
+        c('line-control / surface', '--line-control', '--surface', '3.15', '3.68', 'ui')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

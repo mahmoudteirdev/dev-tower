@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error pages · 404, 401, offline</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="min-height: 900px; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; font-family: var(--font-sans)">
+<header class="ui-row" style="padding: 20px 24px"><span class="ui-row" style="font-weight: 600; font-size: 15px"><span class="ui-brand-mark"></span>Dev Tower</span><a href="Site-Docs.dc.html" class="t-sm" style="margin-left: auto">Help</a></header>
+<main id="main" class="ui-main" style="flex: 1; display: flex; flex-direction: row; align-items: flex-start; justify-content: center; padding: 6vh 16px 48px">
+<div class="dt-panel ui-content" style="width: 440px; max-width: 100%; padding: 32px; gap: 16px; box-sizing: border-box">
+<div class="ui-row" role="group" aria-label="Error state" style="flex-wrap: wrap"><sc-for list="{{kinds}}" as="k" hint-placeholder-count="3"><button type="button" class="ui-chip {{k.on}}" onClick="{{k.pick}}">{{k.label}}</button></sc-for></div>
+<span class="t-metric c-subtle">{{code}}</span>
+<h1 class="t-title">{{title}}</h1>
+<p class="t-sm c-muted">{{body}}</p>
+<div class="ui-row"><a class="dt-btn dt-btn-primary" href="{{href}}">{{cta}}</a><sc-if value="{{retry}}" hint-placeholder-val="{{ false }}"><button type="button" class="dt-btn">Try again</button></sc-if></div>
+<span class="t-codesm c-subtle">{{ref}}</span>
+
+</div>
+</main>
+<footer class="ui-row t-sm c-muted" style="padding: 16px 24px; gap: 16px; justify-content: center"><span>Passkey + 2FA required on every account</span><a href="Site-Privacy.dc.html">Privacy</a><a href="Site-Status.dc.html">Status</a></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { k: 'Not found' }; }
+renderVals() {
+  const K = {
+    'Not found': ['404', 'That page doesn’t exist', 'The project may have been removed, or the link is from an older scan.', 'Go to Command Center', 'Web-CommandCenter.dc.html', false],
+    'Session expired': ['401', 'Your session ended', 'For security, sessions end after 12 hours or when your Passkey changes. Nothing you were doing was lost.', 'Sign in again', 'Auth-SignIn.dc.html', false],
+    'Offline': ['—', 'You’re offline', 'Dev Tower can’t reach its servers. Your secrets stay encrypted; backups already scheduled still run.', 'Open Command Center', 'Web-CommandCenter.dc.html', true]
+  };
+  const k = K[this.state.k];
+  return { kinds: Object.keys(K).map((label) => ({ label, on: this.state.k === label ? 'is-on' : '', pick: () => this.setState({ k: label }) })),
+    code: k[0], title: k[1], body: k[2], cta: k[3], href: k[4], retry: k[5], ref: 'ref: req_7Hk2…91aQ · 2026-12-08 20:22 UTC' };
+}
+
+}
+</script>
+</body>
+</html>

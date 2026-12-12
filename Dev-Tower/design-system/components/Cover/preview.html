@@ -1,0 +1,61 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dev Tower</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--bg); color:var(--ink); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; width:960px; height:288px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .beacon { fill:var(--beacon); }
+  .vault { fill:var(--vault); }
+  .ok { fill:var(--ok); }
+  .deep { fill:var(--ink); }
+  .blk { rx:var(--radius-md); }
+  .dot { fill:var(--beacon); }
+  .dot.cut { fill:var(--on-beacon); }
+  .words { position:absolute; left:var(--space-8); bottom:var(--space-8); max-width:440px; }
+  .name { margin:0; font-size:80px; line-height:.92; font-weight:600; letter-spacing:-.03em; color:var(--ink); white-space:nowrap; }
+  .tag { margin:var(--space-3) 0 0 2px; font-size:14px; line-height:20px; color:var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      beacon 128×272 tower bled off the top (the identity, largest) · vault 96×176 · ok 64×96 · ink 80×120 bled off the right — ≈26% of 960×288
+  arrangement a skyline of rising slabs, bottoms on one line space-8 above the edge, space-4 gutters: tower in the middle, satellites stepping down either side
+  pattern     dot grid, from "A 4px grid" and the mono, instrument-panel voice: beacon dots at a space-4 pitch on the ground left of the tower (the graph canvas), a column of on-beacon "windows" cut into the tower
+  scales      sides in space-4 multiples; gutters space-4; pitch space-4; corners radius-md; dots r=2
+-->
+<rect class="ok blk" x="96" y="160" width="64" height="96" rx="6"/>
+<rect class="beacon blk" x="176" y="-16" width="128" height="272" rx="6"/>
+<rect class="vault blk" x="320" y="80" width="96" height="176" rx="6"/>
+<rect class="deep blk" x="432" y="136" width="80" height="120" rx="6"/>
+<g>
+<circle class="dot" cx="16" cy="96" r="2"/><circle class="dot" cx="32" cy="96" r="2"/><circle class="dot" cx="48" cy="96" r="2"/><circle class="dot" cx="64" cy="96" r="2"/><circle class="dot" cx="80" cy="96" r="2"/>
+<circle class="dot" cx="16" cy="112" r="2"/><circle class="dot" cx="32" cy="112" r="2"/><circle class="dot" cx="48" cy="112" r="2"/><circle class="dot" cx="64" cy="112" r="2"/><circle class="dot" cx="80" cy="112" r="2"/>
+<circle class="dot" cx="16" cy="128" r="2"/><circle class="dot" cx="32" cy="128" r="2"/><circle class="dot" cx="48" cy="128" r="2"/><circle class="dot" cx="64" cy="128" r="2"/><circle class="dot" cx="80" cy="128" r="2"/><circle class="dot" cx="96" cy="128" r="2"/><circle class="dot" cx="112" cy="128" r="2"/><circle class="dot" cx="128" cy="128" r="2"/><circle class="dot" cx="144" cy="128" r="2"/>
+<circle class="dot" cx="16" cy="144" r="2"/><circle class="dot" cx="32" cy="144" r="2"/><circle class="dot" cx="48" cy="144" r="2"/><circle class="dot" cx="64" cy="144" r="2"/><circle class="dot" cx="80" cy="144" r="2"/><circle class="dot" cx="96" cy="144" r="2"/><circle class="dot" cx="112" cy="144" r="2"/><circle class="dot" cx="128" cy="144" r="2"/><circle class="dot" cx="144" cy="144" r="2"/>
+<circle class="dot" cx="16" cy="160" r="2"/><circle class="dot" cx="32" cy="160" r="2"/><circle class="dot" cx="48" cy="160" r="2"/><circle class="dot" cx="64" cy="160" r="2"/><circle class="dot" cx="80" cy="160" r="2"/>
+</g>
+<g>
+<circle class="dot cut" cx="208" cy="48" r="2"/><circle class="dot cut" cx="224" cy="48" r="2"/>
+<circle class="dot cut" cx="208" cy="64" r="2"/><circle class="dot cut" cx="224" cy="64" r="2"/>
+<circle class="dot cut" cx="208" cy="80" r="2"/><circle class="dot cut" cx="224" cy="80" r="2"/>
+<circle class="dot cut" cx="208" cy="96" r="2"/><circle class="dot cut" cx="224" cy="96" r="2"/>
+</g>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Dev Tower</h1>
+<p class="tag">Every project, database and secret: mapped, encrypted, verified.</p>
+</div>
+</div>
+</body>
+</html>

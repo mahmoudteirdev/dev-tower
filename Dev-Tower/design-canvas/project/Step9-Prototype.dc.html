@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Step 9 · Interactive prototype</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="doc" style="width: 1440px; min-height: 1340px">
+  <header class="ui-row ui-wrap" style="justify-content: space-between; align-items: end; gap: 24px">
+    <div class="ui-col" style="gap: 12px">
+      <div class="doc-kicker"><span class="t-codesm c-muted">Step 09</span><span class="dt-badge dt-badge-plain dt-badge-vault">UI</span></div>
+      <h1 class="t-display">Interactive prototype</h1>
+      <p class="t-body c-muted" style="max-width: 820px">The final screens, connected. Every sidebar link, risk-radar button and mobile tab moves between screens, with the transitions below. Press Play on this board, then pick a journey, or start from the top.</p>
+    </div>
+    <div class="ui-row"><a class="dt-btn" href="Mobile-SignIn.dc.html">Start mobile</a><a class="dt-btn dt-btn-primary" href="Web-Gate.dc.html">Start web prototype</a></div>
+  </header>
+
+  <section class="dt-panel">
+    <div class="dt-panel-head"><h2 class="dt-panel-title">Stakeholder journeys</h2><span class="t-sm c-muted">About 10 minutes for all six · each card opens that screen</span></div>
+    <div style="display: grid; grid-template-columns: 220px minmax(0, 1fr) 260px; gap: 20px; align-items: center; padding: 16px 20px; border-top: 1px solid var(--line)">
+      <div class="ui-col" style="gap: 2px"><span class="t-codesm c-beacon">01 · ~1 min</span><span class="t-sub">First run</span></div>
+      <div class="ui-row" style="gap: 8px; align-items: stretch"><a href="Web-Gate.dc.html" class="ui-card" style="text-decoration: none; color: var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0"><span class="t-sub">Security gate</span><span class="t-sm c-muted">Create Passkey → Verify code → Save codes</span></a><span class="c-subtle" aria-hidden="true" style="flex: none">→</span><a href="Web-CommandCenter.dc.html" class="ui-card" style="text-decoration: none; color: var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0"><span class="t-sub">Command Center</span><span class="t-sm c-muted">Opens with Copilot drawer</span></a></div>
+      <span class="t-sm c-muted">The app stays locked until both factors are in.</span>
+    </div><div style="display: grid; grid-template-columns: 220px minmax(0, 1fr) 260px; gap: 20px; align-items: center; padding: 16px 20px; border-top: 1px solid var(--line)">
+      <div class="ui-col" style="gap: 2px"><span class="t-codesm c-beacon">02 · ~2 min</span><span class="t-sub">Fix a leak and compare a key</span></div>
+      <div class="ui-row" style="gap: 8px; align-items: stretch"><a href="Web-CommandCenter.dc.html" class="ui-card" style="text-decoration: none; color: var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0"><span class="t-sub">Command Center</span><span class="t-sm c-muted">Risk radar › Fix</span></a><span class="c-subtle" aria-hidden="true" style="flex: none">→</span><a href="Web-Project.dc.html" class="ui-card" style="text-decoration: none; color: var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0"><span class="t-sub">Project</span><span class="t-sm c-muted">Pick shop-api → leak alert → Copy fix</span></a><span class="c-subtle" aria-hidden="true" style="flex: none">→</span><a href="Web-Project.dc.html" class="ui-card" style="text-decoration: none; color: var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0"><span class="t-sub">Env matrix</span><span class="t-sm c-muted">mahmoud-dev › Reveal → step-up → 30 s re-mask</span></a></div>
+      <span class="t-sm c-muted">Secrets are never shown without proof, and they hide themselves again.</span>
+    </div><div style="display: grid; grid-template-columns: 220px minmax(0, 1fr) 260px; gap: 20px; align-items: center; padding: 16px 20px; border-top: 1px solid var(--line)">
+      <div class="ui-col" style="gap: 2px"><span class="t-codesm c-beacon">03 · ~1 min</span><span class="t-sub">Untangle a shared database</span></div>
+      <div class="ui-row" style="gap: 8px; align-items: stretch"><a href="Web-CommandCenter.dc.html" class="ui-card" style="text-decoration: none; color: var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0"><span class="t-sub">Command Center</span><span class="t-sm c-muted">Risk radar › Open graph</span></a><span class="c-subtle" aria-hidden="true" style="flex: none">→</span><a href="Web-Graph.dc.html" class="ui-card" style="text-decoration: none; color: var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0"><span class="t-sub">Graph</span><span class="t-sm c-muted">Click ep-cool-42 → drawer → Split host</span></a></div>
+      <span class="t-sm c-muted">One click shows which apps a database really serves.</span>
+    </div><div style="display: grid; grid-template-columns: 220px minmax(0, 1fr) 260px; gap: 20px; align-items: center; padding: 16px 20px; border-top: 1px solid var(--line)">
+      <div class="ui-col" style="gap: 2px"><span class="t-codesm c-beacon">04 · ~2 min</span><span class="t-sub">Prove a backup restores</span></div>
+      <div class="ui-row" style="gap: 8px; align-items: stretch"><a href="Web-Backups.dc.html" class="ui-card" style="text-decoration: none; color: var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0"><span class="t-sub">Backups</span><span class="t-sm c-muted">Start restore drill</span></a><span class="c-subtle" aria-hidden="true" style="flex: none">→</span><a href="Web-Backups.dc.html" class="ui-card" style="text-decoration: none; color: var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0"><span class="t-sub">Drill</span><span class="t-sm c-muted">Scratch branch → type acme-prod → Passkey → Passed</span></a></div>
+      <span class="t-sm c-muted">Recovery is tested, not assumed.</span>
+    </div><div style="display: grid; grid-template-columns: 220px minmax(0, 1fr) 260px; gap: 20px; align-items: center; padding: 16px 20px; border-top: 1px solid var(--line)">
+      <div class="ui-col" style="gap: 2px"><span class="t-codesm c-beacon">05 · ~2 min</span><span class="t-sub">Let AI agents in safely</span></div>
+      <div class="ui-row" style="gap: 8px; align-items: stretch"><a href="Web-MCP.dc.html" class="ui-card" style="text-decoration: none; color: var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0"><span class="t-sub">MCP hub</span><span class="t-sm c-muted">Scopes → Create token → step-up</span></a><span class="c-subtle" aria-hidden="true" style="flex: none">→</span><a href="Web-MCP.dc.html" class="ui-card" style="text-decoration: none; color: var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0"><span class="t-sub">Audit log</span><span class="t-sm c-muted">Every call, values never returned</span></a><span class="c-subtle" aria-hidden="true" style="flex: none">→</span><a href="Web-CommandCenter.dc.html" class="ui-card" style="text-decoration: none; color: var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0"><span class="t-sub">Copilot</span><span class="t-sm c-muted">Claude / Gemini / OpenAI · 0 secrets sent</span></a></div>
+      <span class="t-sm c-muted">Agents see the topology, never the values.</span>
+    </div><div style="display: grid; grid-template-columns: 220px minmax(0, 1fr) 260px; gap: 20px; align-items: center; padding: 16px 20px; border-top: 1px solid var(--line)">
+      <div class="ui-col" style="gap: 2px"><span class="t-codesm c-beacon">06 · ~2 min</span><span class="t-sub">On the phone</span></div>
+      <div class="ui-row" style="gap: 8px; align-items: stretch"><a href="Mobile-SignIn.dc.html" class="ui-card" style="text-decoration: none; color: var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0"><span class="t-sub">Sign in</span><span class="t-sm c-muted">Tick “without 2FA” to see the block</span></a><span class="c-subtle" aria-hidden="true" style="flex: none">→</span><a href="Mobile-Pulse.dc.html" class="ui-card" style="text-decoration: none; color: var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0"><span class="t-sub">Pulse</span><span class="t-sm c-muted">Open the backup alert → Retry</span></a><span class="c-subtle" aria-hidden="true" style="flex: none">→</span><a href="Mobile-Vault.dc.html" class="ui-card" style="text-decoration: none; color: var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0"><span class="t-sub">Vault</span><span class="t-sm c-muted">Face ID → code → Copy (30 s clear)</span></a><span class="c-subtle" aria-hidden="true" style="flex: none">→</span><a href="Mobile-Assistant.dc.html" class="ui-card" style="text-decoration: none; color: var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0"><span class="t-sub">AI</span><span class="t-sm c-muted">Run backup now → Face ID → Verified</span></a></div>
+      <span class="t-sm c-muted">The pulse in your pocket, with the same rules.</span>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: 1.6fr 1fr; gap: 24px; align-items: start">
+    <div class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">Transitions</h2><span class="t-sm c-muted">Built into the shared stylesheet, so every screen follows them</span></div>
+      <table class="ui-table"><thead><tr><th>Moment</th><th>Motion</th><th>Timing</th><th>Where</th></tr></thead><tbody><tr><td class="t-sub">Screen change</td><td class="t-sm">Fade + rise 6 px</td><td><code class="t-codesm">160 ms ease-out</code></td><td class="t-sm c-muted">Every page load in Play</td></tr><tr><td class="t-sub">Drawer</td><td class="t-sm">Slide in 32 px from the right</td><td><code class="t-codesm">180 ms ease-out</code></td><td class="t-sm c-muted">Copilot, database details</td></tr><tr><td class="t-sub">Dialog</td><td class="t-sm">Fade + scale from 97%</td><td><code class="t-codesm">160 ms ease-out</code></td><td class="t-sm c-muted">Step-up, restore drill, scrim 120 ms</td></tr><tr><td class="t-sub">Mobile sheet</td><td class="t-sm">Slide up from the bottom</td><td><code class="t-codesm">180 ms ease-out</code></td><td class="t-sm c-muted">Vault unlock, run backup</td></tr><tr><td class="t-sub">Hover and press</td><td class="t-sm">Colour and border ease</td><td><code class="t-codesm">120 ms ease-out</code></td><td class="t-sm c-muted">Buttons, nav, tabs, rows, nodes</td></tr><tr><td class="t-sub">Secret values</td><td class="t-sm">No animation, ever</td><td><code class="t-codesm">—</code></td><td class="t-sm c-muted">Masked and revealed values swap instantly</td></tr><tr><td class="t-sub">Reduced motion</td><td class="t-sm">All motion off</td><td><code class="t-codesm">—</code></td><td class="t-sm c-muted">Respects the OS setting</td></tr></tbody></table>
+    </div>
+    <div class="dt-panel" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+      <span class="t-sub">Presenting it</span>
+      <span class="t-sm">Open a screen in Play and use the full-window view; the screens are fluid, so they fill any display.</span>
+      <span class="t-sm">Each screen keeps its own state. Use each screen’s own restart (or reload) between stakeholders.</span>
+      <span class="t-sm">To share, use Share on this canvas; anyone you share with can Play it.</span>
+      <div class="dt-alert dt-alert-warn"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div><div class="dt-alert-title">Known gaps</div><div class="dt-alert-body">Fix opens the project page; pick shop-api (marked LEAK), or jump straight there with the search box. Copilot’s Send is not wired. See Step 10.</div></div><span></span></div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1340}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

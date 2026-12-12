@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Step 10 · Test and troubleshoot</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="doc" style="width: 1440px; min-height: 1940px">
+  <header class="ui-col" style="gap: 12px">
+    <div class="doc-kicker"><span class="t-codesm c-muted">Step 10</span><span class="dt-badge dt-badge-plain dt-badge-beacon">UX</span></div>
+    <h1 class="t-display">Test and troubleshoot</h1>
+    <p class="t-body c-muted" style="max-width: 900px">Watch real users complete the key tasks, then fix confusing navigation, menus and forms before launch.</p>
+  </header>
+
+  <div class="dt-alert dt-alert-warn"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div><div class="dt-alert-title">Round 1 is an expert walkthrough, not user testing</div><div class="dt-alert-body">These issues come from running every task in the Step 9 prototype against usability heuristics. Run round 2 with 5 real users using the kit below and add what you see.</div></div><span class="dt-badge dt-badge-warn">ROUND 1</span></div>
+
+  <section style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+    <div class="ui-kpi"><span class="t-label c-muted">Issues found</span><span class="t-metric">10</span><span class="t-sm c-muted">2 high · 5 medium · 3 low</span></div>
+    <div class="ui-kpi"><span class="t-label c-muted">Fixed in screens</span><span class="t-metric">8</span><span class="t-sm c-ok">Both high-severity issues</span></div>
+    <div class="ui-kpi"><span class="t-label c-muted">Open before launch</span><span class="t-metric">1</span><span class="t-sm c-warn">Copilot send (build)</span></div>
+    <div class="ui-kpi"><span class="t-label c-muted">New screen</span><span class="t-metric">1</span><span class="t-sm c-muted">Mobile Projects</span></div>
+  </section>
+
+  <section class="dt-panel">
+    <div class="dt-panel-head"><h2 class="dt-panel-title">Issues and revisions</h2><span class="t-sm c-muted">Severity: HIGH blocks a task · MED slows or confuses · LOW polish</span></div>
+    <div class="ui-scroll"><table class="ui-table" style="table-layout: fixed; min-width: 1200px">
+      <colgroup><col style="width: 64px"><col style="width: 76px"><col style="width: 170px"><col><col style="width: 150px"><col style="width: 84px"><col></colgroup>
+      <thead><tr><th>ID</th><th>Severity</th><th>Where</th><th>Issue</th><th>Heuristic</th><th>Status</th><th>Revision</th></tr></thead>
+      <tbody><tr style="vertical-align: top"><td><code class="t-code">T-01</code></td><td><span class="dt-badge dt-badge-danger">HIGH</span></td><td class="t-sm">Command Center → Project</td><td class="t-sm">“Fix” on the shop-api leak opens mahmoud-dev. Nothing in the project switcher says which project is leaking.</td><td class="t-sm c-muted">Recognition over recall</td><td><span class="dt-badge dt-badge-ok">FIXED</span></td><td class="t-sm">Switcher now shows each project’s status (LEAK, DRIFT). Deep link to the project at build.</td></tr><tr style="vertical-align: top"><td><code class="t-code">T-02</code></td><td><span class="dt-badge dt-badge-danger">HIGH</span></td><td class="t-sm">Mobile tab bar</td><td class="t-sm">The Projects tab opened Pulse, so the tab didn’t do what it said.</td><td class="t-sm c-muted">Consistency</td><td><span class="dt-badge dt-badge-ok">FIXED</span></td><td class="t-sm">New mobile Projects screen: filter, status, last backup, Run backup.</td></tr><tr style="vertical-align: top"><td><code class="t-code">T-03</code></td><td><span class="dt-badge dt-badge-warn">MED</span></td><td class="t-sm">Mobile Pulse, Vault, AI</td><td class="t-sm">Filter and quick-action chips were 36 px, under the 44 px touch target.</td><td class="t-sm c-muted">Accessibility</td><td><span class="dt-badge dt-badge-ok">FIXED</span></td><td class="t-sm">All chips 44 px.</td></tr><tr style="vertical-align: top"><td><code class="t-code">T-04</code></td><td><span class="dt-badge dt-badge-warn">MED</span></td><td class="t-sm">Dependency graph</td><td class="t-sm">The details drawer covered the Services column you were tracing.</td><td class="t-sm c-muted">Visibility</td><td><span class="dt-badge dt-badge-ok">FIXED</span></td><td class="t-sm">Graph content shifts left while the drawer is open.</td></tr><tr style="vertical-align: top"><td><code class="t-code">T-05</code></td><td><span class="dt-badge dt-badge-warn">MED</span></td><td class="t-sm">Restore drill</td><td class="t-sm">Typing the project name was required even for a scratch-branch drill, which can’t harm data.</td><td class="t-sm c-muted">Flexibility, error prevention</td><td><span class="dt-badge dt-badge-ok">FIXED</span></td><td class="t-sm">Typed name only for production restores; scratch drills go straight to step-up.</td></tr><tr style="vertical-align: top"><td><code class="t-code">T-06</code></td><td><span class="dt-badge dt-badge-warn">MED</span></td><td class="t-sm">All web screens</td><td class="t-sm">⌘K search is drawn in the top bar but does nothing.</td><td class="t-sm c-muted">Visibility of system status</td><td><span class="dt-badge dt-badge-ok">FIXED</span></td><td class="t-sm">Command palette built: projects, keys, hosts and actions, with arrow keys, Enter and Esc.</td></tr><tr style="vertical-align: top"><td><code class="t-code">T-07</code></td><td><span class="dt-badge dt-badge-warn">MED</span></td><td class="t-sm">Settings › Devices</td><td class="t-sm">Revoking the paired phone is confirm-only, no step-up.</td><td class="t-sm c-muted">Error prevention</td><td><span class="dt-badge dt-badge-ok">DECIDED</span></td><td class="t-sm">No step-up: a lost phone must be revocable without it. Confirm repeats the name; an email confirms the revoke.</td></tr><tr style="vertical-align: top"><td><code class="t-code">T-08</code></td><td><span class="dt-badge ">LOW</span></td><td class="t-sm">Command Center</td><td class="t-sm">KPI cards raise on hover like links but don’t go anywhere.</td><td class="t-sm c-muted">Consistency</td><td><span class="dt-badge dt-badge-ok">FIXED</span></td><td class="t-sm">Each card now links to its screen.</td></tr><tr style="vertical-align: top"><td><code class="t-code">T-09</code></td><td><span class="dt-badge ">LOW</span></td><td class="t-sm">Gate, mobile sign-in</td><td class="t-sm">Prototype-only controls (“Preview wrong code”, “Preview an account without 2FA”) sit in the real UI.</td><td class="t-sm c-muted">Aesthetic and minimal design</td><td><span class="dt-badge dt-badge-ok">FIXED</span></td><td class="t-sm">Moved out of the UI into Tweaks (Preview section) on each screen.</td></tr><tr style="vertical-align: top"><td><code class="t-code">T-10</code></td><td><span class="dt-badge ">LOW</span></td><td class="t-sm">Copilot</td><td class="t-sm">Composer and Send are inert; switching provider changes only the label.</td><td class="t-sm c-muted">Visibility</td><td><span class="dt-badge dt-badge-warn">OPEN</span></td><td class="t-sm">Expected for a prototype; wire to the AI SDK in build.</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="dt-panel">
+    <div class="dt-panel-head"><h2 class="dt-panel-title">Round 2 test kit · 5 participants</h2><span class="t-sm c-muted">Mark each cell ✓ success · ~ with help · ✕ fail, plus time</span></div>
+    <div class="ui-scroll"><table class="ui-table" style="min-width: 1200px">
+      <thead><tr><th>#</th><th>Task (read aloud)</th><th>Success means</th><th>Target</th><th style="border-left: 1px solid var(--line)">P1</th><th style="border-left: 1px solid var(--line)">P2</th><th style="border-left: 1px solid var(--line)">P3</th><th style="border-left: 1px solid var(--line)">P4</th><th style="border-left: 1px solid var(--line)">P5</th></tr></thead>
+      <tbody><tr><td class="t-codesm">1</td><td class="t-sm">Finish account setup</td><td class="t-sm c-muted">Reaches Command Center</td><td class="t-codesm">2 min</td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td></tr><tr><td class="t-codesm">2</td><td class="t-sm">Something is leaking. Find and fix it.</td><td class="t-sm c-muted">Copies the .gitignore fix on shop-api</td><td class="t-codesm">90 s</td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td></tr><tr><td class="t-codesm">3</td><td class="t-sm">Which apps share a database? Separate them.</td><td class="t-sm c-muted">Clicks ep-cool-42, then Split host</td><td class="t-codesm">60 s</td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td></tr><tr><td class="t-codesm">4</td><td class="t-sm">Prove acme-prod’s backup restores.</td><td class="t-sm c-muted">Drill passes into a scratch branch</td><td class="t-codesm">2 min</td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td></tr><tr><td class="t-codesm">5</td><td class="t-sm">On the phone, copy the production DATABASE_URL.</td><td class="t-sm c-muted">Unlocks vault and copies; never sees the value</td><td class="t-codesm">60 s</td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td><td style="border-left: 1px solid var(--line)"></td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <div class="ui-card ui-col" style="gap: 8px"><span class="t-sub">Session script · 30 min</span><span class="t-sm">1. Consent and context (3 min). 2. “Think aloud; we’re testing the design, not you.” 3. Tasks 1–5 in order, no hints unless stuck 60 s. 4. After each task: “How easy was that, 1–7?” 5. Wrap-up: what was confusing, what would you trust least?</span></div>
+    <div class="ui-card ui-col" style="gap: 8px"><span class="t-sub">What to measure</span><span class="t-sm">Task success, time on task, errors and wrong turns, ease score (1–7) per task, and the exact words people use for things — they become labels.</span></div>
+    <div class="ui-card ui-col" style="gap: 8px"><span class="t-sub">Launch bar</span><span class="t-sm">Every task ≥ 4 of 5 success, no HIGH issue open, average ease ≥ 5.5. Re-test only the tasks that failed after each fix.</span></div>
+  </section>
+
+  <footer class="ui-row ui-wrap" style="justify-content: space-between; gap: 16px; padding: 16px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px">
+    <div class="ui-row ui-wrap" style="gap: 24px"><span class="t-label c-muted">OUTPUT</span><span class="ui-row">Issues list <span class="dt-badge dt-badge-ok">10 LOGGED</span></span><span class="ui-row">Revisions <span class="dt-badge dt-badge-ok">8 APPLIED</span></span><span class="ui-row">Real-user round <span class="dt-badge dt-badge-warn">TO RUN</span></span></div>
+    <a class="dt-btn dt-btn-primary" href="Step9-Prototype.dc.html">Open the prototype</a>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1940}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

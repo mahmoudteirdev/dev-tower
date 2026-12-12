@@ -1,0 +1,84 @@
+<main class="ui-content">
+  <div class="ui-row ui-wrap" style="justify-content: space-between; gap: 16px">
+    <div class="ui-col" style="gap: 2px"><h1 class="t-title">{{heading}}</h1><span class="t-sm c-muted">{{sub}}</span></div>
+    <span class="dt-badge dt-badge-vault">SECRETS REDACTED · VALUES NEVER RETURNED</span>
+  </div>
+  <div class="ui-tabs" role="tablist"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button type="button" role="tab" class="ui-tab {{t.on}}" aria-selected="{{t.sel}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for></div>
+
+  <sc-if value="{{tMcp}}" hint-placeholder-val="{{ true }}">
+    <div class="ui-grid2">
+      <section class="dt-panel">
+        <div class="dt-panel-head"><h2 class="dt-panel-title">Create a scoped token</h2><svg class="dt-icon c-vault" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <div class="ui-col" style="padding: 16px; gap: 16px">
+          <div class="dt-field"><label for="tok-name">Name</label><input id="tok-name" class="dt-input" value="claude-desktop · MacBook"></div>
+          <fieldset class="ui-col" style="border: 0; padding: 0; margin: 0; gap: 8px"><legend class="t-label c-muted" style="margin-bottom: 8px">Scopes · read only</legend>
+            <sc-for list="{{scopes}}" as="sc" hint-placeholder-count="4"><label class="ui-row t-sm" style="min-height: 28px"><input type="checkbox" checked="{{sc.on}}" onChange="{{sc.toggle}}" style="accent-color: var(--beacon); width: 16px; height: 16px"><code class="dt-code">{{sc.id}}</code><span class="c-muted">{{sc.help}}</span></label></sc-for>
+          </fieldset>
+          <div class="dt-field"><span class="t-label c-muted">Expires</span><div class="ui-row"><sc-for list="{{expiry}}" as="x" hint-placeholder-count="3"><button type="button" class="ui-chip {{x.on}}" onClick="{{x.pick}}">{{x.label}}</button></sc-for></div></div>
+          <sc-if value="{{noToken}}" hint-placeholder-val="{{ true }}"><div class="ui-row"><button type="button" class="dt-btn dt-btn-vault" onClick="{{ask}}"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Create token</button><span class="t-sm c-muted">Needs step-up</span></div></sc-if>
+          <sc-if value="{{hasToken}}" hint-placeholder-val="{{ false }}">
+            <div class="dt-alert dt-alert-vault"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><div><div class="dt-alert-title">Token created · copy it now</div><div class="dt-alert-body">It stays masked here and can’t be shown again. Store it as <code class="dt-code">DT_MCP_TOKEN</code>.</div></div><span></span></div>
+            <div class="dt-secret" style="grid-template-columns: minmax(0, 1fr) auto; padding: 0; border: 0"><span class="dt-secret-value">dt_mcp_••••••••••••••••<span class="dt-secret-timer">{{tokenScopes}}</span></span><button type="button" class="dt-btn dt-btn-sm">Copy</button></div>
+          </sc-if>
+        </div>
+      </section>
+      <section class="ui-col" style="gap: 24px">
+        <div class="dt-panel">
+          <div class="dt-panel-head"><h2 class="dt-panel-title">Client config</h2><div class="ui-row" role="group" aria-label="Client"><sc-for list="{{clients}}" as="c" hint-placeholder-count="3"><button type="button" class="ui-chip {{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for></div></div>
+          <pre class="dt-term" style="border: 0; border-radius: 0">{{config}}</pre>
+          <div class="ui-row" style="padding: 8px 16px; border-top: 1px solid var(--line)"><span class="t-sm c-muted">The token is read from your environment, never pasted in.</span><span style="flex: 1"></span><button type="button" class="dt-btn dt-btn-sm">Copy config</button></div>
+        </div>
+        <div class="dt-panel">
+          <div class="dt-panel-head"><h2 class="dt-panel-title">Active tokens</h2></div>
+          <table class="ui-table"><tbody>
+            <tr><td><code class="t-code">cursor · work</code></td><td class="t-sm c-muted">topology, backups · expires in 21 d</td><td style="text-align: right"><button type="button" class="dt-btn dt-btn-sm">Revoke</button></td></tr>
+            <tr><td><code class="t-code">antigravity</code></td><td class="t-sm c-muted">topology · expires in 3 d</td><td style="text-align: right"><button type="button" class="dt-btn dt-btn-sm">Revoke</button></td></tr>
+          </tbody></table>
+        </div>
+      </section>
+    </div>
+    <section class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">Audit log</h2><span class="t-sm c-muted">Every MCP call, kept 90 days</span></div>
+      <div class="ui-scroll"><table class="ui-table">
+        <thead><tr><th>Time</th><th>Client</th><th>Tool</th><th>Arguments</th><th>Returned</th><th>Result</th></tr></thead>
+        <tbody><sc-for list="{{audit}}" as="a" hint-placeholder-count="5"><tr><td class="t-codesm c-muted">{{a.t}}</td><td class="t-sm">{{a.c}}</td><td><code class="t-code">{{a.tool}}</code></td><td class="t-codesm c-muted">{{a.args}}</td><td class="t-sm">{{a.ret}}</td><td><span class="dt-badge {{a.bc}}">{{a.b}}</span></td></tr></sc-for></tbody>
+      </table></div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{tSec}}" hint-placeholder-val="{{ false }}">
+    <div class="dt-alert dt-alert-ok"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><div><div class="dt-alert-title">AAL2 · Passkey and 2FA TOTP active</div><div class="dt-alert-body">Removing your last Passkey or 2FA locks the account back to <code class="dt-code">/onboarding/security</code>.</div></div><span></span></div>
+    <div class="ui-grid2">
+      <section class="dt-panel">
+        <div class="dt-panel-head"><h2 class="dt-panel-title">Passkeys</h2><button type="button" class="dt-btn dt-btn-sm">Add Passkey</button></div>
+        <table class="ui-table"><tbody>
+          <tr><td><span class="ui-row"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 0 1 18-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/></svg>MacBook Pro</span></td><td class="t-sm c-muted">Used 4 min ago</td><td style="text-align: right"><button type="button" class="dt-btn dt-btn-sm" disabled>Last one</button></td></tr>
+          <tr><td><span class="ui-row"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 0 1 18-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/></svg>YubiKey 5C</span></td><td class="t-sm c-muted">Used 2026-11-30</td><td style="text-align: right"><button type="button" class="dt-btn dt-btn-sm">Remove</button></td></tr>
+        </tbody></table>
+      </section>
+      <section class="dt-panel">
+        <div class="dt-panel-head"><h2 class="dt-panel-title">2FA &amp; recovery</h2></div>
+        <table class="ui-table"><tbody>
+          <tr><td>Authenticator app (TOTP)</td><td><span class="dt-badge dt-badge-ok">ACTIVE</span></td><td style="text-align: right"><button type="button" class="dt-btn dt-btn-sm">Replace</button></td></tr>
+          <tr><td>Recovery codes</td><td class="t-sm c-muted">8 of 10 left</td><td style="text-align: right"><button type="button" class="dt-btn dt-btn-sm dt-btn-vault">Regenerate</button></td></tr>
+        </tbody></table>
+      </section>
+    </div>
+    <section class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">Devices &amp; sessions</h2></div>
+      <sc-if value="{{hasDevices}}" hint-placeholder-val="{{ true }}">
+        <table class="ui-table"><tbody><sc-for list="{{devices}}" as="d" hint-placeholder-count="3"><tr><td class="t-sm">{{d.name}}</td><td class="t-sm c-muted">{{d.kind}}</td><td class="t-codesm c-muted">{{d.seen}}</td><td style="text-align: right"><sc-if value="{{d.confirm}}" hint-placeholder-val="{{ false }}"><span class="ui-row" style="justify-content: flex-end"><span class="t-sm">Revoke {{d.name}}? It signs out now.</span><button type="button" class="dt-btn dt-btn-sm dt-btn-danger" onClick="{{d.revoke}}">Revoke</button><button type="button" class="dt-btn dt-btn-sm dt-btn-ghost" onClick="{{d.cancel}}">Cancel</button></span></sc-if><sc-if value="{{d.idle}}" hint-placeholder-val="{{ true }}"><button type="button" class="dt-btn dt-btn-sm" onClick="{{d.ask}}">{{d.action}}</button></sc-if></td></tr></sc-for></tbody></table>
+      </sc-if>
+    </section>
+  </sc-if>
+</main>
+
+<sc-if value="{{asking}}" hint-placeholder-val="{{ false }}">
+  <div class="ui-scrim">
+    <div class="dt-dialog" role="dialog" aria-labelledby="mcp-su">
+      <div class="dt-dialog-head"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><h2 id="mcp-su">Verify to create token</h2></div>
+      <div class="dt-dialog-body"><p class="t-sm">Create MCP token <code class="dt-code">claude-desktop · MacBook</code> with {{tokenScopes}}.</p><button type="button" class="dt-btn" onClick="{{mint}}">Use Passkey</button><div class="dt-divider">or enter TOTP</div><div class="dt-otp"><input aria-label="Digit 1" inputmode="numeric"><input aria-label="Digit 2" inputmode="numeric"><input aria-label="Digit 3" inputmode="numeric"><input aria-label="Digit 4" inputmode="numeric"><input aria-label="Digit 5" inputmode="numeric"><input aria-label="Digit 6" inputmode="numeric"></div></div>
+      <div class="dt-dialog-foot"><button type="button" class="dt-btn dt-btn-ghost" onClick="{{cancel}}">Cancel</button><button type="button" class="dt-btn dt-btn-primary" onClick="{{mint}}">Verify</button></div>
+    </div>
+  </div>
+</sc-if>

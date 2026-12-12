@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile · Projects</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="phone">
+<div class="phone-top"><h1 class="t-title">Projects</h1><span style="flex: 1"></span><span class="t-codesm c-muted">{{count}}</span></div>
+<div class="phone-body">
+  <input class="dt-input" style="height: 44px; width: 100%" placeholder="Filter projects" aria-label="Filter projects" value="{{q}}" onInput="{{onQ}}">
+  <div class="ui-col" style="gap: 8px">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+      <div class="ui-card" style="padding: 0">
+        <button type="button" class="m-row" style="width: 100%; padding: 12px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer" onClick="{{r.toggle}}" aria-expanded="{{r.open}}">
+          <span class="ui-col" style="gap: 0; flex: 1; min-width: 0"><code class="t-code">{{r.name}}</code><span class="t-sm c-muted">{{r.chain}}</span></span>
+          <span class="dt-badge {{r.badge}}">{{r.status}}</span>
+        </button>
+        <sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}">
+          <div class="ui-col" style="padding: 0 12px 12px; gap: 10px">
+            <div class="ui-row t-sm"><span class="c-muted" style="width: 96px">Last backup</span><span>{{r.backup}}</span></div>
+            <div class="ui-row t-sm"><span class="c-muted" style="width: 96px">Env drift</span><span>{{r.drift}}</span></div>
+            <button type="button" class="dt-btn dt-btn-primary dt-btn-touch" onClick="{{r.run}}" disabled="{{r.busy}}">{{r.runLabel}}</button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div class="ui-col" style="align-items: center; padding: 32px; text-align: center"><span class="t-sub">No projects match “{{q}}”</span><span class="t-sm c-muted">Run <code class="dt-code">dt scan</code> on your laptop to add it.</span></div></sc-if>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="Tabs"><a class="tab" href="Mobile-Pulse.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Pulse</a><a class="tab is-active" href="Mobile-Projects.dc.html" aria-current="page"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>Projects</a><a class="tab" href="Mobile-Vault.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z"/></svg>Vault</a><a class="tab" href="Mobile-Assistant.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM2 14h2M20 14h2M15 13v2M9 13v2"/></svg>AI</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { open: 'shop-api', q: '', run: {} }; }
+renderVals() {
+  const s = this.state;
+  const P = [
+    { name: 'mahmoud-dev', chain: 'Vercel → Neon, Upstash', status: 'DRIFT', badge: 'dt-badge-warn', backup: '4 min ago · verified', drift: '3 keys' },
+    { name: 'shop-api', chain: 'Cloudflare → Supabase', status: 'LEAK', badge: 'dt-badge-danger', backup: 'Drive failed · S3 ok', drift: 'None' },
+    { name: 'blog-cms', chain: 'Vercel → Neon', status: 'HEALTHY', badge: 'dt-badge-ok', backup: '1 h ago · verified', drift: 'None' },
+    { name: 'acme-prod', chain: 'Vercel → Neon', status: 'HEALTHY', badge: 'dt-badge-ok', backup: '4 min ago · verified', drift: 'None' },
+    { name: 'link-shortener', chain: 'Cloudflare → Upstash', status: 'HEALTHY', badge: 'dt-badge-ok', backup: '6 h ago · verified', drift: 'None' },
+    { name: 'status-page', chain: 'Vercel → Supabase', status: 'STALE', badge: 'dt-badge-warn', backup: '2026-12-06 02:00 UTC', drift: 'None' }
+  ];
+  const rows = P.filter((p) => p.name.includes(s.q.toLowerCase())).map((p) => {
+    const st = s.run[p.name];
+    return { ...p, open: s.open === p.name, busy: st === 'busy',
+      runLabel: st === 'busy' ? 'Running…' : st === 'done' ? 'Backup verified' : 'Run backup',
+      toggle: () => this.setState({ open: s.open === p.name ? null : p.name }),
+      run: () => { if (st) return; this.setState({ run: { ...s.run, [p.name]: 'busy' } }); setTimeout(() => this.setState({ run: { ...this.state.run, [p.name]: 'done' } }), 1400); } };
+  });
+  return { rows, empty: rows.length === 0, q: s.q, count: P.length + ' projects', onQ: (e) => this.setState({ q: e.target.value }) };
+}
+
+}
+</script>
+</body>
+</html>

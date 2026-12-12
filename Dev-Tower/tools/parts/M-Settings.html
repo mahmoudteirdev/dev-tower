@@ -1,0 +1,20 @@
+<div class="phone-top"><a href="Mobile-Pulse.dc.html" class="dt-iconbtn" aria-label="Back" style="width: 44px; height: 44px"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 22px; height: 22px"><path d="m15 18-6-6 6-6"/></svg></a><h1 class="t-title">Settings</h1></div>
+<div class="phone-body" style="gap: 16px">
+  <div class="ui-card ui-row" style="gap: 12px"><span style="width: 44px; height: 44px; border-radius: 999px; background: var(--beacon-soft); color: var(--beacon-ink); display: grid; place-items: center; font-weight: 600">MD</span><span class="ui-col" style="gap: 0"><span class="t-sub">Mahmoud</span><span class="t-sm c-muted">mahmoud@dev.example</span></span><span class="dt-badge dt-badge-ok" style="margin-left: auto">AAL2</span></div>
+  <div class="ui-col" style="gap: 0">
+    <span class="t-label c-muted" style="padding: 0 4px 6px">NOTIFICATIONS</span>
+    <sc-for list="{{toggles}}" as="t" hint-placeholder-count="4">
+      <div class="m-row" style="border-bottom: 1px solid var(--line); padding: 4px 4px"><span class="ui-col" style="gap: 0; flex: 1"><span class="t-body">{{t.label}}</span><span class="t-sm c-muted">{{t.help}}</span></span>
+        <button type="button" role="switch" aria-checked="{{t.aria}}" aria-label="{{t.label}}" onClick="{{t.toggle}}" style="width: 48px; height: 28px; border-radius: 999px; border: 1px solid var(--line-control); background: {{t.bg}}; position: relative; cursor: pointer; flex: none"><span style="position: absolute; top: 3px; left: {{t.x}}; width: 20px; height: 20px; border-radius: 999px; background: var(--ink)"></span></button>
+      </div>
+    </sc-for>
+  </div>
+  <div class="m-row" style="padding: 4px; border-bottom: 1px solid var(--line)"><span class="ui-col" style="gap: 0; flex: 1"><span class="t-body">On the lock screen</span><span class="t-sm c-muted">Never key names or values</span></span><span class="t-sm c-muted">Project name</span></div>
+  <div class="ui-col" style="gap: 0">
+    <span class="t-label c-muted" style="padding: 0 4px 6px">SECURITY</span>
+    <div class="m-row" style="border-bottom: 1px solid var(--line); padding: 4px"><span class="t-body" style="flex: 1">Vault unlock</span><span class="t-sm c-muted">Face ID + 2FA</span></div>
+    <div class="m-row" style="border-bottom: 1px solid var(--line); padding: 4px"><span class="t-body" style="flex: 1">Auto-lock vault</span><span class="t-sm c-muted">After 5 min</span></div>
+    <div class="m-row" style="padding: 4px"><span class="t-body" style="flex: 1">This device</span><span class="t-sm c-muted">iPhone 15 Pro · paired 3 d ago</span></div>
+  </div>
+  <button type="button" class="dt-btn dt-btn-touch" style="width: 100%; color: var(--danger); border-color: var(--danger); margin-top: auto" onClick="{{unpair}}">{{unpairLabel}}</button>
+</div>

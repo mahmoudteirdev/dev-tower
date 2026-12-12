@@ -1,0 +1,20 @@
+{
+  "name": "dev-tower",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.2.2",
+  "scripts": {
+    "dev": "pnpm --filter @dev-tower/web dev",
+    "dev:mcp": "pnpm --filter @dev-tower/mcp dev",
+    "dev:mobile": "pnpm --filter @dev-tower/mobile start",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "lint": "pnpm -r --if-present lint",
+    "cli": "pnpm --filter @dev-tower/cli dev"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
+  }
+}

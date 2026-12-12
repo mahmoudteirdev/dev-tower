@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recovery without codes · /recover/email</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="min-height: 900px; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; font-family: var(--font-sans)">
+<header class="ui-row" style="padding: 20px 24px"><span class="ui-row" style="font-weight: 600; font-size: 15px"><span class="ui-brand-mark"></span>Dev Tower</span><a href="Site-Docs.dc.html" class="t-sm" style="margin-left: auto">Help</a></header>
+<main id="main" class="ui-main" style="flex: 1; display: flex; flex-direction: row; align-items: flex-start; justify-content: center; padding: 6vh 16px 48px">
+<div class="dt-panel ui-content" style="width: 440px; max-width: 100%; padding: 32px; gap: 16px; box-sizing: border-box">
+<span class="dt-badge dt-badge-vault" style="align-self: flex-start">ACCOUNT RECOVERY · NO CODES</span>
+<h1 class="t-title">Recovery takes 72 hours</h1>
+<p class="t-sm c-muted">Without a Passkey or a recovery code, we wait three days before letting anyone back in. That delay is what stops someone with your email from taking the account.</p>
+<ol class="dt-steps" style="margin: 0">
+  <sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+    <li class="dt-step {{s.cls}}"><span class="dt-step-mark">{{s.mark}}</span><span><span class="dt-step-name">{{s.name}}</span><span class="dt-step-help" style="display: block">{{s.help}}</span></span><span class="dt-badge {{s.badge}}">{{s.state}}</span></li>
+  </sc-for>
+</ol>
+<sc-if value="{{waiting}}" hint-placeholder-val="{{ true }}">
+  <div class="ui-sunken ui-col" style="padding: 16px; gap: 4px; align-items: center"><span class="t-label c-muted">TIME LEFT</span><span class="t-metric">71 h 12 min</span><span class="t-sm c-muted">Ready on 2026-12-11 20:22 UTC</span></div>
+  <div class="dt-alert dt-alert-warn"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div><div class="dt-alert-title">Didn’t ask for this?</div><div class="dt-alert-body">Cancel now and sign in normally. Both emails have the same cancel link.</div></div><button type="button" class="dt-btn dt-btn-sm" onClick="{{cancel}}">{{cancelLabel}}</button></div>
+</sc-if>
+<sc-if value="{{ready}}" hint-placeholder-val="{{ false }}">
+  <div class="dt-alert dt-alert-ok"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><div class="dt-alert-title">72 hours passed and both emails were confirmed</div><div class="dt-alert-body">All sessions, Passkeys and MCP tokens were revoked. Set up security again to get back in. Your backups decrypt again once you enter your Recovery Kit.</div></div><span></span></div>
+  <a class="dt-btn dt-btn-primary" href="Web-Gate.dc.html" style="width: 100%">Start security setup</a>
+</sc-if>
+<a href="Auth-Recover.dc.html" class="t-sm">Found a recovery code? Use it instead</a>
+
+</div>
+</main>
+<footer class="ui-row t-sm c-muted" style="padding: 16px 24px; gap: 16px; justify-content: center"><span>Passkey + 2FA required on every account</span><a href="Site-Privacy.dc.html">Privacy</a><a href="Site-Status.dc.html">Status</a></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"stage":{"editor":"enum","options":["Waiting","Ready"],"default":"Waiting","section":"Preview"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { cancelled: false }; }
+renderVals() {
+  const ready = this.props.stage === 'Ready';
+  const S = [
+    ['Request received', 'From Hebron, PS · Chrome on macOS', 'done'],
+    ['Confirm from your email', 'mahmoud@dev.example · confirmed', 'done'],
+    ['Confirm from your backup email', 'm•••@proton.me · ' + (ready ? 'confirmed' : 'waiting'), ready ? 'done' : 'now'],
+    ['72-hour wait', ready ? 'Finished' : 'Started 0 h 48 min ago', ready ? 'done' : 'now']
+  ];
+  return {
+    waiting: !ready && !this.state.cancelled, ready,
+    steps: S.map(([name, help, st], i) => ({ name, help, mark: st === 'done' ? '✓' : String(i + 1), cls: st === 'done' ? 'is-done' : 'is-current', badge: st === 'done' ? 'dt-badge-ok' : 'dt-badge-vault', state: st === 'done' ? 'DONE' : 'WAITING' })),
+    cancelLabel: this.state.cancelled ? 'Cancelled' : 'Cancel recovery', cancel: () => this.setState({ cancelled: true })
+  };
+}
+
+}
+</script>
+</body>
+</html>

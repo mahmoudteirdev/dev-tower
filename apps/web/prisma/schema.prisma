@@ -1,0 +1,274 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// --- Better Auth + Mandatory Passkey & 2FA Models ---
+
+model User {
+  id               String    @id
+  name             String
+  email            String    @unique
+  emailVerified    Boolean
+  image            String?
+  twoFactorEnabled Boolean?  @default(false)
+  createdAt        DateTime
+  updatedAt        DateTime
+  sessions         Session[]
+  accounts         Account[]
+  twofactors       TwoFactor[]
+  passkeys         Passkey[]
+
+  projects         Project[]
+  deviceTokens     DeviceToken[]
+  mcpAuditLogs     McpAuditLog[]
+  alerts           AlertEvent[]
+
+  @@map("user")
+}
+
+model Session {
+  id            String    @id
+  expiresAt     DateTime
+  token         String    @unique
+  createdAt     DateTime
+  updatedAt     DateTime
+  ipAddress     String?
+  userAgent     String?
+  mfaVerifiedAt DateTime?
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime
+  updatedAt             DateTime
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model TwoFactor {
+  id          String @id
+  secret      String
+  backupCodes String
+  userId      String
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("twoFactor")
+}
+
+model Passkey {
+  id           String    @id
+  name         String?
+  publicKey    String
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialID String    @unique
+  counter      Int
+  deviceType   String
+  backedUp     Boolean
+  transports   String?
+  createdAt    DateTime?
+  aaguid       String?
+
+  @@index([userId])
+  @@map("passkey")
+}
+
+// --- Dev Tower Infrastructure, Vault & Backups ---
+
+model Project {
+  id              String                @id @default(cuid())
+  userId          String
+  user            User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String
+  slug            String
+  localPath       String?
+  framework       String?
+  hostingPlatform String                @default("unknown")
+  vercelProjectId String?
+  productionUrl   String?
+  repoUrl         String?
+  envIgnoredInGit Boolean               @default(true)
+  healthStatus    String                @default("HEALTHY")
+  latencyMs       Int?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  environments    Environment[]
+  resourceLinks   ProjectResourceLink[]
+  backupJobs      BackupJob[]
+
+  @@unique([userId, slug])
+  @@map("dt_project")
+}
+
+model Environment {
+  id        String            @id @default(cuid())
+  projectId String
+  project   Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name      String            // local | preview | production | example
+  secrets   EncryptedSecret[]
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@unique([projectId, name])
+  @@map("dt_environment")
+}
+
+model EncryptedSecret {
+  id            String      @id @default(cuid())
+  environmentId String
+  environment   Environment @relation(fields: [environmentId], references: [id], onDelete: Cascade)
+  key           String
+  encryptedVal  String      @db.Text // AES-256-GCM serialized JSON
+  valueHash     String      // SHA-256 for diff without decryption
+  redactedView  String      // Safe summary for AI/MCP
+  updatedAt     DateTime    @updatedAt
+
+  @@unique([environmentId, key])
+  @@map("dt_encrypted_secret")
+}
+
+model InfraResource {
+  id           String                @id @default(cuid())
+  kind         String                // database | cache | hosting | storage | email
+  provider     String                // neon | supabase | upstash | vercel | cloudflare
+  name         String
+  host         String
+  databaseName String?
+  safeEndpoint String
+  status       String                @default("HEALTHY")
+  latencyMs    Int?
+  expiresAt    DateTime?
+  links        ProjectResourceLink[]
+  backupJobs   BackupJob[]
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  @@unique([provider, host, databaseName])
+  @@map("dt_infra_resource")
+}
+
+model ProjectResourceLink {
+  id         String        @id @default(cuid())
+  projectId  String
+  project    Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  resourceId String
+  resource   InfraResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  envKey     String
+  role       String        @default("primary")
+  createdAt  DateTime      @default(now())
+
+  @@unique([projectId, resourceId, envKey])
+  @@map("dt_project_resource_link")
+}
+
+model BackupJob {
+  id         String           @id @default(cuid())
+  projectId  String
+  project    Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  resourceId String
+  resource   InfraResource    @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  targets    String[]         // ["s3", "google_drive"]
+  cronExpr   String           @default("0 3 * * *")
+  retention  Int              @default(14)
+  snapshots  BackupSnapshot[]
+  createdAt  DateTime         @default(now())
+
+  @@map("dt_backup_job")
+}
+
+model BackupSnapshot {
+  id              String    @id @default(cuid())
+  jobId           String
+  job             BackupJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  target          String    // s3 | google_drive
+  remoteKey       String
+  remoteId        String?
+  plaintextSha256 String
+  encryptedBytes  Int
+  status          String    // VERIFIED | UPLOADED | FAILED
+  restoreTestedAt DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@map("dt_backup_snapshot")
+}
+
+model DeviceToken {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind       String    // MOBILE | CLI | MCP
+  label      String
+  tokenHash  String    @unique
+  scopes     String[]
+  lastUsedAt DateTime?
+  expiresAt  DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+  @@map("dt_device_token")
+}
+
+model McpAuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  toolName  String
+  argsJson  String   @db.Text
+  redacted  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("dt_mcp_audit_log")
+}
+
+model AlertEvent {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  severity  String    // critical | warning | info
+  category  String    // SECURITY | BACKUP | DRIFT | EXPIRY | HEALTH
+  title     String
+  message   String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("dt_alert_event")
+}

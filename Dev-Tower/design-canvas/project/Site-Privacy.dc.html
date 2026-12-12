@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dev Tower · Privacy</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.s-wrap{max-width:1200px;margin:0 auto;padding:0 24px;box-sizing:border-box;width:100%}
+.s-nav{display:flex;align-items:center;gap:24px;height:64px;flex-wrap:wrap}
+.s-nav a{color:var(--ink-muted);text-decoration:none;font-size:14px}
+.s-nav a:hover{color:var(--ink)}
+.s-h1{font-size:clamp(36px,5vw,64px);line-height:1.05;font-weight:600;letter-spacing:-0.03em;margin:0;text-wrap:balance}
+.s-h2{font-size:clamp(26px,3vw,36px);line-height:1.15;font-weight:600;letter-spacing:-0.02em;margin:0;text-wrap:balance}
+.s-lead{font-size:18px;line-height:28px;color:var(--ink-muted);margin:0;max-width:640px;text-wrap:pretty}
+.s-sec{padding:72px 0;border-top:1px solid var(--line)}
+.s-grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px}
+.s-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.s-eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;color:var(--beacon-ink);text-transform:uppercase}
+</style>
+</helmet>
+<div style="background: var(--bg); color: var(--ink); font-family: var(--font-sans)">
+<header style="border-bottom: 1px solid var(--line)"><div class="s-wrap s-nav">
+  <a class="ui-row" href="Site-Landing.dc.html" style="gap: 10px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 16px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 64 64" style="display: block; flex: none"><rect x="26" y="4" width="12" height="12" rx="3" fill="var(--beacon)"/><path d="M19 10h-6M45 10h6" stroke="var(--beacon)" stroke-width="3" stroke-linecap="round"/><rect x="22" y="22" width="20" height="9" rx="2.5" fill="var(--ink)"/><rect x="16" y="35" width="32" height="9" rx="2.5" fill="var(--ink)"/><rect x="10" y="48" width="44" height="11" rx="2.5" fill="var(--ink)"/></svg>Dev Tower</a>
+  <nav aria-label="Site" class="ui-row" style="gap: 24px"><a href="Site-Landing.dc.html">Product</a><a href="Site-Security.dc.html">Security</a><a href="Site-Pricing.dc.html">Pricing</a><a href="Site-Docs.dc.html">Docs</a></nav>
+  <span style="flex: 1"></span>
+  <a href="Auth-SignIn.dc.html">Sign in</a>
+  <a class="dt-btn dt-btn-primary" href="Auth-SignIn.dc.html" style="color: var(--on-beacon)">Start free</a>
+</div></header>
+<main id="main">
+<div class="s-wrap" style="max-width: 820px; padding-top: 56px; padding-bottom: 72px">
+  <div class="dt-alert dt-alert-warn" style="margin-bottom: 24px"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div><div class="dt-alert-title">Design draft, not legal text</div><div class="dt-alert-body">Shows layout and plain-language tone. Have a lawyer write the final policy; fill every [BRACKET].</div></div><span></span></div>
+  <h1 class="s-h1" style="font-size: 44px">Privacy</h1>
+  <p class="s-lead" style="margin-top: 12px">The short version: we keep what we need to draw your map and send alerts. Your secret values and backups are encrypted with a key only you hold, so we can’t read them.</p>
+  <p class="t-sm c-muted" style="margin: 12px 0 24px">Last updated [DATE] · Applies to devtower.app, the CLI, the mobile app and the editor extension</p>
+  <section class="ui-col" style="gap: 10px; padding: 24px 0; border-top: 1px solid var(--line)"><h2 class="t-heading" style="margin: 0">What we collect</h2><ul class="t-body c-muted" style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px"><li>Account: name, email, passkey public keys and 2FA setup (never your 2FA secret in readable form).</li><li>Your stack: project, host and database names, env key names, statuses, sizes and timestamps.</li><li>Activity: an audit log of sign-ins, reveals, restores and tokens, with device and approximate place.</li><li>Billing: plan and invoices. Card details stay with our payment provider, [PAYMENT PROVIDER].</li></ul></section>
+  <section class="ui-col" style="gap: 10px; padding: 24px 0; border-top: 1px solid var(--line)"><h2 class="t-heading" style="margin: 0">What we can’t see</h2><p class="t-body c-muted" style="margin: 0">Secret values, backup contents, your Recovery Kit words, and anything you redact before it reaches the AI assistant. They are encrypted on your device with a key derived from your account that we don’t hold.</p></section>
+  <section class="ui-col" style="gap: 10px; padding: 24px 0; border-top: 1px solid var(--line)"><h2 class="t-heading" style="margin: 0">Where it lives</h2><p class="t-body c-muted" style="margin: 0">Account and map data are stored in [REGION] with [HOSTING PROVIDER]. Backups live in your own S3 and Google Drive, not with us.</p></section>
+  <section class="ui-col" style="gap: 10px; padding: 24px 0; border-top: 1px solid var(--line)"><h2 class="t-heading" style="margin: 0">Who else touches it</h2><ul class="t-body c-muted" style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px"><li>[HOSTING PROVIDER]: runs our servers.</li><li>[EMAIL PROVIDER]: sends alerts and security emails.</li><li>[PAYMENT PROVIDER]: handles cards and invoices.</li><li>Your own AI provider, only if you connect one, and only redacted text.</li></ul><p class="t-body c-muted" style="margin: 0">We don’t sell data, show ads or train models on your content.</p></section>
+  <section class="ui-col" style="gap: 10px; padding: 24px 0; border-top: 1px solid var(--line)"><h2 class="t-heading" style="margin: 0">How long we keep it</h2><ul class="t-body c-muted" style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px"><li>While your account is open.</li><li>Deleted accounts: erased 7 days after you ask, and from our backups within 30 days.</li><li>Audit logs: [RETENTION PERIOD], so you can investigate past incidents.</li></ul></section>
+  <section class="ui-col" style="gap: 10px; padding: 24px 0; border-top: 1px solid var(--line)"><h2 class="t-heading" style="margin: 0">Your controls</h2><p class="t-body c-muted" style="margin: 0">Export everything or delete your account any time in <a href="Web-Account.dc.html">Settings → Account</a>. Questions: <code class="dt-code">privacy@devtower.app</code>.</p></section>
+</div>
+</main>
+<footer style="border-top: 1px solid var(--line); padding: 40px 0"><div class="s-wrap ui-row ui-wrap" style="gap: 24px">
+  <span class="ui-row" style="gap: 8px; font-weight: 600"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 64 64" style="display: block; flex: none"><rect x="26" y="4" width="12" height="12" rx="3" fill="var(--beacon)"/><path d="M19 10h-6M45 10h6" stroke="var(--beacon)" stroke-width="3" stroke-linecap="round"/><rect x="22" y="22" width="20" height="9" rx="2.5" fill="var(--ink)"/><rect x="16" y="35" width="32" height="9" rx="2.5" fill="var(--ink)"/><rect x="10" y="48" width="44" height="11" rx="2.5" fill="var(--ink)"/></svg> Dev Tower</span>
+  <span class="t-sm c-muted">The control tower for your side projects.</span>
+  <span style="flex: 1"></span>
+  <a class="t-sm" href="Site-Security.dc.html">Security</a><a class="t-sm" href="Site-Pricing.dc.html">Pricing</a><a class="t-sm" href="Site-Status.dc.html">Status</a><a class="t-sm" href="Site-Privacy.dc.html">Privacy</a>
+</div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Backup and recovery report (printable)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+html,body{margin:0;background:#ffffff}
+.r h2{font-size:20px;line-height:28px;font-weight:600;margin:32px 0 8px;text-wrap:balance}
+.r p{margin:0 0 12px;text-wrap:pretty}
+.r table{width:100%;border-collapse:collapse;font-size:13px;line-height:18px;margin:8px 0 4px}
+.r th{text-align:left;font-weight:600;border-bottom:1.5px solid #14171c;padding:6px 8px 6px 0}
+.r td{border-bottom:1px solid #9aa1ab;padding:6px 8px 6px 0;vertical-align:top}
+.r td.n,.r th.n{text-align:right}
+.r code,.r .m{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px}
+.r .cap{font-size:12px;line-height:16px;color:#4f5763;margin:0 0 8px}
+</style>
+</helmet>
+<div class="r" style="width: 816px; box-sizing: border-box; padding: 72px; background: #ffffff; color: #14171c; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; font-size: 16px; line-height: 25px">
+  <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 28px">
+    <span style="width: 12px; height: 12px; border-radius: 3px; background: #f29100"></span>
+    <span style="font-weight: 600; font-size: 14px">Generated with Dev Tower</span>
+    <span class="m" style="margin-left: auto; color: #4f5763">report_2026-11 · 2026-12-08</span>
+  </div>
+  <h1 style="margin: 0 0 8px; font-size: 32px; line-height: 38px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance">Backup and recovery report: shop-api</h1>
+  <p style="color: #4f5763">For Acme Retail · Prepared by Lina, freelance developer · Period 2026-11-01 to 2026-11-30</p>
+
+  <h2>Summary</h2>
+  <p>Your production database was backed up every night in November, encrypted before it left the server, and stored in two places. We restored it into a scratch copy four times to prove those backups work. One security incident was found and closed.</p>
+  <table>
+    <thead><tr><th>Measure</th><th class="n">Result</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Nightly backups</td><td class="n m">30 / 30</td><td>Every night completed and was checked.</td></tr>
+      <tr><td>Stored in two places</td><td class="n m">29 / 30</td><td>One night reached only one place (fixed the next day).</td></tr>
+      <tr><td>Restore drills passed</td><td class="n m">4 / 4</td><td>Backups were actually restored, not just stored.</td></tr>
+      <tr><td>Worst-case data loss</td><td class="n m">24 h</td><td>At most one day of changes, if the database were lost.</td></tr>
+      <tr><td>Time to restore</td><td class="n m">11 min</td><td>Measured in the last drill, 3.1 GiB.</td></tr>
+    </tbody>
+  </table>
+  <p class="cap">Table 1. November at a glance.</p>
+
+  <h2>Restore drills</h2>
+  <p>Each drill restores a backup into a temporary copy, then compares row counts and checksums with the original. Production is never touched.</p>
+  <table>
+    <thead><tr><th>Date</th><th>Backup</th><th class="n">Tables</th><th class="n">Rows</th><th class="n">Duration</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td class="m">2026-11-04</td><td class="m">sha256:1a7c…92e0</td><td class="n m">42</td><td class="n m">1,201,884</td><td class="n m">10 min</td><td>Passed</td></tr>
+      <tr><td class="m">2026-11-11</td><td class="m">sha256:8be3…0c4d</td><td class="n m">42</td><td class="n m">1,228,410</td><td class="n m">10 min</td><td>Passed</td></tr>
+      <tr><td class="m">2026-11-18</td><td class="m">sha256:44f1…ab37</td><td class="n m">42</td><td class="n m">1,256,002</td><td class="n m">11 min</td><td>Passed</td></tr>
+      <tr><td class="m">2026-11-25</td><td class="m">sha256:c41e…7a3f</td><td class="n m">42</td><td class="n m">1,284,331</td><td class="n m">11 min</td><td>Passed</td></tr>
+    </tbody>
+  </table>
+  <p class="cap">Table 2. Every drill matched the original exactly.</p>
+
+  <h2>Where the backups are</h2>
+  <p>Backups are encrypted with AES-256-GCM using a key held by the project owner, then uploaded to AWS S3 (eu-central-1) and Google Drive. Neither storage provider, nor Dev Tower, can read them.</p>
+  <table>
+    <thead><tr><th>Week</th><th class="n">Size</th><th>AWS S3</th><th>Google Drive</th></tr></thead>
+    <tbody>
+      <tr><td class="m">Nov 1–7</td><td class="n m">2.8 GiB</td><td>7 / 7</td><td>7 / 7</td></tr>
+      <tr><td class="m">Nov 8–14</td><td class="n m">2.9 GiB</td><td>7 / 7</td><td>7 / 7</td></tr>
+      <tr><td class="m">Nov 15–21</td><td class="n m">3.0 GiB</td><td>7 / 7</td><td>6 / 7</td></tr>
+      <tr><td class="m">Nov 22–30</td><td class="n m">3.1 GiB</td><td>9 / 9</td><td>9 / 9</td></tr>
+    </tbody>
+  </table>
+  <p class="cap">Table 3. Copies per destination. Size is the latest of the week.</p>
+
+  <h2>Security</h2>
+  <p>Access requires a Passkey and a second factor on every account. Viewing a secret, restoring data or connecting an AI tool requires fresh verification each time, and every such action is logged.</p>
+  <p><b>Incident, closed.</b> On 2026-11-29 a local settings file containing two keys was committed to the private code repository. On 2026-12-08 both keys were replaced at their providers, the old keys were confirmed dead, and a guard now blocks such commits. No misuse was found.</p>
+
+  <h2>How to check this report</h2>
+  <p>Each backup has a fingerprint. Anyone with access can confirm a backup is the one listed here:</p>
+  <p class="m" style="background: #eceef1; border-radius: 6px; padding: 10px 12px">dt verify sha256:c41e…7a3f --source s3://dt-backups-acme</p>
+
+  <div style="margin-top: 40px; padding-top: 16px; border-top: 1px solid #9aa1ab; display: flex; gap: 32px; font-size: 13px; line-height: 18px; color: #4f5763">
+    <span>Prepared by Lina · lina@studio.example</span>
+    <span style="margin-left: auto">Report fingerprint <span class="m">sha256:5d0b…e19f</span></span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":816,"height":2000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile · Incident detail</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="phone">
+<div class="phone-top"><a href="Mobile-Pulse.dc.html" class="dt-iconbtn" aria-label="Back to Pulse" style="width: 44px; height: 44px"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 22px; height: 22px"><path d="m15 18-6-6 6-6"/></svg></a><span class="dt-badge {{badge}}">{{stateLabel}}</span></div>
+<div class="phone-body">
+  <div class="ui-col" style="gap: 4px"><h1 class="t-title">Backup failed</h1><span class="t-sm c-muted"><code class="dt-code">shop-api</code> · run #412 · 02:00 UTC</span></div>
+  <div class="ui-card ui-col" style="gap: 8px">
+    <span class="t-label c-muted">WHAT HAPPENED</span>
+    <span class="t-sm">The Google Drive upload returned 403: Dev Tower’s access expired on 2026-12-07. The AWS S3 copy uploaded and its hash verified.</span>
+    <div class="dt-pipeline"><span class="dt-pipe is-done">dump</span><span class="dt-pipe is-done">encrypt</span><span class="dt-pipe is-done">S3 ✓</span><span class="dt-pipe {{driveCls}}">{{driveLabel}}</span></div>
+  </div>
+  <div class="ui-card ui-col" style="gap: 8px">
+    <span class="t-label c-muted">TIMELINE</span>
+    <sc-for list="{{timeline}}" as="t" hint-placeholder-count="4"><div class="ui-row t-sm" style="gap: 10px"><code class="t-codesm c-muted" style="width: 48px">{{t.at}}</code><span>{{t.what}}</span></div></sc-for>
+  </div>
+  <div class="ui-col" style="gap: 8px; margin-top: auto">
+    <sc-if value="{{open}}" hint-placeholder-val="{{ true }}"><button type="button" class="dt-btn dt-btn-primary dt-btn-touch" style="width: 100%" onClick="{{retry}}">{{retryLabel}}</button></sc-if>
+    <div class="ui-row"><button type="button" class="dt-btn dt-btn-touch" style="flex: 1" onClick="{{ack}}">{{ackLabel}}</button><a class="dt-btn dt-btn-touch" style="flex: 1" href="Mobile-Assistant.dc.html">Ask Copilot</a></div>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="Tabs"><a class="tab is-active" href="Mobile-Pulse.dc.html" aria-current="page"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Pulse</a><a class="tab" href="Mobile-Projects.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>Projects</a><a class="tab" href="Mobile-Vault.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z"/></svg>Vault</a><a class="tab" href="Mobile-Assistant.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM2 14h2M20 14h2M15 13v2M9 13v2"/></svg>AI</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { st: 'open', acked: false }; }
+renderVals() {
+  const s = this.state;
+  const tl = [['02:00', 'Backup started'], ['02:03', 'Encrypted · 3.1 GiB · sha256:c41e…7a3f'], ['02:04', 'AWS S3 upload verified'], ['02:05', 'Google Drive 403 · alert sent']];
+  if (s.acked) tl.push(['now', 'Acknowledged by you']);
+  if (s.st === 'done') tl.push(['now', 'Drive upload retried and verified']);
+  return {
+    open: s.st !== 'done', badge: s.st === 'done' ? 'dt-badge-ok' : 'dt-badge-danger', stateLabel: s.st === 'done' ? 'RESOLVED' : 'OPEN',
+    driveCls: s.st === 'done' ? 'is-done' : 'is-failed', driveLabel: s.st === 'done' ? 'Drive ✓' : 'Drive ✕',
+    timeline: tl.map(([at, what]) => ({ at, what })),
+    retryLabel: s.st === 'busy' ? 'Retrying…' : 'Retry Drive upload',
+    retry: () => { if (s.st !== 'open') return; this.setState({ st: 'busy' }); setTimeout(() => this.setState({ st: 'done' }), 1400); },
+    ackLabel: s.acked ? 'Acknowledged' : 'Acknowledge', ack: () => this.setState({ acked: true })
+  };
+}
+
+}
+</script>
+</body>
+</html>

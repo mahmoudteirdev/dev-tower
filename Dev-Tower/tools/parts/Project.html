@@ -1,0 +1,108 @@
+<main class="ui-content">
+  <div class="ui-row ui-wrap" style="justify-content: space-between; gap: 16px">
+    <div class="ui-col" style="gap: 6px">
+      <div class="ui-row" role="group" aria-label="Project"><sc-for list="{{projects}}" as="p" hint-placeholder-count="2"><button type="button" class="ui-chip {{p.on}}" onClick="{{p.pick}}"><span class="t-code">{{p.label}}</span><span class="dt-badge {{p.badge}}" style="height: 18px">{{p.status}}</span></button></sc-for></div>
+      <h1 class="t-title" style="font-family: var(--font-mono)">{{p.name}}</h1>
+      <span class="t-sm c-muted">{{p.chain}}</span>
+    </div>
+    <div class="ui-row"><span class="dt-badge {{p.badge}}">{{p.status}}</span><button type="button" class="dt-btn">Re-scan</button><a class="dt-btn dt-btn-ghost" href="Web-Sunset.dc.html">Shut down project…</a></div>
+  </div>
+
+  <div class="ui-tabs" role="tablist">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button type="button" role="tab" class="ui-tab {{t.on}}" aria-selected="{{t.sel}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for>
+  </div>
+
+  <sc-if value="{{tEnv}}" hint-placeholder-val="{{ true }}">
+    <sc-if value="{{p.leak}}" hint-placeholder-val="{{ false }}">
+      <div class="dt-alert dt-alert-danger"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16h.01"/><path d="M12 8v4"/><path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"/></svg><div><div class="dt-alert-title">Leak · .gitignore</div><div class="dt-alert-body"><code class="dt-code">.env.local</code> is not in <code class="dt-code">.gitignore</code>. It was committed 3 times and pushed. Treat the keys in it as public.</div></div><a class="dt-btn dt-btn-sm dt-btn-primary" href="Web-LeakResponse.dc.html">Start leak response</a></div>
+    </sc-if>
+    <sc-if value="{{p.noLeak}}" hint-placeholder-val="{{ true }}">
+      <div class="dt-alert dt-alert-ok"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><div class="dt-alert-title">.gitignore covers every .env file</div><div class="dt-alert-body">Checked 4 files · 4 min ago</div></div><span></span></div>
+    </sc-if>
+    <section class="dt-panel">
+      <div class="dt-panel-head" style="flex-wrap: wrap"><h2 class="dt-panel-title">Env matrix</h2><span class="t-sm c-muted">{{p.summary}}</span><span class="dt-badge dt-badge-vault"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>VALUES MASKED</span></div>
+      <div class="ui-scroll">
+        <table class="dt-diff">
+          <thead><tr><th>Key</th><th><span class="dt-badge dt-badge-env dt-badge-local">Local</span></th><th><span class="dt-badge dt-badge-env dt-badge-preview">Preview</span></th><th><span class="dt-badge dt-badge-env dt-badge-production">Production</span></th><th>.env.example</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <sc-for list="{{p.rows}}" as="r" hint-placeholder-count="6">
+              <tr class="{{r.rowCls}}">
+                <td class="dt-diff-key">{{r.key}}</td>
+                <td class="{{r.c1}}">{{r.v1}}</td><td class="{{r.c2}}">{{r.v2}}</td><td class="{{r.c3}}">{{r.v3}}</td><td class="{{r.c4}}">{{r.v4}}</td>
+                <td style="font-family: var(--font-sans)"><span class="dt-badge {{r.badge}}">{{r.status}}</span></td>
+                <td style="font-family: var(--font-sans); text-align: right">
+                  <sc-if value="{{r.masked}}" hint-placeholder-val="{{ true }}"><button type="button" class="dt-btn dt-btn-sm dt-btn-vault" onClick="{{r.ask}}"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Reveal</button></sc-if>
+                  <sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}"><span class="t-codesm c-vault">re-masks in {{secs}} s</span></sc-if>
+                </td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{tOverview}}" hint-placeholder-val="{{ false }}">
+    <div class="ui-kpis">
+      <div class="ui-kpi"><span class="t-label c-muted">Hosting</span><span class="t-sub">{{p.host}}</span><span class="t-sm c-muted">Last deploy 38 min ago</span></div>
+      <div class="ui-kpi"><span class="t-label c-muted">Databases</span><span class="t-sub">{{p.dbs}}</span><span class="t-sm c-muted">All reachable</span></div>
+      <div class="ui-kpi"><span class="t-label c-muted">Env keys</span><span class="t-metric">{{p.keyCount}}</span><span class="t-sm c-muted">{{p.summary}}</span></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{tBackups}}" hint-placeholder-val="{{ false }}">
+    <section class="dt-panel">
+      <div class="dt-run"><div class="dt-run-title"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>Nightly · {{p.name}}</div><span class="dt-badge {{p.badge}}">{{p.backupState}}</span>
+        <div class="dt-pipeline"><span class="dt-pipe is-done">dump</span><span class="dt-pipe-sep">→</span><span class="dt-pipe is-done">gzip</span><span class="dt-pipe-sep">→</span><span class="dt-pipe is-done">AES-256-GCM</span><span class="dt-pipe-sep">→</span><span class="dt-pipe is-done">SHA-256</span><span class="dt-pipe-sep">→</span><span class="dt-pipe is-done">AWS S3</span><span class="dt-pipe {{p.driveCls}}">Google Drive</span></div>
+        <div class="dt-run-meta"><span>sha256:9f2c…e41a</span><span>1.4 GiB</span><span>02:00 UTC</span></div></div>
+    </section>
+    <a href="Web-Backups.dc.html">Open Backup &amp; Recovery</a>
+  </sc-if>
+
+  <sc-if value="{{tHistory}}" hint-placeholder-val="{{ false }}">
+    <section class="dt-panel">
+      <div class="dt-panel-head" style="flex-wrap: wrap"><h2 class="dt-panel-title">History</h2>
+        <div class="ui-row" role="group" aria-label="Filter history"><sc-for list="{{hFilters}}" as="f" hint-placeholder-count="4"><button type="button" class="ui-chip {{f.on}}" onClick="{{f.pick}}">{{f.label}}</button></sc-for></div>
+        <button type="button" class="dt-btn dt-btn-sm">Export CSV</button>
+      </div>
+      <div class="ui-scroll"><table class="ui-table">
+        <thead><tr><th>When</th><th>Who</th><th>What</th><th>Environment</th><th>Fingerprint</th></tr></thead>
+        <tbody><sc-for list="{{history}}" as="h" hint-placeholder-count="6"><tr>
+          <td class="t-codesm c-muted" style="white-space: nowrap">{{h.when}}</td>
+          <td><span class="ui-col" style="gap: 0"><span class="t-sm">{{h.who}}</span><span class="t-codesm c-subtle">{{h.via}}</span></span></td>
+          <td class="t-sm">{{h.what}}</td>
+          <td><span class="dt-badge dt-badge-env {{h.envCls}}">{{h.env}}</span></td>
+          <td class="t-codesm c-muted">{{h.fp}}</td>
+        </tr></sc-for></tbody>
+      </table></div>
+      <p class="t-sm c-muted" style="margin: 0; padding: 12px 16px">Values are never stored here: a fingerprint is the first and last 4 characters of the value’s SHA-256, enough to tell versions apart.</p>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{tRunbooks}}" hint-placeholder-val="{{ false }}">
+    <section class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">Runbooks</h2><button type="button" class="dt-btn dt-btn-sm">New runbook</button></div>
+      <table class="ui-table"><tbody>
+        <tr><td class="t-sub">Rotate STRIPE_SECRET_KEY</td><td class="t-sm c-muted">5 steps · last run 2026-11-20</td><td style="text-align: right"><button type="button" class="dt-btn dt-btn-sm">Open</button></td></tr>
+        <tr><td class="t-sub">Split shared Neon host</td><td class="t-sm c-muted">4 steps · never run</td><td style="text-align: right"><button type="button" class="dt-btn dt-btn-sm">Open</button></td></tr>
+        <tr><td class="t-sub">Restore from last verified backup</td><td class="t-sm c-muted">6 steps · drilled 3 d ago</td><td style="text-align: right"><button type="button" class="dt-btn dt-btn-sm">Open</button></td></tr>
+      </tbody></table>
+    </section>
+  </sc-if>
+</main>
+
+<sc-if value="{{asking}}" hint-placeholder-val="{{ false }}">
+  <div class="ui-scrim">
+    <div class="dt-dialog" role="dialog" aria-labelledby="stepup-h">
+      <div class="dt-dialog-head"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><h2 id="stepup-h">Verify to reveal</h2></div>
+      <div class="dt-dialog-body">
+        <p class="t-sm">Reveal <code class="dt-code">{{askKey}}</code> in <code class="dt-code">{{p.name}}</code> across all environments for 30 seconds.</p>
+        <button type="button" class="dt-btn" onClick="{{verify}}"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 0 1 18-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/></svg>Use Passkey</button>
+        <div class="dt-divider">or enter TOTP</div>
+        <div class="dt-otp"><input aria-label="Digit 1" inputmode="numeric"><input aria-label="Digit 2" inputmode="numeric"><input aria-label="Digit 3" inputmode="numeric"><input aria-label="Digit 4" inputmode="numeric"><input aria-label="Digit 5" inputmode="numeric"><input aria-label="Digit 6" inputmode="numeric"></div>
+        <a href="Auth-Recover.dc.html" class="t-sm">Can’t verify? Use a recovery code</a>
+      </div>
+      <div class="dt-dialog-foot"><button type="button" class="dt-btn dt-btn-ghost" onClick="{{cancel}}">Cancel</button><button type="button" class="dt-btn dt-btn-primary" onClick="{{verify}}">Verify</button></div>
+    </div>
+  </div>
+</sc-if>

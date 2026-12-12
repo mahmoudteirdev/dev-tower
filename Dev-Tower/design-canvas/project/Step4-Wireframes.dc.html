@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Step 4 · Low-fidelity wireframes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.wf{background:#ffffff;border:2px solid #333333;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.wf-bar{height:26px;flex:none;border-bottom:1.5px solid #333333;display:flex;align-items:center;gap:6px;padding:0 10px;font-size:11px;color:#444444}
+.wf-dot{width:8px;height:8px;border-radius:50%;border:1.5px solid #555555}
+.b{border:1.5px solid #777777;border-radius:4px;background:#ffffff;padding:6px 8px;font-size:12px;line-height:16px;color:#222222;box-sizing:border-box}
+.g{background:#e6e6e6}
+.ln{height:7px;background:#c8c8c8;border-radius:4px}
+.ph{background:linear-gradient(to top right,transparent calc(50% - 1px),#aaaaaa,transparent calc(50% + 1px)),linear-gradient(to top left,transparent calc(50% - 1px),#aaaaaa,transparent calc(50% + 1px));border:1.5px solid #999999;border-radius:4px}
+.bt{border:1.5px solid #333333;border-radius:4px;padding:3px 10px;font-size:12px;line-height:16px;color:#222222;background:#ffffff;white-space:nowrap}
+.bt.p{background:#333333;color:#ffffff}
+.an{position:absolute;width:20px;height:20px;border-radius:50%;background:#111111;color:#ffffff;font-size:11px;font-weight:700;display:grid;place-items:center;z-index:2}
+.notes{margin:0;padding-left:20px;font-size:13px;line-height:20px;color:#333333}
+.cap{font-size:15px;font-weight:700;color:#111111;margin:0}
+.sub{font-size:12px;color:#555555}
+.row{display:flex;gap:8px;align-items:center}
+.col{display:flex;flex-direction:column;gap:8px}
+.lock{font-size:11px;color:#444444}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 2320px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 32px; background: #f4f4f4; color: #111111; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <header style="display: flex; flex-direction: column; gap: 12px">
+    <div class="row"><span style="font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #555555">Step 04</span><span class="b" style="padding: 2px 8px; font-size: 12px">UX</span></div>
+    <h1 style="margin: 0; font-size: 40px; line-height: 44px">Low-fidelity wireframes</h1>
+    <p style="margin: 0; max-width: 860px; font-size: 15px; line-height: 22px; color: #444444">Layout and hierarchy only: greys, boxes and a system font, so nothing here is a colour or type decision. Numbers on each frame match the notes under it. Use these to test ideas and settle priorities before any visual design.</p>
+  </header>
+
+  <section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px">
+
+    <div class="col" style="gap: 10px">
+      <div class="row" style="justify-content: space-between"><p class="cap">A · Security gate</p><span class="sub">/onboarding/security · Must</span></div>
+      <div class="wf" style="height: 380px">
+        <div class="wf-bar"><span class="wf-dot"></span><span class="wf-dot"></span><span class="wf-dot"></span><span style="margin-left: 8px">Logo</span><span style="margin-left: auto">AAL1 · not enrolled</span></div>
+        <div style="flex: 1; display: flex; min-height: 0">
+          <div style="width: 120px; border-right: 1.5px solid #999999; padding: 10px; display: flex; flex-direction: column; gap: 10px; background: #eeeeee">
+            <span class="lock">▢ Overview (locked)</span><span class="lock">▢ Graph</span><span class="lock">▢ Projects</span><span class="lock">▢ Backups</span><span class="lock">▢ MCP</span>
+          </div>
+          <div style="flex: 1; padding: 16px 28px; display: flex; flex-direction: column; gap: 10px; position: relative">
+            <span class="an" style="left: 6px; top: 12px">1</span>
+            <div class="ln" style="width: 55%; height: 12px; background: #888888"></div><div class="ln" style="width: 80%"></div>
+            <span class="an" style="left: 6px; top: 66px">2</span>
+            <div class="b row g"><span>✓ 1 · Passkey</span><span style="margin-left: auto">Done</span></div>
+            <div class="b row" style="border-width: 2.5px; border-color: #222222"><span>▶ 2 · 2FA TOTP</span><span style="margin-left: auto">Now</span></div>
+            <div class="row" style="gap: 12px; padding-left: 8px"><div class="ph" style="width: 72px; height: 72px"></div><div class="col" style="flex: 1"><span class="sub">Setup key ▭▭▭▭ ⧉</span><div class="row" style="gap: 4px"><span class="b" style="width: 24px; height: 28px"></span><span class="b" style="width: 24px; height: 28px"></span><span class="b" style="width: 24px; height: 28px"></span><span class="b" style="width: 24px; height: 28px"></span><span class="b" style="width: 24px; height: 28px"></span><span class="b" style="width: 24px; height: 28px"></span></div></div></div>
+            <div class="b row"><span>3 · Recovery codes</span><span style="margin-left: auto">Locked</span></div>
+            <span class="an" style="right: 6px; bottom: 12px">3</span>
+            <div class="row" style="margin-top: auto"><span class="bt p">Verify code</span><span class="sub">Use another method</span></div>
+          </div>
+        </div>
+      </div>
+      <ol class="notes"><li>One sentence on why both factors are required.</li><li>Stepper shows done, current and locked as words, not only shape.</li><li>Single primary action. Nav stays visible but inert.</li></ol>
+    </div>
+
+    <div class="col" style="gap: 10px">
+      <div class="row" style="justify-content: space-between"><p class="cap">B · Command Center</p><span class="sub">/ · Must</span></div>
+      <div class="wf" style="height: 380px">
+        <div class="wf-bar"><span>Logo</span><span class="b" style="padding: 0 8px; margin-left: 12px; width: 160px; height: 18px; font-size: 11px; line-height: 14px">⌘K search</span><span style="margin-left: auto">AAL2 · [Copilot] · (o)</span></div>
+        <div style="flex: 1; display: flex; min-height: 0">
+          <div style="width: 90px; border-right: 1.5px solid #999999; padding: 10px; display: flex; flex-direction: column; gap: 10px"><span class="lock"><b>▣ Overview</b></span><span class="lock">▢ Graph</span><span class="lock">▢ Projects</span><span class="lock">▢ Backups</span><span class="lock">▢ MCP</span></div>
+          <div style="flex: 1; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; position: relative; min-width: 0">
+            <div class="row"><div class="ln" style="width: 140px; height: 12px; background: #888888"></div><span class="bt p" style="margin-left: auto">Run backup</span></div>
+            <span class="an" style="left: -10px; top: 40px">1</span>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px"><div class="b">Projects<br><b>4/6</b></div><div class="b">DBs<br><b>9</b></div><div class="b">Drift<br><b>3</b></div><div class="b">Backups<br><b>13/14</b></div></div>
+            <span class="an" style="left: -10px; top: 104px">2</span>
+            <div class="b g col" style="gap: 4px"><b>Risk radar</b><div class="row"><span>⬣ Leak · shop-api</span><span class="bt" style="margin-left: auto; padding: 0 6px">Fix</span></div><div class="row"><span>⬣ Shared host</span><span class="bt" style="margin-left: auto; padding: 0 6px">Graph</span></div><div class="row"><span>▲ Drift</span><span class="bt" style="margin-left: auto; padding: 0 6px">Diff</span></div></div>
+            <span class="an" style="left: -10px; top: 214px">3</span>
+            <div class="b col" style="gap: 6px; flex: 1"><b>Projects</b><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln" style="width: 70%"></div></div>
+          </div>
+        </div>
+      </div>
+      <ol class="notes"><li>Four numbers answer “am I OK?” in one glance.</li><li>Risks before inventory, each with its one fix.</li><li>Project list last; Copilot opens as a drawer, not a page.</li></ol>
+    </div>
+
+    <div class="col" style="gap: 10px">
+      <div class="row" style="justify-content: space-between"><p class="cap">C · Dependency graph</p><span class="sub">/graph · Must</span></div>
+      <div class="wf" style="height: 380px">
+        <div class="wf-bar"><span>Graph</span><span style="margin-left: auto">[All] [Issues]</span></div>
+        <div style="flex: 1; display: flex; min-height: 0; position: relative">
+          <div style="flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 12px; background-image: radial-gradient(#cccccc 1px, transparent 1px); background-size: 12px 12px">
+            <div class="row sub" style="gap: 0"><span style="width: 96px">Project</span><span style="width: 104px">Hosting</span><span style="width: 104px">Database</span><span>Service</span></div>
+            <div class="row" style="gap: 6px"><span class="b" style="width: 84px">app-a</span>—<span class="b" style="width: 90px">Vercel</span>—<span class="b" style="width: 90px; border-width: 2.5px; border-color: #111111; border-style: dashed">DB-1 ⚠</span>—<span class="b">Stripe</span></div>
+            <div class="row" style="gap: 6px"><span class="b" style="width: 84px">app-b</span>—<span class="b" style="width: 90px">Vercel</span>—<span class="b" style="width: 90px; border-width: 2.5px; border-color: #111111; border-style: dashed">DB-1 ⚠</span>—<span class="b">Algolia</span></div>
+            <div class="row" style="gap: 6px; opacity: .45"><span class="b" style="width: 84px">app-c</span>—<span class="b" style="width: 90px">Workers</span>—<span class="b" style="width: 90px">DB-2</span></div>
+            <div class="row" style="gap: 6px; opacity: .45"><span class="b" style="width: 84px">app-d</span>—<span class="b" style="width: 90px">Vercel</span>—<span class="b" style="width: 90px">DB-3</span></div>
+            <span class="an" style="left: 230px; top: 50px">1</span>
+          </div>
+          <div style="width: 180px; border-left: 2px solid #333333; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: #ffffff; position: relative">
+            <span class="an" style="left: -10px; top: 10px">2</span>
+            <b style="font-size: 13px">DB-1 details</b><div class="b g">⚠ Used by 2 projects</div><div class="ln"></div><div class="ln" style="width: 70%"></div><span class="sub">Connected: app-a, app-b</span><span class="sub">Env keys: ▭ ▭</span>
+            <span class="an" style="left: -10px; bottom: 44px">3</span>
+            <div class="row" style="margin-top: auto"><span class="bt p">Split host</span></div>
+          </div>
+        </div>
+      </div>
+      <ol class="notes"><li>Always left to right: Project → Hosting → Database → Service. Selecting a DB dims unrelated rows.</li><li>Details drawer keeps the graph in view.</li><li>The fix sits next to the problem.</li></ol>
+    </div>
+
+    <div class="col" style="gap: 10px">
+      <div class="row" style="justify-content: space-between"><p class="cap">D · Env matrix &amp; diff</p><span class="sub">/projects/[id] · Must</span></div>
+      <div class="wf" style="height: 380px">
+        <div class="wf-bar"><span>app-a</span><span style="margin-left: auto">[Re-scan]</span></div>
+        <div style="flex: 1; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; position: relative">
+          <div class="row" style="gap: 16px; font-size: 12px; border-bottom: 1.5px solid #999999; padding-bottom: 6px"><span>Overview</span><b style="border-bottom: 2.5px solid #111111">Env matrix</b><span>Backups</span><span>Runbooks</span></div>
+          <span class="an" style="left: -10px; top: 46px">1</span>
+          <div class="b g">⬣ .env.local not in .gitignore · [Copy fix]</div>
+          <span class="an" style="left: -10px; top: 92px">2</span>
+          <div style="display: grid; grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr)) 0.9fr 0.9fr; gap: 0; font-size: 11px; border: 1.5px solid #777777; border-radius: 4px">
+            <b style="padding: 5px">Key</b><b style="padding: 5px">Local</b><b style="padding: 5px">Preview</b><b style="padding: 5px">Prod</b><b style="padding: 5px">.example</b><b style="padding: 5px">Status</b><span></span>
+            <span style="padding: 5px; border-top: 1px solid #bbbbbb">KEY_A</span><span style="padding: 5px; border-top: 1px solid #bbbbbb">••••</span><span style="padding: 5px; border-top: 1px solid #bbbbbb">••••</span><span style="padding: 5px; border-top: 1px solid #bbbbbb">••••</span><span style="padding: 5px; border-top: 1px solid #bbbbbb">set</span><span style="padding: 5px; border-top: 1px solid #bbbbbb">Same</span><span style="padding: 4px; border-top: 1px solid #bbbbbb"><span class="bt" style="padding: 0 4px; font-size: 11px">Reveal</span></span>
+            <span style="padding: 5px; border-top: 1px solid #bbbbbb"><b>KEY_B</b></span><span style="padding: 5px; border-top: 1px solid #bbbbbb">••••</span><span style="padding: 5px; border-top: 1px solid #bbbbbb">••••</span><span style="padding: 5px; border-top: 1px solid #bbbbbb">••••</span><span style="padding: 5px; border-top: 1px solid #bbbbbb">set</span><span style="padding: 5px; border-top: 1px solid #bbbbbb"><b>Differs</b></span><span style="padding: 4px; border-top: 1px solid #bbbbbb"><span class="bt" style="padding: 0 4px; font-size: 11px">Reveal</span></span>
+            <span style="padding: 5px; border-top: 1px solid #bbbbbb"><b>KEY_C</b></span><span style="padding: 5px; border-top: 1px solid #bbbbbb">••••</span><span style="padding: 5px; border-top: 1px solid #bbbbbb">—</span><span style="padding: 5px; border-top: 1px solid #bbbbbb">••••</span><span style="padding: 5px; border-top: 1px solid #bbbbbb">set</span><span style="padding: 5px; border-top: 1px solid #bbbbbb"><b>Missing</b></span><span style="padding: 4px; border-top: 1px solid #bbbbbb"><span class="bt" style="padding: 0 4px; font-size: 11px">Reveal</span></span>
+          </div>
+          <span class="an" style="right: 90px; top: 210px">3</span>
+          <div class="b" style="align-self: center; width: 240px; margin-top: 8px; border: 2px solid #333333; box-shadow: 4px 4px 0 #bbbbbb"><b>Verify to reveal KEY_B</b><div class="row" style="margin-top: 6px"><span class="bt">Passkey</span><span class="sub">or ▭▭▭▭▭▭</span></div></div>
+        </div>
+      </div>
+      <ol class="notes"><li>Leak alert sits above the table it belongs to.</li><li>Values never shown in the grid; status is a word.</li><li>Reveal always passes through step-up, then re-masks.</li></ol>
+    </div>
+
+    <div class="col" style="gap: 10px">
+      <div class="row" style="justify-content: space-between"><p class="cap">E · Backups &amp; restore drill</p><span class="sub">/backups · Must</span></div>
+      <div class="wf" style="height: 380px">
+        <div class="wf-bar"><span>Backups</span><span style="margin-left: auto">[Start drill] [Run backup]</span></div>
+        <div style="flex: 1; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; position: relative">
+          <span class="an" style="left: -10px; top: 14px">1</span>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><div class="b">S3 · connected</div><div class="b g">Drive · <b>expired</b></div><div class="b">Drills 4/4</div></div>
+          <span class="an" style="left: -10px; top: 62px">2</span>
+          <div class="b col" style="gap: 6px"><b>Snapshots</b><div class="row sub"><span style="width: 70px">app-a</span><span>S3 ✓</span><span>Drive ✓</span><span>sha ▭▭…▭</span><span class="bt" style="margin-left: auto; padding: 0 6px">Drill</span></div><div class="row sub"><span style="width: 70px">app-b</span><span>S3 ✓</span><span><b>Drive ✕</b></span><span>sha ▭▭…▭</span><span class="bt" style="margin-left: auto; padding: 0 6px">Drill</span></div></div>
+          <span class="an" style="right: 40px; top: 160px">3</span>
+          <div class="b" style="align-self: center; width: 300px; border: 2px solid #333333; box-shadow: 4px 4px 0 #bbbbbb"><b>Restore drill · step 2 of 4</b><div class="row" style="margin-top: 6px"><span class="b" style="flex: 1">Scratch branch ◉</span><span class="b" style="flex: 1">Production ○</span></div><div class="sub" style="margin-top: 6px">Type “app-a” to confirm</div><div class="b" style="height: 24px; margin-top: 4px"></div><div class="row" style="margin-top: 6px; justify-content: flex-end"><span class="bt">Cancel</span><span class="bt p">Continue</span></div></div>
+        </div>
+      </div>
+      <ol class="notes"><li>Destination health first: a broken target is the most common failure.</li><li>Each snapshot shows both destinations and its hash.</li><li>Drill wizard: snapshot → target → typed name → step-up → result.</li></ol>
+    </div>
+
+    <div class="col" style="gap: 10px">
+      <div class="row" style="justify-content: space-between"><p class="cap">F · Mobile: Pulse and Vault</p><span class="sub">390×844 · Must / Should</span></div>
+      <div class="row" style="gap: 24px; align-items: start; justify-content: center">
+        <div class="wf" style="width: 190px; height: 380px; border-radius: 22px">
+          <div style="padding: 22px 12px 8px; font-weight: 700; font-size: 14px" class="row">Pulse<span class="sub" style="margin-left: auto; font-weight: 400">AAL2</span></div>
+          <div style="flex: 1; padding: 0 12px; display: flex; flex-direction: column; gap: 8px; position: relative">
+            <span class="an" style="left: -6px; top: 4px">1</span>
+            <div class="b g"><b style="font-size: 18px">4 / 6</b><div class="sub">healthy</div></div>
+            <span class="an" style="left: -6px; top: 70px">2</span>
+            <div class="b">⬣ Backup failed<div class="row" style="margin-top: 4px"><span class="bt p" style="flex: 1; text-align: center">Retry</span></div></div>
+            <div class="b">⬣ Leak</div><div class="b">▲ Drift</div>
+          </div>
+          <div class="row" style="justify-content: space-around; border-top: 1.5px solid #999999; padding: 8px 4px 14px; font-size: 10px"><b>Pulse</b><span>Proj</span><span>Vault</span><span>AI</span></div>
+        </div>
+        <div class="wf" style="width: 190px; height: 380px; border-radius: 22px">
+          <div style="padding: 22px 12px 8px; font-weight: 700; font-size: 14px" class="row">Vault<span class="sub" style="margin-left: auto; font-weight: 400">Locked</span></div>
+          <div style="flex: 1; padding: 0 12px; display: flex; flex-direction: column; gap: 8px; opacity: .4"><div class="b">KEY_A ••••</div><div class="b">KEY_B ••••</div><div class="b">KEY_C ••••</div></div>
+          <div style="position: absolute; left: 0; right: 0; bottom: 0; border-top: 2px solid #333333; border-radius: 14px 14px 0 0; background: #ffffff; padding: 10px 12px 18px; display: flex; flex-direction: column; gap: 8px">
+            <span class="an" style="left: -6px; top: -10px">3</span>
+            <b style="font-size: 13px">Unlock vault</b><span class="bt p" style="text-align: center">Face ID</span><div class="row" style="gap: 3px"><span class="b" style="flex: 1; height: 22px"></span><span class="b" style="flex: 1; height: 22px"></span><span class="b" style="flex: 1; height: 22px"></span><span class="b" style="flex: 1; height: 22px"></span><span class="b" style="flex: 1; height: 22px"></span><span class="b" style="flex: 1; height: 22px"></span></div><span class="sub">Copy clears in 30 s</span>
+          </div>
+        </div>
+      </div>
+      <ol class="notes"><li>One number, then only what needs you.</li><li>Fix in place: retry without leaving Pulse.</li><li>Biometric + TOTP sheet; copy never displays the value.</li></ol>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: start">
+    <div class="b" style="padding: 20px; border: 2px solid #333333; display: flex; flex-direction: column; gap: 12px">
+      <p class="cap" style="font-size: 18px">Feature priorities · MoSCoW</p>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 13px; line-height: 19px">
+        <div class="col" style="gap: 6px"><b>Must (v1)</b><span>Passkey + 2FA gate</span><span>Step-up for reveal / restore / tokens</span><span><code>dt scan</code> + dependency graph</span><span>Shared-host and .gitignore leak alerts</span><span>Env matrix &amp; diff, masked</span><span>Encrypted backups to S3</span><span>Restore drill</span></div>
+        <div class="col" style="gap: 6px"><b>Should</b><span>Google Drive destination</span><span>Mobile Pulse + alerts</span><span>Mobile vault with clipboard clear</span><span>Copilot with redaction</span><span>Runbooks</span></div>
+        <div class="col" style="gap: 6px"><b>Could</b><span>MCP server + audit log</span><span>Remote backup from mobile</span><span>Light theme</span><span>Dotenvx / Doppler import</span></div>
+        <div class="col" style="gap: 6px"><b>Won’t (now)</b><span>Team seats and SSO</span><span>Dynamic secrets / rotation</span><span>Non-Postgres/Redis databases</span><span>Revealing values on mobile</span></div>
+      </div>
+      <p class="sub" style="margin: 0">Rule of thumb: Must = the brief’s problem fails without it. MCP sits in Could until interviews confirm Omar’s persona.</p>
+    </div>
+    <div class="b" style="padding: 20px; border: 2px solid #333333; display: flex; flex-direction: column; gap: 10px">
+      <p class="cap" style="font-size: 18px">How to test these</p>
+      <ol class="notes" style="font-size: 13px"><li><b>5-second test</b> on B: “What needs your attention?” Pass if 4 of 5 name the leak.</li><li><b>First-click test</b> on C: “Which apps share a database?” Pass if they click DB-1.</li><li><b>Task test</b> on D: “Compare KEY_B across environments.” Watch whether step-up feels like protection or friction.</li><li><b>Task test</b> on E: “Prove app-a’s backup restores.” Pass if they pick Scratch branch unprompted.</li><li><b>Preference check</b> on A: does showing locked nav help or confuse?</li></ol>
+      <p class="sub" style="margin: 0">5 participants from Step 2’s screener. Paper or click-through is enough at this fidelity.</p>
+    </div>
+  </section>
+
+  <footer class="row" style="justify-content: space-between; padding: 16px 24px; background: #ffffff; border: 2px solid #333333; border-radius: 6px; font-size: 14px">
+    <div class="row" style="gap: 24px"><b style="font-size: 12px; letter-spacing: .04em; color: #444444">OUTPUT</b><span>Wireframes for 6 key screens (7 frames)</span><span>MoSCoW priorities</span><span>Test plan</span></div>
+    <span class="bt" style="font-size: 13px">Next: test with 5 users</span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2320}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

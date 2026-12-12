@@ -1,0 +1,19 @@
+<!-- @dsCard group="Vault" height=220 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EnvDiff — preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+</head>
+<body>
+<div style="padding:var(--space-4)"><div class="dt-panel">
+<div class="dt-panel-head"><span class="dt-panel-title">Environment diff</span><span class="dt-badge dt-badge-warn">2 drift</span><span class="dt-badge dt-badge-danger">1 missing</span></div>
+<table class="dt-diff"><thead><tr><th>KEY</th><th>LOCAL</th><th>PRODUCTION</th><th>.ENV.EXAMPLE</th></tr></thead><tbody>
+<tr><td class="dt-diff-key">NEXT_PUBLIC_APP_URL</td><td class="is-same">sha·3a91</td><td class="is-same">sha·3a91</td><td class="is-same">present</td></tr>
+<tr class="is-row-diff"><td class="dt-diff-key">DATABASE_URL</td><td class="is-diff">sha·77c0</td><td class="is-diff">sha·e14b</td><td class="is-same">present</td></tr>
+<tr class="is-row-diff"><td class="dt-diff-key">REDIS_URL</td><td class="is-diff">sha·0b2d</td><td class="is-diff">sha·91fa</td><td class="is-same">present</td></tr>
+<tr class="is-row-missing"><td class="dt-diff-key">RESEND_API_KEY</td><td class="is-missing">missing</td><td class="is-same">sha·5c08</td><td class="is-missing">missing</td></tr>
+</tbody></table></div></div>
+</body>
+</html>

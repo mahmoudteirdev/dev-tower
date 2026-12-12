@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notification rules</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="doc" style="width: 1200px; min-height: 1000px">
+  <header class="ui-col" style="gap: 10px">
+    <span class="t-codesm c-muted">Mobile · spec</span>
+    <h1 class="t-title">Notifications that are safe on a lock screen</h1>
+    <p class="t-body c-muted" style="max-width: 820px">A lock screen is the least private screen a developer owns. Notifications name the project and the kind of problem, never a key, value, host, IP or error text. Details live behind Face ID.</p>
+  </header>
+  <section class="dt-panel"><table class="ui-table" style="table-layout: fixed">
+    <colgroup><col style="width: 170px"><col style="width: 190px"><col><col></colgroup>
+    <thead><tr><th>Event</th><th>Delivery</th><th>Shown</th><th>Never shown</th></tr></thead>
+    <tbody><tr style="vertical-align: top"><td class="t-sub">Leak or shared host</td><td class="t-sm c-muted">Time-sensitive · breaks Focus</td><td><div class="ui-card" style="padding: 8px 10px; background: var(--surface-raised)"><div class="t-sm" style="font-weight: 600">Leak · shop-api</div><div class="t-sm c-muted">Open Dev Tower to see what leaked.</div></div></td><td><div class="ui-card" style="padding: 8px 10px; border-color: var(--danger); background: var(--danger-soft)"><div class="t-sm" style="text-decoration: line-through; text-decoration-color: var(--danger)">STRIPE_SECRET_KEY leaked in shop-api</div></div></td></tr><tr style="vertical-align: top"><td class="t-sub">Backup failed</td><td class="t-sm c-muted">Time-sensitive</td><td><div class="ui-card" style="padding: 8px 10px; background: var(--surface-raised)"><div class="t-sm" style="font-weight: 600">Backup failed · status-page</div><div class="t-sm c-muted">Tonight’s backup didn’t finish.</div></div></td><td><div class="ui-card" style="padding: 8px 10px; border-color: var(--danger); background: var(--danger-soft)"><div class="t-sm" style="text-decoration: line-through; text-decoration-color: var(--danger)">pg_dump: password authentication failed for user app</div></div></td></tr><tr style="vertical-align: top"><td class="t-sub">Coming up</td><td class="t-sm c-muted">Normal · grouped</td><td><div class="ui-card" style="padding: 8px 10px; background: var(--surface-raised)"><div class="t-sm" style="font-weight: 600">Coming up · acme.app</div><div class="t-sm c-muted">SSL certificate expires in 5 days.</div></div></td><td><div class="ui-card" style="padding: 8px 10px; border-color: var(--danger); background: var(--danger-soft)"><div class="t-sm" style="text-decoration: line-through; text-decoration-color: var(--danger)">Cert for acme.app (Let’s Encrypt R11) expires 2026-12-13</div></div></td></tr><tr style="vertical-align: top"><td class="t-sub">Daily digest</td><td class="t-sm c-muted">Passive · 08:30</td><td><div class="ui-card" style="padding: 8px 10px; background: var(--surface-raised)"><div class="t-sm" style="font-weight: 600">Dev Tower digest</div><div class="t-sm c-muted">2 things need you today.</div></div></td><td><div class="ui-card" style="padding: 8px 10px; border-color: var(--danger); background: var(--danger-soft)"><div class="t-sm" style="text-decoration: line-through; text-decoration-color: var(--danger)">Drift: STRIPE_SECRET_KEY, RESEND_API_KEY differ</div></div></td></tr><tr style="vertical-align: top"><td class="t-sub">Step-up request</td><td class="t-sm c-muted">Time-sensitive</td><td><div class="ui-card" style="padding: 8px 10px; background: var(--surface-raised)"><div class="t-sm" style="font-weight: 600">Approve CLI sign-in?</div><div class="t-sm c-muted">A terminal asked to sign in. Open to review.</div></div></td><td><div class="ui-card" style="padding: 8px 10px; border-color: var(--danger); background: var(--danger-soft)"><div class="t-sm" style="text-decoration: line-through; text-decoration-color: var(--danger)">dt login from 85.114.x.x · code WDJB-MJHT</div></div></td></tr></tbody></table></section>
+  <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+    <div class="ui-card ui-col" style="gap: 6px"><span class="t-sub">Two privacy levels</span><span class="t-sm c-muted"><b style="color: var(--ink)">Project name</b> (default) shows the project and problem type. <b style="color: var(--ink)">Hidden</b> shows only “Dev Tower: something needs your attention”. Set in mobile Settings.</span></div>
+    <div class="ui-card ui-col" style="gap: 6px"><span class="t-sub">Actions on the notification</span><span class="t-sm c-muted">Open and Snooze 1 h only. No Reveal, Copy, Retry or Approve from the lock screen: those need the app and Face ID.</span></div>
+    <div class="ui-card ui-col" style="gap: 6px"><span class="t-sub">Volume</span><span class="t-sm c-muted">One notification per incident, updated in place. Coming-up alerts group into one. Quiet hours hold everything except leaks.</span></div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

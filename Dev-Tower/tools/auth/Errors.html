@@ -1,0 +1,6 @@
+<div class="ui-row" role="group" aria-label="Error state" style="flex-wrap: wrap"><sc-for list="{{kinds}}" as="k" hint-placeholder-count="3"><button type="button" class="ui-chip {{k.on}}" onClick="{{k.pick}}">{{k.label}}</button></sc-for></div>
+<span class="t-metric c-subtle">{{code}}</span>
+<h1 class="t-title">{{title}}</h1>
+<p class="t-sm c-muted">{{body}}</p>
+<div class="ui-row"><a class="dt-btn dt-btn-primary" href="{{href}}">{{cta}}</a><sc-if value="{{retry}}" hint-placeholder-val="{{ false }}"><button type="button" class="dt-btn">Try again</button></sc-if></div>
+<span class="t-codesm c-subtle">{{ref}}</span>

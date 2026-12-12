@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MCP hub & security · /mcp, /settings/security</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../assets/dev-tower.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ui-shell" style="min-height: 1100px; position: relative; overflow: hidden">
+<a class="ui-skip" href="#main">Skip to content</a>
+<nav class="ui-side" aria-label="Primary">
+<div class="ui-brand"><span class="ui-brand-mark"></span>Dev Tower</div>
+<a class="ui-nav" href="Web-Team.dc.html" aria-label="Workspace: Personal. Switch workspace" style="height: 48px; border: 1px solid var(--line); margin-bottom: 8px; color: var(--ink)"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 6px; background: var(--surface-raised); border: 1px solid var(--line-control); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none">M</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25"><span class="t-sm" style="font-weight: 500">Personal</span><span class="c-muted" style="font-size: 12px">Studio · 3 workspaces</span></span><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></a>
+<a class="ui-nav" href="Web-CommandCenter.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><span>Overview</span></a>
+<a class="ui-nav" href="Web-Graph.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg><span>Graph</span></a>
+<a class="ui-nav" href="Web-Projects.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>Projects</span></a>
+<a class="ui-nav" href="Web-Backups.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><span>Backups</span></a>
+<a class="ui-nav" href="Web-Costs.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Costs</span></a>
+<a class="ui-nav is-active" href="Web-MCP.dc.html" aria-current="page"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>MCP</span></a>
+<a class="ui-nav" href="Web-MCP.dc.html"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg><span>Settings</span></a>
+</nav>
+<div class="ui-main" id="main">
+<div class="ui-top">
+<span class="t-sm c-muted">MCP</span>
+<dc-import name="CmdK" hint-size="300px,36px"></dc-import>
+<span style="flex: 1"></span>
+<span class="dt-badge dt-badge-ok"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>AAL2</span><span aria-label="Account mahmoud" style="width: 28px; height: 28px; border-radius: 999px; background: var(--surface-raised); border: 1px solid var(--line-control); display: grid; place-items: center; font-size: 12px; font-weight: 600">MD</span>
+</div>
+<main class="ui-content">
+  <div class="ui-row ui-wrap" style="justify-content: space-between; gap: 16px">
+    <div class="ui-col" style="gap: 2px"><h1 class="t-title">{{heading}}</h1><span class="t-sm c-muted">{{sub}}</span></div>
+    <span class="dt-badge dt-badge-vault">SECRETS REDACTED · VALUES NEVER RETURNED</span>
+  </div>
+  <div class="ui-tabs" role="tablist"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button type="button" role="tab" class="ui-tab {{t.on}}" aria-selected="{{t.sel}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for><a class="ui-tab" href="Web-Storage.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Storage</a><a class="ui-tab" href="Web-AI.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">AI providers</a><a class="ui-tab" href="Web-Team.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Team</a><a class="ui-tab" href="Web-Billing.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Billing</a><a class="ui-tab" href="Web-Account.dc.html" style="display: inline-flex; align-items: center; text-decoration: none">Account</a></div>
+
+  <sc-if value="{{tMcp}}" hint-placeholder-val="{{ true }}">
+    <div class="dt-alert dt-alert-warn"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div><div class="dt-alert-title">Token ci-bot expired 2 days ago</div><div class="dt-alert-body">Its agent got this error 3 times. Renew it, or revoke it if the agent is gone.</div><pre class="dt-term" style="margin-top: 8px; padding: 8px 12px; white-space: pre-wrap">{ "error": "token_expired",
+  "message": "This Dev Tower token expired on 2026-12-06. Ask the account owner to renew it at devtower.app/mcp." }</pre></div><span></span></div>
+    <div class="ui-grid2">
+      <section class="dt-panel">
+        <div class="dt-panel-head"><h2 class="dt-panel-title">Create a scoped token</h2><svg class="dt-icon c-vault" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <div class="ui-col" style="padding: 16px; gap: 16px">
+          <div class="dt-field"><label for="tok-name">Name</label><input id="tok-name" class="dt-input" value="claude-desktop · MacBook"></div>
+          <fieldset class="ui-col" style="border: 0; padding: 0; margin: 0; gap: 8px"><legend class="t-label c-muted" style="margin-bottom: 8px">Scopes · read only</legend>
+            <sc-for list="{{scopes}}" as="sc" hint-placeholder-count="4"><label class="ui-row t-sm" style="min-height: 28px"><input type="checkbox" checked="{{sc.on}}" onChange="{{sc.toggle}}" style="accent-color: var(--beacon); width: 16px; height: 16px"><code class="dt-code">{{sc.id}}</code><span class="c-muted">{{sc.help}}</span></label></sc-for>
+          </fieldset>
+          <div class="dt-field"><span class="t-label c-muted">Expires</span><div class="ui-row"><sc-for list="{{expiry}}" as="x" hint-placeholder-count="3"><button type="button" class="ui-chip {{x.on}}" onClick="{{x.pick}}">{{x.label}}</button></sc-for></div></div>
+          <sc-if value="{{noToken}}" hint-placeholder-val="{{ true }}"><div class="ui-row"><button type="button" class="dt-btn dt-btn-vault" onClick="{{ask}}"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Create token</button><span class="t-sm c-muted">Needs step-up</span></div></sc-if>
+          <sc-if value="{{hasToken}}" hint-placeholder-val="{{ false }}">
+            <div class="dt-alert dt-alert-vault"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></svg><div><div class="dt-alert-title">Token created · copy it now</div><div class="dt-alert-body">It stays masked here and can’t be shown again. Store it as <code class="dt-code">DT_MCP_TOKEN</code>.</div></div><span></span></div>
+            <div class="dt-secret" style="grid-template-columns: minmax(0, 1fr) auto; padding: 0; border: 0"><span class="dt-secret-value">dt_mcp_••••••••••••••••<span class="dt-secret-timer">{{tokenScopes}}</span></span><button type="button" class="dt-btn dt-btn-sm">Copy</button></div>
+          </sc-if>
+        </div>
+      </section>
+      <section class="ui-col" style="gap: 24px">
+        <div class="dt-panel">
+          <div class="dt-panel-head"><h2 class="dt-panel-title">Client config</h2><div class="ui-row" role="group" aria-label="Client"><sc-for list="{{clients}}" as="c" hint-placeholder-count="3"><button type="button" class="ui-chip {{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for></div></div>
+          <pre class="dt-term" style="border: 0; border-radius: 0">{{config}}</pre>
+          <div class="ui-row" style="padding: 8px 16px; border-top: 1px solid var(--line)"><span class="t-sm c-muted">The token is read from your environment, never pasted in.</span><span style="flex: 1"></span><button type="button" class="dt-btn dt-btn-sm">Copy config</button></div>
+        </div>
+        <div class="dt-panel">
+          <div class="dt-panel-head"><h2 class="dt-panel-title">Active tokens</h2></div>
+          <table class="ui-table"><tbody>
+            <tr><td><code class="t-code">cursor · work</code></td><td class="t-sm c-muted">topology, backups · expires in 21 d</td><td style="text-align: right"><button type="button" class="dt-btn dt-btn-sm">Revoke</button></td></tr>
+            <tr><td><code class="t-code">antigravity</code></td><td class="t-sm c-muted">topology · expires in 3 d</td><td style="text-align: right"><button type="button" class="dt-btn dt-btn-sm">Revoke</button></td></tr>
+            <tr><td><code class="t-code">ci-bot</code> <span class="dt-badge dt-badge-danger" style="margin-left: 6px">EXPIRED</span></td><td class="t-sm c-muted">backups · expired 2 d ago · 3 calls refused</td><td style="text-align: right"><button type="button" class="dt-btn dt-btn-sm dt-btn-vault" onClick="{{ask}}">Renew</button></td></tr>
+          </tbody></table>
+        </div>
+      </section>
+    </div>
+    <section class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">Audit log</h2><span class="t-sm c-muted">Every MCP call, kept 90 days</span></div>
+      <div class="ui-scroll"><table class="ui-table">
+        <thead><tr><th>Time</th><th>Client</th><th>Tool</th><th>Arguments</th><th>Returned</th><th>Result</th></tr></thead>
+        <tbody><sc-for list="{{audit}}" as="a" hint-placeholder-count="5"><tr><td class="t-codesm c-muted">{{a.t}}</td><td class="t-sm">{{a.c}}</td><td><code class="t-code">{{a.tool}}</code></td><td class="t-codesm c-muted">{{a.args}}</td><td class="t-sm">{{a.ret}}</td><td><span class="dt-badge {{a.bc}}">{{a.b}}</span></td></tr></sc-for></tbody>
+      </table></div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{tSec}}" hint-placeholder-val="{{ false }}">
+    <div class="dt-alert dt-alert-ok"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><div><div class="dt-alert-title">AAL2 · Passkey and 2FA TOTP active</div><div class="dt-alert-body">Removing your last Passkey or 2FA locks the account back to <code class="dt-code">/onboarding/security</code>.</div></div><span></span></div>
+    <div class="ui-grid2">
+      <section class="dt-panel">
+        <div class="dt-panel-head"><h2 class="dt-panel-title">Passkeys</h2><button type="button" class="dt-btn dt-btn-sm">Add Passkey</button></div>
+        <table class="ui-table"><tbody>
+          <tr><td><span class="ui-row"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 0 1 18-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/></svg>MacBook Pro</span></td><td class="t-sm c-muted">Used 4 min ago</td><td style="text-align: right"><button type="button" class="dt-btn dt-btn-sm" disabled>Last one</button></td></tr>
+<sc-if value="{{hasYubi}}" hint-placeholder-val="{{ true }}">          <tr><td><span class="ui-row"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 0 1 18-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/></svg>YubiKey 5C</span></td><td class="t-sm c-muted">Used 2026-11-30</td><td style="text-align: right"><button type="button" class="dt-btn dt-btn-sm dt-btn-vault" onClick="{{askRemove}}"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Remove</button></td></tr></sc-if>
+        </tbody></table>
+      </section>
+      <section class="dt-panel">
+        <div class="dt-panel-head"><h2 class="dt-panel-title">2FA &amp; recovery</h2></div>
+        <table class="ui-table"><tbody>
+          <tr><td>Authenticator app (TOTP)</td><td><span class="dt-badge dt-badge-ok">ACTIVE</span></td><td style="text-align: right"><button type="button" class="dt-btn dt-btn-sm">Replace</button></td></tr>
+          <tr><td>Recovery codes</td><td class="t-sm c-muted">{{codesLeft}}</td><td style="text-align: right"><button type="button" class="dt-btn dt-btn-sm dt-btn-vault" onClick="{{askRegen}}"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Regenerate</button></td></tr>
+        </tbody></table>
+      </section>
+    </div>
+    <sc-if value="{{regenDone}}" hint-placeholder-val="{{ false }}"><div class="dt-alert dt-alert-vault"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><div class="dt-alert-title">10 new recovery codes created</div><div class="dt-alert-body">Your old codes stopped working. Download the new set now; it won’t be shown again.</div></div><button type="button" class="dt-btn dt-btn-sm">Download .txt</button></div></sc-if>
+    <section class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">Pair a phone</h2><span class="t-sm c-muted">Open Dev Tower on your phone and scan</span></div>
+      <div class="ui-row ui-wrap" style="padding: 16px; gap: 24px; align-items: center">
+        <div role="img" aria-label="Pairing QR code" style="width: 132px; height: 132px; padding: 10px; box-sizing: border-box; background: #ffffff; border-radius: 6px; opacity: {{qrOp}}; background-image: linear-gradient(90deg, #14171c 50%, transparent 50%), linear-gradient(#14171c 50%, transparent 50%); background-size: 16px 16px, 24px 24px; background-clip: content-box"></div>
+        <div class="ui-col" style="gap: 8px; flex: 1; min-width: 220px">
+          <span class="t-sub">{{qrStatus}}</span>
+          <span class="t-sm c-muted">Codes expire after 120 s so a photo of one can’t be reused. The phone must belong to an AAL2 account.</span>
+          <div class="ui-row"><button type="button" class="dt-btn dt-btn-sm" onClick="{{newCode}}">New code</button></div>
+        </div>
+      </div>
+    </section>
+    <section class="dt-panel">
+      <div class="dt-panel-head"><h2 class="dt-panel-title">Devices &amp; sessions</h2></div>
+      <sc-if value="{{hasDevices}}" hint-placeholder-val="{{ true }}">
+        <table class="ui-table"><tbody><sc-for list="{{devices}}" as="d" hint-placeholder-count="3"><tr><td class="t-sm">{{d.name}}</td><td class="t-sm c-muted">{{d.kind}}</td><td class="t-codesm c-muted">{{d.seen}}</td><td style="text-align: right"><sc-if value="{{d.confirm}}" hint-placeholder-val="{{ false }}"><span class="ui-row" style="justify-content: flex-end"><span class="t-sm">Revoke {{d.name}}? It signs out now and we email you. Re-pair any time.</span><button type="button" class="dt-btn dt-btn-sm dt-btn-danger" onClick="{{d.revoke}}">Revoke</button><button type="button" class="dt-btn dt-btn-sm dt-btn-ghost" onClick="{{d.cancel}}">Cancel</button></span></sc-if><sc-if value="{{d.idle}}" hint-placeholder-val="{{ true }}"><button type="button" class="dt-btn dt-btn-sm" onClick="{{d.ask}}">{{d.action}}</button></sc-if></td></tr></sc-for></tbody></table>
+      </sc-if>
+    </section>
+  </sc-if>
+</main>
+
+<sc-if value="{{asking}}" hint-placeholder-val="{{ false }}">
+  <div class="ui-scrim">
+    <div class="dt-dialog" role="dialog" aria-labelledby="mcp-su">
+      <div class="dt-dialog-head"><svg class="dt-icon" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><h2 id="mcp-su">{{askTitle}}</h2></div>
+      <div class="dt-dialog-body"><p class="t-sm">{{askBody}}</p><button type="button" class="dt-btn" onClick="{{confirmAsk}}">Use Passkey</button><div class="dt-divider">or enter TOTP</div><div class="dt-otp"><input aria-label="Digit 1" inputmode="numeric"><input aria-label="Digit 2" inputmode="numeric"><input aria-label="Digit 3" inputmode="numeric"><input aria-label="Digit 4" inputmode="numeric"><input aria-label="Digit 5" inputmode="numeric"><input aria-label="Digit 6" inputmode="numeric"></div></div>
+      <div class="dt-dialog-foot"><button type="button" class="dt-btn dt-btn-ghost" onClick="{{cancel}}">Cancel</button><button type="button" class="dt-btn dt-btn-primary" onClick="{{confirmAsk}}">Verify</button></div>
+    </div>
+  </div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"pairCodeExpired":{"editor":"boolean","default":false,"section":"Preview"},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { tab: 'MCP hub', scopes: { 'topology:read': true, 'db.links:read': true, 'env.keys:read': false, 'backups:read': true }, exp: '30 days', client: 'Claude', asking: null, token: false, yubi: true, regen: false, confirm: null, revoked: [], qr: null }; }
+renderVals() {
+  const s = this.state;
+  const help = { 'topology:read': 'Projects, hosts, services', 'db.links:read': 'Which project uses which DB', 'env.keys:read': 'Key names and drift, no values', 'backups:read': 'Runs, hashes, status' };
+  const on = Object.keys(s.scopes).filter((k) => s.scopes[k]);
+  const cmd = { Claude: 'claude_desktop_config.json', Antigravity: 'antigravity/mcp.json', Cursor: '.cursor/mcp.json' }[s.client];
+  const config = `// ${cmd}\n{\n  "mcpServers": {\n    "dev-tower": {\n      "command": "npx",\n      "args": ["-y", "@devtower/mcp"],\n      "env": { "DT_MCP_TOKEN": "\${DT_MCP_TOKEN}" }\n    }\n  }\n}`;
+  const devices = [
+    { id: 'iphone', name: 'iPhone 15 Pro', kind: 'Mobile · paired', seen: '12 min ago', action: 'Revoke' },
+    { id: 'cli', name: 'dt CLI · MacBook', kind: 'CLI session', seen: '1 h ago', action: 'Revoke' },
+    { id: 'web', name: 'Chrome · MacBook', kind: 'This session', seen: 'now', action: 'Sign out' }
+  ].filter((d) => !s.revoked.includes(d.id)).map((d) => ({ ...d, confirm: s.confirm === d.id, idle: s.confirm !== d.id,
+    ask: () => this.setState({ confirm: d.id }), cancel: () => this.setState({ confirm: null }),
+    revoke: () => this.setState({ revoked: [...s.revoked, d.id], confirm: null }) }));
+  const mcp = s.tab === 'MCP hub';
+  return {
+    heading: mcp ? 'MCP server hub' : 'Security settings',
+    sub: mcp ? 'Let Claude, Antigravity and Cursor read your topology safely' : 'Passkeys, 2FA, recovery codes and devices',
+    tabs: ['MCP hub', 'Security'].map((label) => ({ label, on: s.tab === label ? 'is-active' : '', sel: s.tab === label ? 'true' : 'false', pick: () => this.setState({ tab: label }) })),
+    tMcp: mcp, tSec: !mcp,
+    scopes: Object.keys(s.scopes).map((id) => ({ id, help: help[id], on: s.scopes[id], toggle: () => this.setState({ scopes: { ...s.scopes, [id]: !s.scopes[id] } }) })),
+    expiry: ['7 days', '30 days', '90 days'].map((label) => ({ label, on: s.exp === label ? 'is-on' : '', pick: () => this.setState({ exp: label }) })),
+    clients: ['Claude', 'Antigravity', 'Cursor'].map((label) => ({ label, on: s.client === label ? 'is-on' : '', pick: () => this.setState({ client: label }) })),
+    config, tokenScopes: on.length + ' scopes · ' + s.exp,
+    noToken: !s.token, hasToken: s.token, asking: !!s.asking,
+    ask: () => this.setState({ asking: 'mint' }), askRemove: () => this.setState({ asking: 'remove' }), askRegen: () => this.setState({ asking: 'regen' }),
+    cancel: () => this.setState({ asking: null }),
+    askTitle: { mint: 'Verify to create token', remove: 'Verify to remove Passkey', regen: 'Verify to regenerate codes' }[s.asking] || '',
+    askBody: { mint: 'Create MCP token claude-desktop · MacBook with ' + on.length + ' scopes · ' + s.exp + '.', remove: 'Remove Passkey YubiKey 5C from your account? You can still sign in with MacBook Pro.', regen: 'Create 10 new recovery codes? Your 8 remaining codes stop working immediately.' }[s.asking] || '',
+    confirmAsk: () => { const a = s.asking; this.setState({ asking: null, token: s.token || a === 'mint', yubi: a === 'remove' ? false : s.yubi, regen: s.regen || a === 'regen' }); },
+    hasYubi: s.yubi, regenDone: s.regen, codesLeft: s.regen ? '10 of 10 left' : '8 of 10 left',
+    audit: [
+      { t: '15:31:02', c: 'Claude', tool: 'backup.status', args: 'project=shop-api', ret: 'status, hashes', b: 'OK', bc: 'dt-badge-ok' },
+      { t: '15:30:47', c: 'Claude', tool: 'topology.get', args: '—', ret: '6 projects, 9 DBs', b: 'OK', bc: 'dt-badge-ok' },
+      { t: '14:58:10', c: 'Cursor', tool: 'env.diff', args: 'project=mahmoud-dev', ret: '—', b: 'DENIED · SCOPE', bc: 'dt-badge-danger' },
+      { t: '14:12:33', c: 'Cursor', tool: 'db.links', args: 'host=ep-cool-42', ret: '2 projects', b: 'OK', bc: 'dt-badge-ok' },
+      { t: '09:02:19', c: 'Antigravity', tool: 'topology.get', args: '—', ret: '6 projects', b: 'OK', bc: 'dt-badge-ok' }
+    ],
+    devices, hasDevices: devices.length > 0,
+    qrOp: (s.qr ? s.qr === 'expired' : !!this.props.pairCodeExpired) ? '0.25' : '1', qrStatus: (s.qr ? s.qr === 'expired' : !!this.props.pairCodeExpired) ? 'Code expired · press New code' : 'Code valid · expires in 1:54',
+    newCode: () => this.setState({ qr: 'fresh' })
+  };
+}
+
+}
+</script>
+</body>
+</html>

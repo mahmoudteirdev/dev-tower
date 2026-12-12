@@ -1,0 +1,15 @@
+<div style="position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 0%, #1c2027 0%, #0a0b0d 70%)" aria-hidden="true"></div>
+<div style="position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 96px; gap: 4px; color: #e8eaed">
+  <span class="t-sm" style="color: #a3abb6">Tuesday, December 8</span>
+  <span style="font-size: 72px; line-height: 76px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums">23:04</span>
+</div>
+<div style="position: relative; padding: 24px 12px 0; display: flex; flex-direction: column; gap: 8px">
+  <sc-for list="{{notes}}" as="n" hint-placeholder-count="4">
+    <div style="background: rgba(28,32,39,.86); border: 1px solid #262b33; border-radius: 16px; padding: 12px 14px; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: start; color: #e8eaed">
+      <span style="width: 32px; height: 32px; border-radius: 8px; background: #15181d; border: 1px solid #262b33; display: grid; place-items: center"><span style="width: 10px; height: 10px; border-radius: 2px; background: #ffa62b"></span></span>
+      <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span class="t-sm" style="font-weight: 600">{{n.title}}</span><span class="t-sm" style="color: #c4cad3">{{n.body}}</span></span>
+      <span class="t-codesm" style="color: #a3abb6">{{n.when}}</span>
+    </div>
+  </sc-for>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 28px; display: flex; justify-content: center"><span style="width: 134px; height: 5px; border-radius: 3px; background: #e8eaed; opacity: .6"></span></div>
