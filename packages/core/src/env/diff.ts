@@ -1,5 +1,5 @@
-import { sha256Hex } from "../crypto/vault.js";
-import { redactEnvValue } from "../security/redactor.js";
+import { sha256Hex } from "../crypto/vault";
+import { redactEnvValue } from "../security/redactor";
 
 export interface EnvRecord {
   key: string;

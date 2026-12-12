@@ -1,5 +1,5 @@
-import { decryptBackupBuffer, encryptBackupBuffer } from "./encryptor.js";
-import type { BackupArtifactMetadata, BackupStorageDriver, UploadedBackupResult } from "./types.js";
+import { decryptBackupBuffer, encryptBackupBuffer } from "./encryptor";
+import type { BackupArtifactMetadata, BackupStorageDriver, UploadedBackupResult } from "./types";
 
 export interface RunEncryptedBackupParams {
   projectId: string;

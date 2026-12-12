@@ -1,4 +1,4 @@
-import type { BackupArtifactMetadata, BackupStorageDriver, UploadedBackupResult } from "../types.js";
+import type { BackupArtifactMetadata, BackupStorageDriver, UploadedBackupResult } from "../types";
 
 export interface GoogleDriveDriverConfig {
   clientId: string;

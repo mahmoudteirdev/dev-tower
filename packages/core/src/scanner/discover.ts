@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
-import { parseEnvContent } from "../env/diff.js";
-import { redactConnectionUrl, type ResourceProvider } from "../security/redactor.js";
+import { parseEnvContent } from "../env/diff";
+import { redactConnectionUrl, type ResourceProvider } from "../security/redactor";
 
 export interface DiscoveredResource {
   kind: "database" | "cache" | "hosting" | "storage" | "email" | "auth";

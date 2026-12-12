@@ -31,6 +31,8 @@ export default function MandatorySecurityOnboardingPage() {
   }, []);
 
   useEffect(() => {
+    // setStatus runs after the fetch resolves, not synchronously; the rule can't see through the callback.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refreshStatus();
   }, [refreshStatus]);
 

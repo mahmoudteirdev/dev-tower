@@ -1,5 +1,5 @@
 import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import type { BackupArtifactMetadata, BackupStorageDriver, UploadedBackupResult } from "../types.js";
+import type { BackupArtifactMetadata, BackupStorageDriver, UploadedBackupResult } from "../types";
 
 export interface S3DriverConfig {
   bucket: string;
