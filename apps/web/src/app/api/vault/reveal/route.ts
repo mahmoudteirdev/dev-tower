@@ -2,25 +2,25 @@ import { decryptSecret } from "@dev-tower/core";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/db";
-import { requireEnforcedSecurity, securityErrorResponse } from "@/lib/security-gate";
+import { securityErrorResponse } from "@/lib/security-gate";
+import { requireStepUp } from "@/lib/step-up";
 
 const RevealSchema = z.object({
   secretId: z.string().min(1),
+  stepUp: z.unknown().optional(),
 });
 
 export async function POST(request: Request) {
   try {
-    // High-risk step-up check: requires MFA verification within the last 10 minutes
-    const { user } = await requireEnforcedSecurity(request.headers, {
-      maxStepUpAgeMinutes: 10,
-    });
+    const { secretId, stepUp } = RevealSchema.parse(await request.json());
+    // Step-up: a fresh Passkey or 6-digit code with this request; one proof, one reveal.
+    const { user } = await requireStepUp(request.headers, "vault.reveal", stepUp);
 
     const masterKey = process.env.VAULT_MASTER_KEY;
     if (!masterKey) {
       return NextResponse.json({ error: "VAULT_MASTER_KEY missing" }, { status: 500 });
     }
 
-    const { secretId } = RevealSchema.parse(await request.json());
     const secret = await prisma.encryptedSecret.findFirst({
       where: {
         id: secretId,

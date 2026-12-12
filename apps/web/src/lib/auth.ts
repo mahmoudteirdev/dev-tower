@@ -5,7 +5,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { emailOTP, twoFactor } from "better-auth/plugins";
 import prisma from "./db";
 
-function getTrustedOrigins(): string[] {
+export function getTrustedOrigins(): string[] {
   const candidates = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
@@ -27,6 +27,9 @@ function getTrustedOrigins(): string[] {
   }
   return Array.from(origins);
 }
+
+/** WebAuthn relying party; step-up (lib/step-up) checks Passkeys against the same one. */
+export const passkeyRpID = process.env.WEBAUTHN_RP_ID || "localhost";
 
 export const auth = betterAuth({
   baseURL:
@@ -91,7 +94,7 @@ export const auth = betterAuth({
   },
   plugins: [
     passkey({
-      rpID: process.env.WEBAUTHN_RP_ID || "localhost",
+      rpID: passkeyRpID,
       rpName: process.env.WEBAUTHN_RP_NAME || "Dev Tower",
       origin: getTrustedOrigins(),
     }),

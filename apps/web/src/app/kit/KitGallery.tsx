@@ -21,6 +21,7 @@ import {
   Terminal,
   WorkspaceSwitcher,
 } from "@/components/ui";
+import { StepUpDialog, type StepUpFailure, type StepUpProof } from "@/components/StepUpDialog";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -51,6 +52,17 @@ export function KitGallery() {
   // Demo value only; real values come from the vault after step-up.
   const [secret, setSecret] = useState<{ value: string; until: number } | null>(null);
   const hideSecret = useCallback(() => setSecret(null), []);
+
+  // Demo verifier: 123456 is the right code; a Passkey proof is accepted as is.
+  // In the app, onVerify sends the proof with the real request (stepUpRequest).
+  async function demoVerify(proof: StepUpProof): Promise<StepUpFailure | void> {
+    await new Promise((r) => setTimeout(r, 400));
+    if (proof.method === "totp" && proof.code !== "123456") {
+      return { error: "Code didn't match. (Demo: the code is 123456.)" };
+    }
+    setDialog(null);
+    setSecret({ value: "sk_test_DEMO-not-a-real-key", until: Date.now() + 30_000 });
+  }
 
   function checkCode(c: string) {
     if (c === "123456") {
@@ -232,7 +244,7 @@ export function KitGallery() {
             secret ? (
               <IconButton label="Copy STRIPE_SECRET_KEY" icon={<Copy className="dt-icon" aria-hidden />} />
             ) : (
-              <Button size="sm" variant="vault" onClick={() => setSecret({ value: "sk_test_DEMO-not-a-real-key", until: Date.now() + 30_000 })}>
+              <Button size="sm" variant="vault" onClick={() => setDialog("stepup")}>
                 Reveal
               </Button>
             )
@@ -268,18 +280,12 @@ export function KitGallery() {
         </div>
       </Panel>
 
-      <Dialog
+      <StepUpDialog
         open={dialog === "stepup"}
         onClose={() => setDialog(null)}
-        title="Verify it's you"
-        primary={{ label: "Verify", variant: "vault", disabled: code.length !== 6 }}
-        onConfirm={() => setDialog(null)}
-      >
-        <p className="t-sm">Revealing STRIPE_SECRET_KEY needs a Passkey or your 6-digit code.</p>
-        <Button variant="primary">Use Passkey</Button>
-        <div className="dt-divider">or enter a code</div>
-        <OtpInput value={code} onChange={setCode} />
-      </Dialog>
+        reason="Revealing STRIPE_SECRET_KEY"
+        onVerify={demoVerify}
+      />
 
       <Dialog
         open={dialog === "invite"}

@@ -31,10 +31,11 @@ export function SecretValue({ name, env, value, revealedUntil, onExpire, status,
   const [announce, setAnnounce] = useState("");
   const [wasRevealing, setWasRevealing] = useState(revealing);
 
-  // Say "Value hidden again" once when it re-masks, not every second of the countdown.
+  // Announce the reveal (it always follows a step-up) and, once, the re-mask;
+  // never every second of the countdown.
   if (revealing !== wasRevealing) {
     setWasRevealing(revealing);
-    setAnnounce(revealing ? "" : "Value hidden again");
+    setAnnounce(revealing ? "Verified. You can reveal for 30 seconds." : "Value hidden again");
   }
 
   useEffect(() => {

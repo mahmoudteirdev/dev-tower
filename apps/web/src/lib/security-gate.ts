@@ -10,13 +10,13 @@ import prisma from "./db";
 export class SecurityGateError extends Error {
   readonly status: number;
   readonly code: string;
-  readonly details: Partial<SecurityGateResult>;
+  readonly details: Partial<SecurityGateResult> | Record<string, unknown>;
 
   constructor(
     message: string,
     status: number,
     code: string,
-    details: Partial<SecurityGateResult> = {},
+    details: Partial<SecurityGateResult> | Record<string, unknown> = {},
   ) {
     super(message);
     this.status = status;

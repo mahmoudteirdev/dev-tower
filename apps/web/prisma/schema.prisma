@@ -25,10 +25,11 @@ model User {
   twofactors           TwoFactor[]
   passkeys             Passkey[]
 
-  projects     Project[]
-  deviceTokens DeviceToken[]
-  mcpAuditLogs McpAuditLog[]
-  alerts       AlertEvent[]
+  projects       Project[]
+  deviceTokens   DeviceToken[]
+  mcpAuditLogs   McpAuditLog[]
+  alerts         AlertEvent[]
+  securityEvents SecurityEvent[]
 
   @@map("user")
 }
@@ -277,4 +278,21 @@ model AlertEvent {
 
   @@index([userId])
   @@map("dt_alert_event")
+}
+
+// Step-up audit: every verified or failed step-up, with the action it was for.
+// A used TOTP code is kept as a hash so the same code can't authorise a second action.
+model SecurityEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId String?
+  kind      String // STEP_UP_OK | STEP_UP_FAILED | STEP_UP_LOCKED
+  action    String // e.g. vault.reveal, token.mint
+  method    String? // passkey | totp
+  codeHash  String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("dt_security_event")
 }
