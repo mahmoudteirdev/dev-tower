@@ -5,6 +5,7 @@ import {
   FolderGit2,
   HardDriveDownload,
   LayoutDashboard,
+  Lock,
   Network,
   Settings,
   Sparkles,
@@ -13,7 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Fragment, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Badge, Button, WorkspaceSwitcher } from "@/components/ui";
 import { DEMO_ACCOUNT, DEMO_PROJECTS } from "@/lib/mock-workspace";
 import { CommandPalette, type Command } from "./CommandPalette";
@@ -65,31 +66,38 @@ function isActive(pathname: string, item: NavItem) {
   return base === "/" ? pathname === "/" : pathname === base || pathname.startsWith(`${base}/`);
 }
 
-export interface Crumb {
-  label: string;
-  href?: string;
+/** Page name for the top bar: the palette's label for the route, else the path itself. */
+function pageName(pathname: string) {
+  return COMMANDS.find((c) => c.kind === "go" && c.href === pathname)?.label ?? pathname;
+}
+
+function initials(name: string, email: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const letters = words.length ? words.slice(0, 2).map((w) => w[0]) : [email[0]];
+  return letters.join("").toUpperCase();
 }
 
 export interface AppShellProps {
-  title: string;
-  subtitle?: ReactNode;
-  /** Actions on the right of the page title. */
-  actions?: ReactNode;
-  /** Defaults to the title alone. */
-  breadcrumb?: Crumb[];
+  account: { name: string; email: string };
+  /**
+   * Below AAL2 (the security gate): nav items show but are locked, and the
+   * top bar carries only `status` instead of search, Copilot and account.
+   */
+  locked?: boolean;
+  status?: ReactNode;
   children: ReactNode;
 }
 
 /**
  * Sidebar shell: skip link, sidebar (brand, workspace switcher, nav), top bar
- * (breadcrumb, ⌘K, account) and one content column capped at 1320px. Below
- * 900px the sidebar becomes a scrollable strip (dt.css).
+ * (page name, ⌘K, account) and one content column capped at 1320px. Below
+ * 900px the sidebar becomes a scrollable strip (dt.css). Rendered once by the
+ * (app) layout so Copilot keeps its chat across pages; pages add a PageHeader.
  */
-export function AppShell({ title, subtitle, actions, breadcrumb, children }: AppShellProps) {
+export function AppShell({ account, locked, status, children }: AppShellProps) {
   const pathname = usePathname();
   const [copilotOpen, setCopilotOpen] = useState(false);
   const copilotButton = useRef<HTMLButtonElement>(null);
-  const crumbs = breadcrumb ?? [{ label: title }];
 
   function closeCopilot() {
     setCopilotOpen(false);
@@ -115,6 +123,15 @@ export function AppShell({ title, subtitle, actions, breadcrumb, children }: App
         {NAV.map((item) => {
           const active = isActive(pathname, item);
           const Icon = item.icon;
+          if (locked) {
+            return (
+              <span key={item.href} className="ui-nav is-locked" aria-disabled="true">
+                <Icon className="dt-icon" aria-hidden />
+                <span>{item.label}</span>
+                <Lock className="dt-icon" aria-label="Locked" style={{ marginLeft: "auto" }} />
+              </span>
+            );
+          }
           return (
             <Link
               key={item.href}
@@ -131,51 +148,39 @@ export function AppShell({ title, subtitle, actions, breadcrumb, children }: App
 
       <div className="ui-main">
         <header className="ui-top">
-          <nav aria-label="Breadcrumb" className="t-sm c-muted">
-            {crumbs.map((c, i) => (
-              <Fragment key={`${c.label}-${i}`}>
-                {i > 0 && <span aria-hidden> / </span>}
-                {c.href ? (
-                  <Link href={c.href} className="c-muted">
-                    {c.label}
-                  </Link>
-                ) : (
-                  <span aria-current={i === crumbs.length - 1 ? "page" : undefined}>{c.label}</span>
-                )}
-              </Fragment>
-            ))}
-          </nav>
-          <CommandPalette commands={COMMANDS} />
+          <span className="t-sm c-muted" aria-current="page">
+            {pageName(pathname)}
+          </span>
+          {!locked && <CommandPalette commands={COMMANDS} />}
           <span className="ui-grow" />
-          <Badge tone="ok">AAL2</Badge>
-          <Button
-            ref={copilotButton}
-            size="sm"
-            icon={<Sparkles className="dt-icon" aria-hidden />}
-            aria-expanded={copilotOpen}
-            aria-controls="copilot"
-            onClick={() => (copilotOpen ? closeCopilot() : setCopilotOpen(true))}
-          >
-            Copilot
-          </Button>
-          <Link href="/settings/account" className="ui-avatar" aria-label={`Account: ${DEMO_ACCOUNT.name}`}>
-            {DEMO_ACCOUNT.initials}
-          </Link>
+          {locked ? (
+            status
+          ) : (
+            <>
+              <Badge tone="ok">AAL2</Badge>
+              <Button
+                ref={copilotButton}
+                size="sm"
+                icon={<Sparkles className="dt-icon" aria-hidden />}
+                aria-expanded={copilotOpen}
+                aria-controls="copilot"
+                onClick={() => (copilotOpen ? closeCopilot() : setCopilotOpen(true))}
+              >
+                Copilot
+              </Button>
+              <Link href="/settings/account" className="ui-avatar" aria-label={`Account: ${account.name || account.email}`}>
+                {initials(account.name, account.email)}
+              </Link>
+            </>
+          )}
         </header>
 
         <main id="main" className="ui-content" tabIndex={-1}>
-          <div className="ui-row ui-wrap" style={{ justifyContent: "space-between", gap: 16 }}>
-            <div className="ui-col" style={{ gap: 2 }}>
-              <h1 className="t-title">{title}</h1>
-              {subtitle && <span className="t-sm c-muted">{subtitle}</span>}
-            </div>
-            {actions && <div className="ui-row ui-wrap">{actions}</div>}
-          </div>
           {children}
         </main>
       </div>
 
-      <CopilotDrawer id="copilot" open={copilotOpen} onClose={closeCopilot} />
+      {!locked && <CopilotDrawer id="copilot" open={copilotOpen} onClose={closeCopilot} />}
     </div>
   );
 }

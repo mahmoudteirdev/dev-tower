@@ -30,6 +30,35 @@ export interface EnforcedSecurityOptions {
 }
 
 /**
+ * Reads what the gate needs for one user and session from the database and
+ * evaluates it. Shared by API routes (requireEnforcedSecurity) and pages (lib/access).
+ */
+export async function loadSecurityState(
+  userId: string,
+  sessionId: string,
+  options: EnforcedSecurityOptions = {},
+) {
+  const [user, passkeyCount, dbSession] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, email: true, name: true, twoFactorEnabled: true, recoveryCodesSavedAt: true },
+    }),
+    prisma.passkey.count({ where: { userId } }),
+    prisma.session.findUnique({ where: { id: sessionId }, select: { mfaVerifiedAt: true } }),
+  ]);
+  if (!user) return null;
+
+  const gate = evaluateSecurityGate({
+    passkeyCount,
+    twoFactorEnabled: Boolean(user.twoFactorEnabled),
+    mfaVerifiedAt: dbSession?.mfaVerifiedAt ?? null,
+    recoveryCodesSaved: Boolean(user.recoveryCodesSavedAt),
+    maxStepUpAgeMinutes: options.maxStepUpAgeMinutes,
+  });
+  return { user, gate };
+}
+
+/**
  * Zero-bypass mandatory security guard for all protected Web APIs and Server Actions.
  * Blocks any user without BOTH an enrolled Passkey AND active 2FA TOTP + verified AAL2 session.
  */
@@ -42,28 +71,11 @@ export async function requireEnforcedSecurity(
     throw new SecurityGateError("Authentication required.", 401, "UNAUTHORIZED");
   }
 
-  const [userRecord, passkeyCount, dbSession] = await Promise.all([
-    prisma.user.findUnique({
-      where: { id: sessionResult.user.id },
-      select: { id: true, email: true, name: true, twoFactorEnabled: true },
-    }),
-    prisma.passkey.count({ where: { userId: sessionResult.user.id } }),
-    prisma.session.findUnique({
-      where: { id: sessionResult.session.id },
-      select: { id: true, mfaVerifiedAt: true },
-    }),
-  ]);
-
-  if (!userRecord) {
+  const state = await loadSecurityState(sessionResult.user.id, sessionResult.session.id, options);
+  if (!state) {
     throw new SecurityGateError("User not found.", 401, "UNAUTHORIZED");
   }
-
-  const gate = evaluateSecurityGate({
-    passkeyCount,
-    twoFactorEnabled: Boolean(userRecord.twoFactorEnabled),
-    mfaVerifiedAt: dbSession?.mfaVerifiedAt ?? null,
-    maxStepUpAgeMinutes: options.maxStepUpAgeMinutes,
-  });
+  const { user: userRecord, gate } = state;
 
   if (!gate.allowed) {
     throw new SecurityGateError(
@@ -104,6 +116,7 @@ export async function verifyDeviceBearerToken(
           id: true,
           email: true,
           twoFactorEnabled: true,
+          recoveryCodesSavedAt: true,
           _count: { select: { passkeys: true } },
         },
       },
@@ -122,6 +135,7 @@ export async function verifyDeviceBearerToken(
     passkeyCount: token.user._count.passkeys,
     twoFactorEnabled: Boolean(token.user.twoFactorEnabled),
     mfaVerifiedAt: token.createdAt, // Token could only be minted under an AAL2 session
+    recoveryCodesSaved: Boolean(token.user.recoveryCodesSavedAt),
   });
 
   if (!gate.allowed) {

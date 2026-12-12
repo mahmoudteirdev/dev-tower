@@ -10,7 +10,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
+import { PageHeader } from "@/components/PageHeader";
 import { DEMO_PROJECTS, DEMO_RESOURCES } from "@/lib/mock-workspace";
 
 export default function CommandCenterPage() {
@@ -19,10 +19,11 @@ export default function CommandCenterPage() {
   const failedBackups = DEMO_PROJECTS.filter((p) => p.latestBackup.status === "FAILED");
 
   return (
-    <AppShell
-      title="Command Center Overview"
-      subtitle="Unified topology, encrypted .env vault, and S3 / Google Drive backup health"
-    >
+    <>
+      <PageHeader
+        title="Command Center Overview"
+        subtitle="Unified topology, encrypted .env vault, and S3 / Google Drive backup health"
+      />
       <div className="space-y-6">
         {/* Top KPI Cards */}
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -213,6 +214,6 @@ export default function CommandCenterPage() {
           </div>
         </section>
       </div>
-    </AppShell>
+    </>
   );
 }

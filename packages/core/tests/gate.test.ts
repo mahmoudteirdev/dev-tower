@@ -7,6 +7,7 @@ describe("Mandatory Passkey + 2FA Security Gate", () => {
       passkeyCount: 0,
       twoFactorEnabled: false,
       mfaVerifiedAt: null,
+      recoveryCodesSaved: true,
     });
     expect(res.allowed).toBe(false);
     expect(res.code).toBe("SECURITY_ENROLLMENT_REQUIRED");
@@ -19,6 +20,7 @@ describe("Mandatory Passkey + 2FA Security Gate", () => {
       passkeyCount: 1,
       twoFactorEnabled: false,
       mfaVerifiedAt: new Date(),
+      recoveryCodesSaved: true,
     });
     expect(res.allowed).toBe(false);
     expect(res.code).toBe("SECURITY_ENROLLMENT_REQUIRED");
@@ -30,6 +32,7 @@ describe("Mandatory Passkey + 2FA Security Gate", () => {
       passkeyCount: 0,
       twoFactorEnabled: true,
       mfaVerifiedAt: new Date(),
+      recoveryCodesSaved: true,
     });
     expect(res.allowed).toBe(false);
     expect(res.code).toBe("SECURITY_ENROLLMENT_REQUIRED");
@@ -41,10 +44,11 @@ describe("Mandatory Passkey + 2FA Security Gate", () => {
       passkeyCount: 1,
       twoFactorEnabled: true,
       mfaVerifiedAt: null,
+      recoveryCodesSaved: true,
     });
     expect(res.allowed).toBe(false);
     expect(res.code).toBe("STEP_UP_REQUIRED");
-    expect(res.redirectTo).toBe("/verify-mfa");
+    expect(res.redirectTo).toBe("/sign-in");
   });
 
   it("expires step-up verification after maxStepUpAgeMinutes", () => {
@@ -54,6 +58,7 @@ describe("Mandatory Passkey + 2FA Security Gate", () => {
       passkeyCount: 2,
       twoFactorEnabled: true,
       mfaVerifiedAt: oldMfa,
+      recoveryCodesSaved: true,
       maxStepUpAgeMinutes: 15,
       now,
     });
@@ -68,11 +73,36 @@ describe("Mandatory Passkey + 2FA Security Gate", () => {
       passkeyCount: 1,
       twoFactorEnabled: true,
       mfaVerifiedAt: recentMfa,
+      recoveryCodesSaved: true,
       maxStepUpAgeMinutes: 15,
       now,
     });
     expect(res.allowed).toBe(true);
     expect(res.code).toBe("ALLOWED");
     expect(res.missing).toEqual([]);
+  });
+
+  it("sends a verified user back to the gate until recovery codes are saved", () => {
+    const res = evaluateSecurityGate({
+      passkeyCount: 1,
+      twoFactorEnabled: true,
+      mfaVerifiedAt: new Date(),
+      recoveryCodesSaved: false,
+    });
+    expect(res.allowed).toBe(false);
+    expect(res.code).toBe("SECURITY_ENROLLMENT_REQUIRED");
+    expect(res.missing).toEqual(["RECOVERY_CODES"]);
+    expect(res.redirectTo).toBe("/onboarding/security");
+  });
+
+  it("asks for TOTP before recovery codes when the session is not verified", () => {
+    const res = evaluateSecurityGate({
+      passkeyCount: 1,
+      twoFactorEnabled: true,
+      mfaVerifiedAt: null,
+      recoveryCodesSaved: false,
+    });
+    expect(res.code).toBe("STEP_UP_REQUIRED");
+    expect(res.redirectTo).toBe("/sign-in");
   });
 });

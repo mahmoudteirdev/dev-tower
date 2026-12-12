@@ -3,12 +3,18 @@ export type SecurityGateCode =
   | "SECURITY_ENROLLMENT_REQUIRED"
   | "STEP_UP_REQUIRED";
 
-export type MissingSecurityRequirement = "PASSKEY" | "TWO_FACTOR" | "MFA_VERIFICATION";
+export type MissingSecurityRequirement =
+  | "PASSKEY"
+  | "TWO_FACTOR"
+  | "MFA_VERIFICATION"
+  | "RECOVERY_CODES";
 
 export interface SecurityGateInput {
   passkeyCount: number;
   twoFactorEnabled: boolean;
   mfaVerifiedAt: Date | string | null | undefined;
+  /** The user confirmed they saved their recovery codes (last step of enrollment). */
+  recoveryCodesSaved: boolean;
   /** Optional max age in minutes for high-risk step-up actions (reveal secret, restore DB, mint MCP token). */
   maxStepUpAgeMinutes?: number;
   now?: Date;
@@ -21,12 +27,14 @@ export interface SecurityGateResult {
   has2FA: boolean;
   isMfaVerified: boolean;
   missing: MissingSecurityRequirement[];
-  redirectTo?: "/onboarding/security" | "/verify-mfa";
+  redirectTo?: "/onboarding/security" | "/sign-in";
 }
 
 /**
  * Evaluates the zero-bypass mandatory security policy:
- * Every account MUST have >= 1 Passkey AND 2FA enabled AND an active MFA-verified session.
+ * Every account MUST have >= 1 Passkey AND 2FA enabled AND an active MFA-verified session,
+ * and must have saved its recovery codes. Order matches the gate: Passkey → TOTP → codes;
+ * an enrolled user who has not verified TOTP in this session goes back to sign-in first.
  */
 export function evaluateSecurityGate(input: SecurityGateInput): SecurityGateResult {
   const hasPasskey = input.passkeyCount >= 1;
@@ -67,7 +75,19 @@ export function evaluateSecurityGate(input: SecurityGateInput): SecurityGateResu
       has2FA,
       isMfaVerified: false,
       missing: ["MFA_VERIFICATION"],
-      redirectTo: "/verify-mfa",
+      redirectTo: "/sign-in",
+    };
+  }
+
+  if (!input.recoveryCodesSaved) {
+    return {
+      allowed: false,
+      code: "SECURITY_ENROLLMENT_REQUIRED",
+      hasPasskey,
+      has2FA,
+      isMfaVerified: true,
+      missing: ["RECOVERY_CODES"],
+      redirectTo: "/onboarding/security",
     };
   }
 

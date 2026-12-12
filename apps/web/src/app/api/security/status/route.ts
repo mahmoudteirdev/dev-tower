@@ -19,7 +19,7 @@ export async function GET(request: Request) {
     const [user, passkeys, dbSession] = await Promise.all([
       prisma.user.findUnique({
         where: { id: sessionRes.user.id },
-        select: { id: true, email: true, name: true, twoFactorEnabled: true },
+        select: { id: true, email: true, name: true, twoFactorEnabled: true, recoveryCodesSavedAt: true },
       }),
       prisma.passkey.findMany({
         where: { userId: sessionRes.user.id },
@@ -35,6 +35,7 @@ export async function GET(request: Request) {
       passkeyCount: passkeys.length,
       twoFactorEnabled: Boolean(user?.twoFactorEnabled),
       mfaVerifiedAt: dbSession?.mfaVerifiedAt ?? null,
+      recoveryCodesSaved: Boolean(user?.recoveryCodesSavedAt),
     });
 
     return NextResponse.json({

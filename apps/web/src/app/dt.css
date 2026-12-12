@@ -280,3 +280,7 @@ dialog.ui-cmdk[open] { display: flex; }
 .ui-cmdk-item { display: flex; align-items: center; gap: 10px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); color: var(--ink); text-decoration: none; font-size: 14px; line-height: 20px; }
 .ui-cmdk-item:hover { background: var(--surface-raised); color: var(--ink); }
 .ui-cmdk-item.is-on { background: var(--beacon-soft); }
+
+/* Auth (Step 3): a label for a field that isn't a single <label>ed input (the OTP group), and a button that reads as a link. */
+.dt-field-label { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .02em; color: var(--ink-muted); }
+.ui-linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--beacon-ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }

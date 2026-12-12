@@ -189,8 +189,6 @@ export const DEMO_PROJECTS: DemoProject[] = [
 
 /** Signed-in account shown in the shell until auth and workspaces are wired (Step 3+). */
 export const DEMO_ACCOUNT = {
-  name: "mahmoud",
-  initials: "MD",
   workspace: "Personal",
   plan: "Studio",
   workspaceCount: 3,
