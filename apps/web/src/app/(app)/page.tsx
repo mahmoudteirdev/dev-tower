@@ -71,7 +71,7 @@ export default async function CommandCenterPage() {
         key={`backup-${p.slug}`}
         tone="warn"
         title={`Backup · ${p.name}`}
-        body={p.backups.last?.failed ? `The last backup failed (${p.backups.last.when}).` : "No verified backup in the last 48 hours."}
+        body={p.backups.last?.failed ? `The last backup failed (${p.backups.last.when}).` : "No backup reached a destination in the last 48 hours."}
         action={<Link className="dt-btn dt-btn-sm" href={`/projects/${p.slug}#backups`}>Open backups</Link>}
       />
     )),

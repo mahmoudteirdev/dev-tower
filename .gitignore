@@ -10,5 +10,7 @@ coverage/
 .env.*.local
 !.env.example
 *.enc
-backups/
+# Local backup archives (BACKUP_LOCAL_DIR), not source folders named "backups"
+/backups/
+/apps/*/backups/
 .vercel/

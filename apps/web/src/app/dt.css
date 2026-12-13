@@ -292,3 +292,14 @@ dialog.ui-cmdk[open] { display: flex; }
 .ui-due { padding: var(--space-2) var(--space-1); border-bottom: 1px solid var(--line); }
 .ui-due:last-child { border-bottom: 0; }
 .dt-diff-value { display: inline-block; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; color: var(--ink); }
+
+/* Recovery Kit: 24 words in a 4-column grid; the print sheet replaces the page when printing. */
+.dt-kit-words { list-style: none; margin: 0; padding: var(--space-4); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); font-family: var(--font-mono); font-size: 15px; line-height: 24px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); }
+@media (max-width: 640px) { .dt-kit-words { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dt-kit-print { display: none; }
+@media print {
+  body * { visibility: hidden; }
+  .dt-kit-print, .dt-kit-print * { visibility: visible; color: #000; }
+  .dt-kit-print { display: block; position: absolute; inset: 0; padding: 32px; font-family: var(--font-sans); }
+  .dt-kit-print .dt-kit-words { background: none; border-color: #999; }
+}

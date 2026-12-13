@@ -27,6 +27,7 @@ const STALE_MS = 48 * 3600_000;
 const DAY_MS = 24 * 3600_000;
 
 const PROVIDER_NAMES: Record<string, string> = {
+  local: "Local folder",
   neon: "Neon Postgres",
   supabase: "Supabase",
   upstash: "Upstash Redis",
@@ -84,7 +85,10 @@ async function queryProjects(userId: string) {
       environments: { include: { secrets: { select: { key: true, valueHash: true } } } },
       resourceLinks: { include: { resource: true } },
       backupJobs: {
-        include: { resource: true, snapshots: { orderBy: { createdAt: "desc" }, take: 10 } },
+        include: {
+          resource: true,
+          runs: { where: { status: { not: "RUNNING" } }, orderBy: { startedAt: "desc" }, take: 10, include: { snapshots: true } },
+        },
       },
     },
   });
@@ -113,40 +117,28 @@ function envMatrix(environments: ProjectRow["environments"]) {
   return { rows, scanned };
 }
 
-/** Snapshots of one backup run (one per upload target) share its minute. */
-function sameMinute(a: Date, b: Date) {
-  return Math.floor(+a / 60_000) === Math.floor(+b / 60_000);
-}
-
 function backupState(jobs: ProjectRow["backupJobs"], now: Date) {
-  const snapshots = jobs.flatMap((j) => j.snapshots).sort((a, b) => +b.createdAt - +a.createdAt);
-  const latest = snapshots[0];
-  const recentVerified = snapshots.some(
-    (s) => s.status === "VERIFIED" && now.getTime() - s.createdAt.getTime() < STALE_MS,
-  );
-  const runs: BackupRun[] = jobs.flatMap((j) => {
-    const newest = j.snapshots[0];
-    if (!newest) return [];
-    const run = j.snapshots.filter((s) => sameMinute(s.createdAt, newest.createdAt));
-    return [{
-      id: j.id,
-      resource: j.resource.name,
-      at: formatWhen(newest.createdAt, now),
-      targets: run.map((s) => ({ target: providerName(s.target), status: s.status })),
-      sha: fingerprint(newest.plaintextSha256),
-      bytes: newest.encryptedBytes,
-    }];
-  });
+  const runs = jobs.flatMap((j) => j.runs).sort((a, b) => +b.startedAt - +a.startedAt);
+  const latest = runs[0];
+  // A run that reached at least one destination counts as a backup.
+  const recentGood = runs.some((r) => r.status !== "FAILED" && now.getTime() - r.startedAt.getTime() < STALE_MS);
   return {
-    // The newest run failed if any of its uploads (same minute) failed.
-    last: latest
-      ? {
-          when: formatWhen(latest.createdAt, now),
-          failed: snapshots.some((s) => s.status === "FAILED" && sameMinute(s.createdAt, latest.createdAt)),
-        }
-      : null,
-    stale: jobs.length > 0 && !recentVerified,
-    runs,
+    last: latest ? { when: formatWhen(latest.startedAt, now), failed: latest.status !== "OK" } : null,
+    lastGood: runs.find((r) => r.status !== "FAILED")?.startedAt ?? null,
+    stale: jobs.length > 0 && !recentGood,
+    // The newest run of each database.
+    runs: jobs.flatMap((j): BackupRun[] => {
+      const r = j.runs[0];
+      if (!r) return [];
+      return [{
+        id: r.id,
+        resource: j.resource.name,
+        at: formatWhen(r.startedAt, now),
+        targets: r.snapshots.map((s) => ({ target: providerName(s.target), status: s.status })),
+        sha: r.plaintextSha256 ? fingerprint(r.plaintextSha256) : "—",
+        bytes: r.bytes ?? 0,
+      }];
+    }),
   };
 }
 
@@ -208,7 +200,7 @@ export async function loadWorkspace(userId: string) {
   });
 
   const snapshots7d = rows
-    .flatMap((p) => p.backupJobs.flatMap((j) => j.snapshots))
+    .flatMap((p) => p.backupJobs.flatMap((j) => j.runs.flatMap((r) => r.snapshots)))
     .filter((s) => now.getTime() - s.createdAt.getTime() < 7 * DAY_MS);
 
   const comingUp = rows
@@ -226,7 +218,7 @@ export async function loadWorkspace(userId: string) {
     databaseCount: new Set(rows.flatMap((p) => p.resourceLinks.filter((l) => DATA_KINDS.has(l.resource.kind)).map((l) => l.resource.id))).size,
     backups7d: {
       total: snapshots7d.length,
-      verified: snapshots7d.filter((s) => s.status === "VERIFIED").length,
+      verified: snapshots7d.filter((s) => s.status !== "FAILED").length,
       failed: snapshots7d.filter((s) => s.status === "FAILED").length,
     },
     comingUp,

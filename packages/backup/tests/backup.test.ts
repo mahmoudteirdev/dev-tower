@@ -1,11 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
+  createRecoveryKit,
   decryptBackupBuffer,
+  decryptBackupWithKit,
+  downloadBackup,
   encryptBackupBuffer,
   GoogleDriveBackupDriver,
+  kitKeys,
+  LocalFolderBackupDriver,
   runEncryptedBackup,
   S3BackupDriver,
-  verifyRestoreDrill,
 } from "../src/index.js";
 
 describe("Encrypted Backup & Drivers", () => {
@@ -76,7 +83,7 @@ describe("Encrypted Backup & Drivers", () => {
     });
 
     const rawSql = Buffer.from("SELECT 42 AS answer;");
-    const uploads = await runEncryptedBackup({
+    const { metadata, uploads } = await runEncryptedBackup({
       projectId: "mahmoud-dev",
       resourceName: "neon-prod",
       rawDump: rawSql,
@@ -86,24 +93,61 @@ describe("Encrypted Backup & Drivers", () => {
     });
 
     expect(uploads).toHaveLength(2);
-    const s3Upload = uploads.find((u) => u.target === "s3")!;
-    const driveUpload = uploads.find((u) => u.target === "google_drive")!;
+    const s3Upload = uploads.find((u) => u.target === "s3");
+    const driveUpload = uploads.find((u) => u.target === "google_drive");
+    if (!s3Upload?.ok || !driveUpload?.ok) throw new Error("upload failed");
     expect(driveUpload.remoteId).toBe("file_123");
 
-    const s3Drill = await verifyRestoreDrill(
-      s3Driver,
-      s3Upload.remoteKey,
-      s3Upload.metadata.plaintextSha256,
-      masterKey,
-    );
-    expect(s3Drill.verified).toBe(true);
+    const fromS3 = await downloadBackup(s3Driver, s3Upload.remoteKey, metadata.plaintextSha256, masterKey);
+    expect(fromS3.equals(rawSql)).toBe(true);
+    const fromDrive = await downloadBackup(gdriveDriver, driveUpload.remoteId!, metadata.plaintextSha256, masterKey);
+    expect(fromDrive.equals(rawSql)).toBe(true);
+  });
 
-    const driveDrill = await verifyRestoreDrill(
-      gdriveDriver,
-      driveUpload.remoteId!,
-      driveUpload.metadata.plaintextSha256,
-      masterKey,
-    );
-    expect(driveDrill.verified).toBe(true);
+  it("reports a failing destination without stopping the others", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "dt-backup-"));
+    try {
+      const broken = { target: "s3" as const, upload: async () => { throw new Error("403 InvalidAccessKeyId"); }, download: async () => Buffer.alloc(0) };
+      const local = new LocalFolderBackupDriver(dir);
+      const { metadata, uploads } = await runEncryptedBackup({
+        projectId: "p1", resourceName: "db", rawDump: Buffer.from("dump"), masterKey, drivers: [broken, local],
+      });
+      expect(uploads[0]).toEqual({ target: "s3", ok: false, error: "403 InvalidAccessKeyId" });
+      const ok = uploads[1]!;
+      if (!ok.ok) throw new Error("local upload failed");
+      expect((await downloadBackup(local, ok.remoteKey, metadata.plaintextSha256, masterKey)).toString()).toBe("dump");
+      await expect(local.download("../outside")).rejects.toThrow(/escapes/);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("Recovery Kit", () => {
+  const masterKey = "backup-master-key-at-least-32-chars!";
+
+  it("makes 24 words whose keys are stable", () => {
+    const kit = createRecoveryKit();
+    expect(kit.words).toHaveLength(24);
+    const again = kitKeys(kit.words.join("  ").toUpperCase());
+    expect(again.kitId).toBe(kit.kitId);
+    expect(Buffer.from(again.publicKey).equals(Buffer.from(kit.publicKey))).toBe(true);
+    expect(() => kitKeys([...kit.words].reverse())).toThrow(/valid Recovery Kit/);
+  });
+
+  it("opens a backup with the words alone, and with the vault key", () => {
+    const kit = createRecoveryKit();
+    const raw = Buffer.from("-- dump with kit");
+    const enc = encryptBackupBuffer(raw, masterKey, { kitId: kit.kitId, publicKey: kit.publicKey });
+    expect(enc.kitId).toBe(kit.kitId);
+    expect(decryptBackupWithKit(enc.buffer, kit.words).rawData.equals(raw)).toBe(true);
+    expect(decryptBackupBuffer(enc.buffer, masterKey).rawData.equals(raw)).toBe(true);
+    expect(() => decryptBackupWithKit(enc.buffer, createRecoveryKit().words)).toThrow(/locked to/);
+    expect(() => decryptBackupBuffer(enc.buffer, "a-different-master-key-of-32-chars")).toThrow();
+  });
+
+  it("says so when a backup predates the kit", () => {
+    const enc = encryptBackupBuffer(Buffer.from("old"), masterKey);
+    expect(() => decryptBackupWithKit(enc.buffer, createRecoveryKit().words)).toThrow(/before you had a Recovery Kit/);
   });
 });

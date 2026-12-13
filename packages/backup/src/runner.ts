@@ -1,5 +1,5 @@
-import { decryptBackupBuffer, encryptBackupBuffer } from "./encryptor";
-import type { BackupArtifactMetadata, BackupStorageDriver, UploadedBackupResult } from "./types";
+import { decryptBackupBuffer, encryptBackupBuffer, type RecoveryKitPublicKey } from "./encryptor";
+import type { BackupArtifactMetadata, BackupStorageDriver, BackupTargetType } from "./types";
 
 export interface RunEncryptedBackupParams {
   projectId: string;
@@ -7,20 +7,25 @@ export interface RunEncryptedBackupParams {
   rawDump: Buffer;
   masterKey: string;
   drivers: BackupStorageDriver[];
+  /** When set, the archive can also be opened with the Recovery Kit words. */
+  kit?: RecoveryKitPublicKey | null;
   timestamp?: Date;
 }
 
+export type UploadOutcome =
+  | { target: BackupTargetType; ok: true; remoteKey: string; remoteId?: string }
+  | { target: BackupTargetType; ok: false; error: string };
+
 /**
- * Encrypts a database snapshot locally and uploads it to all configured storage drivers (S3, Google Drive).
+ * Encrypts a dump locally, then uploads it to every destination. A failing
+ * destination doesn't stop the others; each outcome is reported.
  */
-export async function runEncryptedBackup(
-  params: RunEncryptedBackupParams,
-): Promise<UploadedBackupResult[]> {
+export async function runEncryptedBackup(params: RunEncryptedBackupParams) {
   const ts = (params.timestamp ?? new Date()).toISOString().replace(/[:.]/g, "-");
   const filename = `${params.projectId}_${params.resourceName}_${ts}.dtbk.enc`;
   const objectKey = `devtower/${params.projectId}/${filename}`;
 
-  const encrypted = encryptBackupBuffer(params.rawDump, params.masterKey);
+  const encrypted = encryptBackupBuffer(params.rawDump, params.masterKey, params.kit);
   const metadata: BackupArtifactMetadata = {
     projectId: params.projectId,
     resourceName: params.resourceName,
@@ -32,28 +37,23 @@ export async function runEncryptedBackup(
     encryptedBytes: encrypted.encryptedBytes,
   };
 
-  const results: UploadedBackupResult[] = [];
+  const uploads: UploadOutcome[] = [];
   for (const driver of params.drivers) {
-    const uploaded = await driver.upload(objectKey, encrypted.buffer, metadata);
-    results.push(uploaded);
+    try {
+      const up = await driver.upload(objectKey, encrypted.buffer, metadata);
+      uploads.push({ target: driver.target, ok: true, remoteKey: up.remoteKey, remoteId: up.remoteId });
+    } catch (err) {
+      uploads.push({ target: driver.target, ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
   }
-  return results;
+  return { metadata, kitId: encrypted.kitId, uploads };
 }
 
-/**
- * Restore drill: downloads an encrypted backup from S3/Drive, decrypts it, and verifies its SHA-256 matches.
- */
-export async function verifyRestoreDrill(
-  driver: BackupStorageDriver,
-  remoteKeyOrId: string,
-  expectedSha256: string,
-  masterKey: string,
-): Promise<{ verified: boolean; restoredBytes: number; sha256: string }> {
-  const encryptedBuffer = await driver.download(remoteKeyOrId);
-  const { rawData, plaintextSha256 } = decryptBackupBuffer(encryptedBuffer, masterKey);
-  return {
-    verified: plaintextSha256 === expectedSha256,
-    restoredBytes: rawData.byteLength,
-    sha256: plaintextSha256,
-  };
+/** Downloads an archive, decrypts it with the vault key and checks its SHA-256. */
+export async function downloadBackup(driver: BackupStorageDriver, remoteKeyOrId: string, expectedSha256: string, masterKey: string) {
+  const { rawData, plaintextSha256 } = decryptBackupBuffer(await driver.download(remoteKeyOrId), masterKey);
+  if (plaintextSha256 !== expectedSha256) {
+    throw new Error(`Downloaded backup hash ${plaintextSha256.slice(0, 8)}… doesn't match the recorded ${expectedSha256.slice(0, 8)}….`);
+  }
+  return rawData;
 }

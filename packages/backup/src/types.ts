@@ -1,4 +1,4 @@
-export type BackupTargetType = "s3" | "google_drive";
+export type BackupTargetType = "local" | "s3" | "google_drive";
 
 export interface BackupArtifactMetadata {
   projectId: string;

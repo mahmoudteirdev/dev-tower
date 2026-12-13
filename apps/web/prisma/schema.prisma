@@ -30,6 +30,7 @@ model User {
   mcpAuditLogs   McpAuditLog[]
   alerts         AlertEvent[]
   securityEvents SecurityEvent[]
+  recoveryKit    RecoveryKit?
 
   @@map("user")
 }
@@ -215,23 +216,27 @@ model BackupJob {
   cronExpr   String           @default("0 3 * * *")
   retention  Int              @default(14)
   snapshots  BackupSnapshot[]
+  runs       BackupRun[]
   createdAt  DateTime         @default(now())
 
   @@map("dt_backup_job")
 }
 
 model BackupSnapshot {
-  id              String    @id @default(cuid())
+  id              String     @id @default(cuid())
   jobId           String
-  job             BackupJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  target          String // s3 | google_drive
+  job             BackupJob  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  runId           String?
+  run             BackupRun? @relation(fields: [runId], references: [id], onDelete: Cascade)
+  target          String // local | s3 | google_drive
+  error           String?
   remoteKey       String
   remoteId        String?
   plaintextSha256 String
   encryptedBytes  Int
   status          String // VERIFIED | UPLOADED | FAILED
   restoreTestedAt DateTime?
-  createdAt       DateTime  @default(now())
+  createdAt       DateTime   @default(now())
 
   @@map("dt_backup_snapshot")
 }
@@ -314,4 +319,61 @@ model ProjectEvent {
 
   @@index([projectId, createdAt])
   @@map("dt_project_event")
+}
+
+/// One backup of one database: dump, encrypt, upload to every destination.
+model BackupRun {
+  id              String           @id @default(cuid())
+  number          Int              @default(autoincrement())
+  jobId           String
+  job             BackupJob        @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  status          String // RUNNING | OK | PARTIAL | FAILED
+  stage           String? // where it failed: tools | connect | dump | encrypt | upload
+  error           String?
+  log             String           @default("") @db.Text
+  plaintextSha256 String?
+  bytes           Int?
+  /// Row count per table at dump time: [{ table, rows }]. Drills compare against it.
+  tables          Json?
+  kitId           String?
+  startedAt       DateTime         @default(now())
+  finishedAt      DateTime?
+  snapshots       BackupSnapshot[]
+  drills          RestoreDrill[]
+
+  @@index([jobId, startedAt])
+  @@map("dt_backup_run")
+}
+
+/// Restore drill: restore a run into a scratch database, compare row counts, drop it.
+model RestoreDrill {
+  id         String    @id @default(cuid())
+  runId      String
+  run        BackupRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  status     String // RUNNING | PASSED | FAILED
+  source     String? // destination the archive was downloaded from
+  tables     Int?
+  rows       Int?
+  /// Tables whose counts differ: [{ table, expected, restored }]
+  mismatches Json?
+  error      String?
+  log        String    @default("") @db.Text
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  @@index([runId, startedAt])
+  @@map("dt_restore_drill")
+}
+
+/// The user's Recovery Kit: only its public key. The 24 words never reach the server.
+model RecoveryKit {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kitId       String
+  publicKey   String // base64url X25519
+  createdAt   DateTime  @default(now())
+  confirmedAt DateTime?
+
+  @@map("dt_recovery_kit")
 }

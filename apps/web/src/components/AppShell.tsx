@@ -58,8 +58,12 @@ function isActive(pathname: string, item: NavItem) {
 }
 
 /** Page name for the top bar: the palette's label for the route, else the path itself. */
+/** The command for this page, else the closest parent page's (a run page shows "Backups"). */
 function pageName(commands: Command[], pathname: string) {
-  return commands.find((c) => c.href === pathname)?.label ?? pathname;
+  const parent = commands
+    .filter((c) => c.href !== "/" && pathname.startsWith(`${c.href}/`))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  return commands.find((c) => c.href === pathname)?.label ?? parent?.label ?? pathname;
 }
 
 function initials(name: string, email: string) {

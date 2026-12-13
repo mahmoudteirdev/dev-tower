@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { Alert, Badge, Button, Panel, TabPanel, Tabs } from "@/components/ui";
+import { formatBytes } from "@/lib/format";
 import type { WorkspaceProject } from "@/lib/workspace";
 import { EnvMatrix } from "./EnvMatrix";
 
@@ -35,16 +36,6 @@ const HISTORY_FILTERS = [
 function subscribeHash(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
   return () => window.removeEventListener("hashchange", onChange);
-}
-
-function formatBytes(n: number) {
-  const units = ["B", "KiB", "MiB", "GiB"];
-  let i = 0;
-  while (n >= 1024 && i < units.length - 1) {
-    n /= 1024;
-    i++;
-  }
-  return `${i ? n.toFixed(1) : n} ${units[i]}`;
 }
 
 function downloadCsv(name: string, rows: HistoryRow[]) {
