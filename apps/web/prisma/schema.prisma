@@ -25,12 +25,15 @@ model User {
   twofactors           TwoFactor[]
   passkeys             Passkey[]
 
-  projects       Project[]
-  deviceTokens   DeviceToken[]
-  mcpAuditLogs   McpAuditLog[]
-  alerts         AlertEvent[]
-  securityEvents SecurityEvent[]
-  recoveryKit    RecoveryKit?
+  projects        Project[]
+  deviceTokens    DeviceToken[]
+  mcpAuditLogs    McpAuditLog[]
+  alerts          AlertEvent[]
+  securityEvents  SecurityEvent[]
+  recoveryKit     RecoveryKit?
+  costItems       CostItem[]
+  /// Monthly budget in cents for the Costs page; null turns the budget alert off.
+  costBudgetCents Int?
 
   @@map("user")
 }
@@ -140,6 +143,7 @@ model Project {
   resourceLinks ProjectResourceLink[]
   backupJobs    BackupJob[]
   events        ProjectEvent[]
+  costItems     CostItem[]
 
   @@unique([userId, slug])
   @@map("dt_project")
@@ -193,14 +197,16 @@ model InfraResource {
 }
 
 model ProjectResourceLink {
-  id         String        @id @default(cuid())
-  projectId  String
-  project    Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  resourceId String
-  resource   InfraResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
-  envKey     String
-  role       String        @default("primary")
-  createdAt  DateTime      @default(now())
+  id                String        @id @default(cuid())
+  projectId         String
+  project           Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  resourceId        String
+  resource          InfraResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  envKey            String
+  role              String        @default("primary")
+  /// The user marked this resource's use by several projects as intentional (mutes the shared-host alert).
+  sharedIntentional Boolean       @default(false)
+  createdAt         DateTime      @default(now())
 
   @@unique([projectId, resourceId, envKey])
   @@map("dt_project_resource_link")
@@ -271,17 +277,24 @@ model McpAuditLog {
   @@map("dt_mcp_audit_log")
 }
 
+/// One alert, keyed so each evaluation updates it instead of adding a copy.
+/// Alerts are worked out from live data; rows keep snoozes and the Resolved history.
 model AlertEvent {
-  id        String    @id @default(cuid())
-  userId    String
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  severity  String // critical | warning | info
-  category  String // SECURITY | BACKUP | DRIFT | EXPIRY | HEALTH
-  title     String
-  message   String
-  readAt    DateTime?
-  createdAt DateTime  @default(now())
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Stable identity, e.g. "leak:<projectId>" or "expiry:<resourceId>".
+  key          String
+  severity     String // critical | warning | info
+  category     String // SECURITY | BACKUP | DRIFT | EXPIRY | HEALTH | COST
+  title        String
+  message      String
+  readAt       DateTime?
+  snoozedUntil DateTime?
+  resolvedAt   DateTime?
+  createdAt    DateTime  @default(now())
 
+  @@unique([userId, key])
   @@index([userId])
   @@map("dt_alert_event")
 }
@@ -376,4 +389,25 @@ model RecoveryKit {
   confirmedAt DateTime?
 
   @@map("dt_recovery_kit")
+}
+
+/// A monthly cost the user entered (no provider APIs yet). Past months keep it after it ends.
+model CostItem {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// null = account-wide (a plan or domains not tied to one project)
+  projectId    String?
+  project      Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  provider     String
+  label        String
+  monthlyCents Int
+  /// First day of the first month it was paid
+  since        DateTime
+  /// Set when removed; months before this keep counting it
+  until        DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([userId])
+  @@map("dt_cost_item")
 }

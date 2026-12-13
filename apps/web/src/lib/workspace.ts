@@ -147,19 +147,21 @@ export async function loadWorkspace(userId: string) {
   const now = new Date();
   const rows = await queryProjects(userId);
 
-  // A data host used by two or more projects is a shared host.
-  const hostProjects = new Map<string, Set<string>>();
+  // A data host used by two or more projects is a shared host, unless every one of
+  // those links was marked intentional (a project that joins later makes it shared again).
+  const hostProjects = new Map<string, { names: Set<string>; intentional: boolean }>();
   for (const p of rows) {
     for (const l of p.resourceLinks) {
       if (!DATA_KINDS.has(l.resource.kind)) continue;
-      const set = hostProjects.get(l.resource.host) ?? new Set();
-      set.add(p.name);
-      hostProjects.set(l.resource.host, set);
+      const entry = hostProjects.get(l.resource.host) ?? { names: new Set<string>(), intentional: true };
+      entry.names.add(p.name);
+      entry.intentional &&= l.sharedIntentional;
+      hostProjects.set(l.resource.host, entry);
     }
   }
   const sharedHosts = [...hostProjects]
-    .filter(([, names]) => names.size > 1)
-    .map(([host, names]) => ({ host, projects: [...names].sort() }));
+    .filter(([, h]) => h.names.size > 1 && !h.intentional)
+    .map(([host, h]) => ({ host, projects: [...h.names].sort() }));
 
   const projects = rows.map((p) => {
     const { rows: env, scanned } = envMatrix(p.environments);
@@ -204,9 +206,9 @@ export async function loadWorkspace(userId: string) {
     .filter((s) => now.getTime() - s.createdAt.getTime() < 7 * DAY_MS);
 
   const comingUp = rows
-    .flatMap((p) => p.resourceLinks.map((l) => l.resource))
+    .flatMap((p) => p.resourceLinks.map((l) => ({ ...l.resource, slug: p.slug })))
     .filter((r, i, all) => r.expiresAt && all.findIndex((x) => x.id === r.id) === i)
-    .map((r) => ({ id: r.id, name: r.name, days: (r.expiresAt!.getTime() - now.getTime()) / DAY_MS }))
+    .map((r) => ({ id: r.id, name: r.name, slug: r.slug, expiresAt: r.expiresAt!, days: (r.expiresAt!.getTime() - now.getTime()) / DAY_MS }))
     .filter((r) => r.days <= 30)
     .sort((a, b) => a.days - b.days);
 

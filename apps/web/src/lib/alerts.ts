@@ -1,0 +1,211 @@
+import "server-only";
+
+import { loadCosts, formatMoney } from "./costs";
+import prisma from "./db";
+import { formatWhen, loadWorkspace } from "./workspace";
+
+/**
+ * Alerts are worked out from live data each time they're read (no scheduler).
+ * Each has a stable key; rows in dt_alert_event keep snoozes and, once a
+ * check stops firing, the Resolved history.
+ */
+
+const DAY_MS = 24 * 3600_000;
+const KIT_CHECK_DAYS = 90;
+
+export interface Alert {
+  key: string;
+  /** Badge text: Leak, Shared host, Backup, … */
+  kind: string;
+  category: "SECURITY" | "BACKUP" | "EXPIRY" | "COST";
+  severity: "critical" | "warning" | "info";
+  /** The thing it's about: a project, host, token or resource. */
+  subject: string;
+  title: string;
+  why: string;
+  cta?: { label: string; href: string };
+  /** Upcoming alerts: when it happens. */
+  dueAt?: Date;
+}
+
+/** Leaks and shared hosts can't be muted. */
+export function canSnooze(a: { category: string }) {
+  return a.category !== "SECURITY";
+}
+
+function dateOnly(d: Date) {
+  return d.toISOString().slice(0, 10);
+}
+
+async function computeAlerts(userId: string, now: Date): Promise<Alert[]> {
+  const [ws, costs, tokens, kit] = await Promise.all([
+    loadWorkspace(userId),
+    loadCosts(userId, now),
+    prisma.deviceToken.findMany({
+      where: { userId, revokedAt: null, expiresAt: { not: null, lte: new Date(now.getTime() + 30 * DAY_MS) } },
+    }),
+    prisma.recoveryKit.findUnique({ where: { userId } }),
+  ]);
+  const alerts: Alert[] = [];
+
+  for (const p of ws.projects) {
+    if (p.leak) {
+      alerts.push({
+        key: `leak:${p.id}`,
+        kind: "Leak",
+        category: "SECURITY",
+        severity: "critical",
+        subject: p.name,
+        title: ".env files aren't ignored by git",
+        why: "Anything committed from them is in the repo history. Rotate the keys, then clean the history.",
+        cta: { label: "Respond", href: `/projects/${p.slug}#overview` },
+      });
+    }
+    const run = p.backups.runs[0];
+    if (p.backups.last?.failed) {
+      alerts.push({
+        key: `backup:${p.id}`,
+        kind: "Backup",
+        category: "BACKUP",
+        severity: "critical",
+        subject: p.name,
+        title: "Last backup didn't finish",
+        why: `The run ${p.backups.last.when} failed or missed a destination. Earlier good backups stay restorable.`,
+        cta: run ? { label: "View run", href: `/backups/runs/${run.id}` } : undefined,
+      });
+    } else if (p.backups.stale) {
+      alerts.push({
+        key: `stale:${p.id}`,
+        kind: "Backup",
+        category: "BACKUP",
+        severity: "warning",
+        subject: p.name,
+        title: "No backup in the last 48 hours",
+        why: "No schedule is set, so backups only run when you start them.",
+        cta: { label: "Open backups", href: "/backups" },
+      });
+    }
+  }
+
+  for (const s of ws.sharedHosts) {
+    alerts.push({
+      key: `shared:${s.host}`,
+      kind: "Shared host",
+      category: "SECURITY",
+      severity: "critical",
+      subject: s.host,
+      title: `Used by ${s.projects.join(" and ")}`,
+      why: "A migration in one can break the other.",
+      cta: { label: "Open graph", href: `/graph?host=${encodeURIComponent(s.host)}` },
+    });
+  }
+
+  if (costs.budgetCents !== null && costs.projected > costs.budgetCents) {
+    alerts.push({
+      key: "budget",
+      kind: "Budget",
+      category: "COST",
+      severity: "warning",
+      subject: "Costs",
+      title: `${costs.monthName} is projected at ${formatMoney(costs.projected)}`,
+      why: `That's over your ${formatMoney(costs.budgetCents)} budget.`,
+      cta: { label: "Open costs", href: "/costs" },
+    });
+  }
+
+  if (!kit?.confirmedAt) {
+    alerts.push({
+      key: "kit",
+      kind: "Recovery Kit",
+      category: "BACKUP",
+      severity: "warning",
+      subject: "Backups",
+      title: kit ? "Recovery Kit not confirmed" : "No Recovery Kit yet",
+      why: "Without a confirmed kit you can't be sure you could open backups without your account.",
+      cta: { label: kit ? "Make a new kit" : "Create kit", href: "/backups/recovery-kit" },
+    });
+  }
+
+  // Upcoming: things that happen within 30 days.
+  for (const r of ws.comingUp) {
+    alerts.push({
+      key: `expiry:${r.id}`,
+      kind: "Renewal",
+      category: "EXPIRY",
+      severity: r.days <= 7 ? "critical" : "warning",
+      subject: r.name,
+      title: `Expires ${dateOnly(r.expiresAt)}`,
+      why: "Renew it, or turn off auto-renew at the provider if you don't need it.",
+      cta: { label: "Open project", href: `/projects/${r.slug}` },
+      dueAt: r.expiresAt,
+    });
+  }
+  for (const t of tokens) {
+    alerts.push({
+      key: `token:${t.id}`,
+      kind: "Token",
+      category: "EXPIRY",
+      severity: "info",
+      subject: t.label,
+      title: `${t.kind} token expires ${dateOnly(t.expiresAt!)}`,
+      why: t.lastUsedAt ? `Last used ${formatWhen(t.lastUsedAt, now)}; it stops working on that date.` : "It stops working on that date.",
+      dueAt: t.expiresAt!,
+    });
+  }
+  if (kit?.confirmedAt) {
+    const due = new Date(kit.confirmedAt.getTime() + KIT_CHECK_DAYS * DAY_MS);
+    if (due.getTime() - now.getTime() <= 14 * DAY_MS) {
+      alerts.push({
+        key: "kit-check",
+        kind: "Recovery Kit",
+        category: "BACKUP",
+        severity: "info",
+        subject: kit.kitId,
+        title: `Check your Recovery Kit by ${dateOnly(due)}`,
+        why: "Make sure the printed or saved words are still where you left them.",
+        cta: { label: "Open kit", href: "/backups/recovery-kit" },
+        dueAt: due,
+      });
+    }
+  }
+  return alerts;
+}
+
+/** Works out the current alerts, stores them, resolves the ones that stopped. */
+export async function syncAlerts(userId: string, now = new Date()) {
+  const current = await computeAlerts(userId, now);
+  const stored = await prisma.alertEvent.findMany({ where: { userId } });
+  const keys = new Set(current.map((a) => a.key));
+
+  for (const a of current) {
+    const data = { severity: a.severity, category: a.category, title: a.title, message: a.why, resolvedAt: null };
+    await prisma.alertEvent.upsert({
+      where: { userId_key: { userId, key: a.key } },
+      create: { userId, key: a.key, ...data },
+      update: data,
+    });
+  }
+  const gone = stored.filter((s) => !keys.has(s.key) && !s.resolvedAt);
+  if (gone.length) {
+    await prisma.alertEvent.updateMany({ where: { id: { in: gone.map((g) => g.id) } }, data: { resolvedAt: now, snoozedUntil: null } });
+  }
+
+  const rows = new Map((await prisma.alertEvent.findMany({ where: { userId } })).map((r) => [r.key, r]));
+  const snoozed = (a: Alert) => {
+    const until = rows.get(a.key)?.snoozedUntil;
+    return !!until && until > now && canSnooze(a);
+  };
+  const open = current.filter((a) => !snoozed(a));
+  const order = { critical: 0, warning: 1, info: 2 };
+
+  return {
+    checkedAt: now,
+    active: open.filter((a) => !a.dueAt).sort((a, b) => order[a.severity] - order[b.severity]),
+    upcoming: open.filter((a) => a.dueAt).sort((a, b) => +a.dueAt! - +b.dueAt!),
+    snoozed: current.filter(snoozed).map((a) => ({ ...a, until: rows.get(a.key)!.snoozedUntil! })),
+    resolved: [...rows.values()]
+      .filter((r) => r.resolvedAt && now.getTime() - r.resolvedAt.getTime() < 30 * DAY_MS)
+      .sort((a, b) => +b.resolvedAt! - +a.resolvedAt!)
+      .map((r) => ({ key: r.key, category: r.category, title: r.title, why: r.message, resolvedAt: r.resolvedAt! })),
+  };
+}
