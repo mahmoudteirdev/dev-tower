@@ -10,7 +10,7 @@ export default async function GraphPage({ searchParams }: { searchParams: Promis
   const { host } = await searchParams;
   const now = new Date();
   const projects = await prisma.project.findMany({
-    where: { userId: user.id },
+    where: { userId: user.id, archivedAt: null },
     orderBy: { name: "asc" },
     include: { resourceLinks: { include: { resource: true } } },
   });

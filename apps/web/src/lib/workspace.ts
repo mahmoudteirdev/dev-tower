@@ -79,7 +79,7 @@ export interface BackupRun {
 
 async function queryProjects(userId: string) {
   return prisma.project.findMany({
-    where: { userId },
+    where: { userId, archivedAt: null },
     orderBy: { name: "asc" },
     include: {
       environments: { include: { secrets: { select: { key: true, valueHash: true } } } },

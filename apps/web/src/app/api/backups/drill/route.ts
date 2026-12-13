@@ -31,7 +31,7 @@ export async function GET(request: Request) {
     const { user } = await requireEnforcedSecurity(request.headers);
     const drill = await prisma.restoreDrill.findFirst({
       where: { id, run: { job: { project: { userId: user.id } } } },
-      select: { status: true, tables: true, rows: true, mismatches: true, error: true, source: true },
+      select: { status: true, tables: true, rows: true, mismatches: true, error: true, source: true, target: true, safetyRunId: true },
     });
     if (!drill) return NextResponse.json({ error: "Drill not found" }, { status: 404 });
     return NextResponse.json(drill);

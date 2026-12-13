@@ -302,6 +302,8 @@ dialog.ui-cmdk[open] { display: flex; }
   .dt-kit-print, .dt-kit-print * { visibility: visible; color: #000; }
   .dt-kit-print { display: block; position: absolute; inset: 0; padding: 32px; font-family: var(--font-sans); }
   .dt-kit-print .dt-kit-words { background: none; border-color: #999; }
+  .dt-report-print, .dt-report-print * { visibility: visible; color: #000; }
+  .dt-report-print { position: absolute; inset: 0; padding: 32px; }
 }
 
 /* Dependency graph: one row per project, columns line up across rows. */
@@ -326,3 +328,9 @@ a.dt-node:hover, button.dt-node:hover { border-color: var(--ink-muted); }
 /* Alerts list: when · what · actions (board Web-Alerts). */
 .dt-alert-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; }
 @media (max-width: 720px) { .dt-alert-row { grid-template-columns: 64px minmax(0, 1fr); } .dt-alert-row > :last-child { grid-column: 1 / -1; } }
+
+/* Leak response: steps beside the panels (board Web-LeakResponse); one key per row. */
+.dt-leak-grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.dt-leak-grid > .dt-steps { margin: 0; }
+.dt-leak-key { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); gap: var(--space-3); padding: 14px var(--space-4); border-bottom: 1px solid var(--line); align-items: center; }
+@media (max-width: 960px) { .dt-leak-grid, .dt-leak-key { grid-template-columns: minmax(0, 1fr); } }

@@ -1,4 +1,5 @@
-import { notFound } from "next/navigation";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
 import { Badge } from "@/components/ui";
 import { requireAccess } from "@/lib/access";
 import prisma from "@/lib/db";
@@ -10,7 +11,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const { user } = await requireAccess();
   const { projects } = await loadWorkspace(user.id);
   const project = projects.find((p) => p.slug === slug);
-  if (!project) notFound();
+  if (!project) {
+    // An archived project's page is its shutdown report.
+    const archived = await prisma.project.findFirst({ where: { slug, userId: user.id, archivedAt: { not: null } }, select: { id: true } });
+    if (archived) redirect(`/projects/${slug}/shut-down`);
+    notFound();
+  }
 
   const now = new Date();
   const events = await prisma.projectEvent.findMany({
@@ -31,7 +37,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </h1>
           <span className="t-sm c-muted">{chain || "No hosting or databases found yet"}</span>
         </div>
-        <Badge tone={project.tone}>{project.status}</Badge>
+        <div className="ui-row">
+          <Badge tone={project.tone}>{project.status}</Badge>
+          <Link className="dt-btn dt-btn-ghost" href={`/projects/${project.slug}/shut-down`}>Shut down project…</Link>
+        </div>
       </div>
       <ProjectWorkspace
         project={project}

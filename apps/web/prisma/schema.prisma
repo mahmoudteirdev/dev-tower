@@ -122,28 +122,32 @@ model Passkey {
 // --- Dev Tower Infrastructure, Vault & Backups ---
 
 model Project {
-  id              String   @id @default(cuid())
+  id              String    @id @default(cuid())
   userId          String
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   name            String
   slug            String
   localPath       String?
   framework       String?
-  hostingPlatform String   @default("unknown")
+  hostingPlatform String    @default("unknown")
   vercelProjectId String?
   productionUrl   String?
   repoUrl         String?
-  envIgnoredInGit Boolean  @default(true)
-  healthStatus    String   @default("HEALTHY")
+  envIgnoredInGit Boolean   @default(true)
+  healthStatus    String    @default("HEALTHY")
   latencyMs       Int?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  /// Set when a shut down finishes: hidden from the workspace, its final backup kept.
+  archivedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   environments  Environment[]
   resourceLinks ProjectResourceLink[]
   backupJobs    BackupJob[]
   events        ProjectEvent[]
   costItems     CostItem[]
+  leakIncidents LeakIncident[]
+  shutdown      Shutdown?
 
   @@unique([userId, slug])
   @@map("dt_project")
@@ -360,19 +364,23 @@ model BackupRun {
 
 /// Restore drill: restore a run into a scratch database, compare row counts, drop it.
 model RestoreDrill {
-  id         String    @id @default(cuid())
-  runId      String
-  run        BackupRun @relation(fields: [runId], references: [id], onDelete: Cascade)
-  status     String // RUNNING | PASSED | FAILED
-  source     String? // destination the archive was downloaded from
-  tables     Int?
-  rows       Int?
+  id          String    @id @default(cuid())
+  runId       String
+  run         BackupRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  /// scratch: a drill into a throwaway database. production: replaces the live data.
+  target      String    @default("scratch")
+  /// Production restores back up the current data first.
+  safetyRunId String?
+  status      String // RUNNING | PASSED | FAILED
+  source      String? // destination the archive was downloaded from
+  tables      Int?
+  rows        Int?
   /// Tables whose counts differ: [{ table, expected, restored }]
-  mismatches Json?
-  error      String?
-  log        String    @default("") @db.Text
-  startedAt  DateTime  @default(now())
-  finishedAt DateTime?
+  mismatches  Json?
+  error       String?
+  log         String    @default("") @db.Text
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
 
   @@index([runId, startedAt])
   @@map("dt_restore_drill")
@@ -410,4 +418,55 @@ model CostItem {
 
   @@index([userId])
   @@map("dt_cost_item")
+}
+
+/// A leak response: every secret in the project goes rotate → update → verify.
+model LeakIncident {
+  id         String    @id @default(cuid())
+  projectId  String
+  project    Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  status     String    @default("OPEN") // OPEN | RESOLVED
+  keys       LeakKey[]
+  openedAt   DateTime  @default(now())
+  resolvedAt DateTime?
+
+  @@index([projectId])
+  @@map("dt_leak_incident")
+}
+
+model LeakKey {
+  id           String       @id @default(cuid())
+  incidentId   String
+  incident     LeakIncident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  key          String
+  state        String       @default("TODO") // TODO | ROTATED | UPDATED | DEAD | SKIPPED
+  /// The exposed values, vault-encrypted, kept only to test that they're dead. Erased on close.
+  leakedVals   String[]
+  leakedHashes String[]
+  /// Result of the last check, e.g. "old key rejected (401)". Never a value.
+  check        String?
+  checkedAt    DateTime?
+
+  @@unique([incidentId, key])
+  @@map("dt_leak_key")
+}
+
+/// Shutting a project down: review → final backup → revoke keys → delete (after 24h) → archived.
+model Shutdown {
+  id           String    @id @default(cuid())
+  projectId    String    @unique
+  project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  step         Int       @default(1)
+  /// Per item id: DELETE | KEEP | ARCHIVE
+  choices      Json      @default("{}")
+  backupRunIds String[]
+  keepFor      String    @default("1 year")
+  /// Env keys the user ticked as revoked at the provider.
+  revoked      String[]
+  scheduledFor DateTime?
+  completedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@map("dt_shutdown")
 }

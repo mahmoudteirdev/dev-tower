@@ -204,9 +204,9 @@ function message(err: unknown) {
 // ---------------------------------------------------------------- backups
 
 /** Databases Dev Tower can back up: Postgres resources linked to the user's projects. */
-async function backupTargets(userId: string, projectId?: string) {
+export async function backupTargets(userId: string, projectId?: string) {
   const links = await prisma.projectResourceLink.findMany({
-    where: { project: { userId, ...(projectId && { id: projectId }) }, resource: { kind: "database" } },
+    where: { project: { userId, archivedAt: null, ...(projectId && { id: projectId }) }, resource: { kind: "database" } },
     include: { resource: true },
   });
   return links.filter((l) => POSTGRES_PROVIDERS.has(l.resource.provider.toLowerCase()));
@@ -219,7 +219,7 @@ async function backupTargets(userId: string, projectId?: string) {
 export async function createBackupRuns(userId: string, scope: { projectId?: string; jobId?: string }) {
   let jobIds: string[];
   if (scope.jobId) {
-    const job = await prisma.backupJob.findFirst({ where: { id: scope.jobId, project: { userId } } });
+    const job = await prisma.backupJob.findFirst({ where: { id: scope.jobId, project: { userId, archivedAt: null } } });
     if (!job) throw new SecurityGateError("Backup job not found.", 404, "NOT_FOUND");
     jobIds = [job.id];
   } else {
@@ -254,6 +254,22 @@ export async function createBackupRuns(userId: string, scope: { projectId?: stri
   return { runIds, newRunIds };
 }
 
+/** The database's URL from the project's own env (production first), decrypted only here. */
+function databaseUrlFor(
+  project: { name: string; resourceLinks: { resourceId: string; envKey: string }[]; environments: { name: string; secrets: { key: string; encryptedVal: string }[] }[] },
+  resourceId: string,
+) {
+  const masterKey = process.env.VAULT_MASTER_KEY;
+  if (!masterKey) throw new StageError("connect", "VAULT_MASTER_KEY isn't set on the server.");
+  const envKey = project.resourceLinks.find((l) => l.resourceId === resourceId)?.envKey ?? "DATABASE_URL";
+  const env = ENV_ORDER.map((n) => project.environments.find((e) => e.name === n)).find((e) => e?.secrets.some((s) => s.key === envKey));
+  const secret = env?.secrets.find((s) => s.key === envKey);
+  if (!env || !secret) {
+    throw new StageError("connect", `No ${envKey} value is stored for ${project.name}. Run dt scan in its folder.`);
+  }
+  return { url: decryptSecret(secret.encryptedVal, masterKey), envKey, envName: env.name };
+}
+
 export async function executeBackupRun(runId: string) {
   const log = logger();
   let stage = "connect";
@@ -277,20 +293,10 @@ export async function executeBackupRun(runId: string) {
   const { project, resource } = run.job;
 
   try {
-    const masterKey = process.env.VAULT_MASTER_KEY;
-    if (!masterKey) throw new StageError("connect", "VAULT_MASTER_KEY isn't set on the server.");
-
-    // The database URL is the project's own env value, decrypted only here.
-    const envKey = project.resourceLinks.find((l) => l.resourceId === resource.id)?.envKey ?? "DATABASE_URL";
-    const env = ENV_ORDER.map((n) => project.environments.find((e) => e.name === n)).find((e) =>
-      e?.secrets.some((s) => s.key === envKey),
-    );
-    const secret = env?.secrets.find((s) => s.key === envKey);
-    if (!env || !secret) {
-      throw new StageError("connect", `No ${envKey} value is stored for ${project.name}. Run dt scan in its folder.`);
-    }
-    const db = connection(decryptSecret(secret.encryptedVal, masterKey));
-    log.say(`using ${envKey} from ${env.name} · ${resource.host}`);
+    const masterKey = process.env.VAULT_MASTER_KEY!;
+    const source = databaseUrlFor(project, resource.id);
+    const db = connection(source.url);
+    log.say(`using ${source.envKey} from ${source.envName} · ${resource.host}`);
 
     stage = "tools";
     const version = await pgToolsVersion();
@@ -396,6 +402,18 @@ export async function assertDrillable(userId: string, runId: string) {
   return run.drills[0]?.id ?? null;
 }
 
+/** Downloads and decrypts a run's archive, preferring the local copy. */
+async function downloadRun(run: { plaintextSha256: string | null; snapshots: { status: string; target: string; remoteId: string | null; remoteKey: string }[] }) {
+  const dests = destinations();
+  const snapshot = run.snapshots
+    .filter((s) => s.status === "UPLOADED" && dests.some((d) => d.target === s.target && d.driver))
+    .sort((a, b) => Number(b.target === "local") - Number(a.target === "local"))[0];
+  if (!snapshot) throw new StageError("download", "No destination holding this backup is set up on this server.");
+  const dest = dests.find((d) => d.target === snapshot.target)!;
+  const raw = await downloadBackup(dest.driver!, snapshot.remoteId ?? snapshot.remoteKey, run.plaintextSha256!, process.env.VAULT_MASTER_KEY!);
+  return { raw, label: dest.label };
+}
+
 export async function executeDrill(drillId: string) {
   const log = logger();
   const drill = await prisma.restoreDrill.findUniqueOrThrow({
@@ -408,16 +426,8 @@ export async function executeDrill(drillId: string) {
   let created = false;
 
   try {
-    const masterKey = process.env.VAULT_MASTER_KEY!;
-    const dests = destinations();
-    // Prefer the local copy; fall back to any destination that has the archive.
-    const snapshot = run.snapshots
-      .filter((s) => s.status === "UPLOADED" && dests.some((d) => d.target === s.target && d.driver))
-      .sort((a, b) => Number(b.target === "local") - Number(a.target === "local"))[0];
-    if (!snapshot) throw new StageError("download", "No destination holding this backup is set up on this server.");
-    const dest = dests.find((d) => d.target === snapshot.target)!;
-
-    const raw = await downloadBackup(dest.driver!, snapshot.remoteId ?? snapshot.remoteKey, run.plaintextSha256!, masterKey);
+    const { raw, label } = await downloadRun(run);
+    const dest = { label };
     log.say(`download ok from ${dest.label} · SHA-256 matches · decrypted ${formatBytes(raw.byteLength)}`);
 
     await withClient(admin.full, (c) => c.query(`create database ${c.escapeIdentifier(scratch)}`));
@@ -472,5 +482,113 @@ export async function executeDrill(drillId: string) {
         .catch((e) => console.error(`[dev-tower] couldn't drop scratch database ${scratch}: ${message(e)}`));
       await prisma.restoreDrill.update({ where: { id: drillId }, data: { log: log.text() } });
     }
+  }
+}
+
+// ---------------------------------------------------------------- restore to production
+
+/** Checks a run can replace production; returns the project's name, which the user types to confirm. */
+export async function assertRestorable(userId: string, runId: string) {
+  const run = await prisma.backupRun.findFirst({
+    where: { id: runId, job: { project: { userId, archivedAt: null } } },
+    include: { snapshots: true, job: { include: { project: true } } },
+  });
+  if (!run) throw new SecurityGateError("Backup run not found.", 404, "NOT_FOUND");
+  if (!run.snapshots.some((s) => s.status === "UPLOADED") || !run.tables) {
+    throw new SecurityGateError("This run has no uploaded backup to restore.", 409, "NOTHING_TO_RESTORE");
+  }
+  const busy = await prisma.backupRun.count({ where: { jobId: run.jobId, status: "RUNNING" } });
+  const restoring = await prisma.restoreDrill.count({ where: { status: "RUNNING", target: "production", run: { jobId: run.jobId } } });
+  if (busy || restoring) throw new SecurityGateError("A backup or restore of this database is running. Try again when it's done.", 409, "BUSY");
+  return run.job.project.name;
+}
+
+/**
+ * Replaces the live database with a backup: back up the current data first,
+ * restore in one transaction (all or nothing), then compare row counts.
+ */
+export async function executeProductionRestore(drillId: string) {
+  const log = logger();
+  const drill = await prisma.restoreDrill.findUniqueOrThrow({
+    where: { id: drillId },
+    include: {
+      run: {
+        include: {
+          snapshots: true,
+          job: { include: { resource: true, project: { include: { resourceLinks: true, environments: { include: { secrets: true } } } } } },
+        },
+      },
+    },
+  });
+  const { run } = drill;
+  const { project, resource } = run.job;
+  const fail = (error: string) =>
+    prisma.restoreDrill.update({ where: { id: drillId }, data: { status: "FAILED", error, log: log.text(), finishedAt: new Date() } });
+
+  try {
+    // 1. Safety backup of what's there now. If it fails, production is never touched.
+    const safety = await prisma.backupRun.create({ data: { jobId: run.jobId, status: "RUNNING" } });
+    await prisma.restoreDrill.update({ where: { id: drillId }, data: { safetyRunId: safety.id } });
+    await executeBackupRun(safety.id);
+    const safe = await prisma.backupRun.findUniqueOrThrow({ where: { id: safety.id } });
+    if (safe.status !== "OK" && safe.status !== "PARTIAL") {
+      log.say(`safety backup #${safe.number} failed: ${safe.error}`);
+      await fail(`The safety backup failed, so production wasn't touched: ${safe.error}`);
+      await projectEvent(project.id, `Restore of backup #${run.number} stopped: safety backup failed`, null);
+      return;
+    }
+    log.say(`safety backup #${safe.number} ok · current data saved`);
+
+    // 2. The chosen backup.
+    const { raw, label } = await downloadRun(run);
+    log.say(`download ok from ${label} · SHA-256 matches · decrypted ${formatBytes(raw.byteLength)}`);
+
+    // 3. Restore in one transaction: any error rolls everything back.
+    const source = databaseUrlFor(project, resource.id);
+    const target = connection(source.url);
+    log.say(`restoring into ${source.envKey} from ${source.envName} · ${resource.host}`);
+    const restore = await exec(
+      pgBin("pg_restore"),
+      ["--clean", "--if-exists", "--single-transaction", "--no-owner", "--no-privileges", `--dbname=${target.withoutPassword}`],
+      target.env,
+      raw,
+    );
+    if (restore.code !== 0) {
+      const why = lastLine(restore.stderr);
+      log.say(`restore stopped: ${why}`);
+      await fail(`pg_restore stopped and rolled back, so the data is as it was: ${why}`);
+      await projectEvent(project.id, `Restore of backup #${run.number} rolled back`, null);
+      return;
+    }
+    log.say("restore ok · committed");
+
+    // 4. Row counts must match the backup's.
+    const expected = run.tables as unknown as TableCount[];
+    const restored = new Map((await tableCounts(target.full)).map((t) => [t.table, t.rows]));
+    const mismatches = expected
+      .filter((t) => restored.get(t.table) !== t.rows)
+      .map((t) => ({ table: t.table, expected: t.rows, restored: restored.get(t.table) ?? null }));
+    const rows = expected.reduce((n, t) => n + t.rows, 0);
+    const passed = mismatches.length === 0;
+    log.say(passed ? `compare ok · ${expected.length} tables · ${rows.toLocaleString("en-US")} rows` : `compare: ${mismatches.length} of ${expected.length} tables differ`);
+    await prisma.restoreDrill.update({
+      where: { id: drillId },
+      data: {
+        status: passed ? "PASSED" : "FAILED",
+        source: label,
+        tables: expected.length,
+        rows,
+        mismatches: mismatches as unknown as Prisma.InputJsonValue,
+        error: passed ? null : `Row counts differ from the backup. Safety backup #${safe.number} has the data from before.`,
+        log: log.text(),
+        finishedAt: new Date(),
+      },
+    });
+    await projectEvent(project.id, `Restored ${source.envName} from backup #${run.number} (safety backup #${safe.number})${passed ? "" : ": row counts differ"}`, null);
+  } catch (err) {
+    const msg = message(err);
+    log.say(`restore failed: ${msg}`);
+    await fail(msg);
+    await projectEvent(project.id, `Restore of backup #${run.number} failed`, null);
   }
 }

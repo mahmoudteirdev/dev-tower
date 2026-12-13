@@ -11,9 +11,9 @@ export default async function CostsPage() {
   const now = new Date();
   const [costs, projects, resources] = await Promise.all([
     loadCosts(user.id, now),
-    prisma.project.findMany({ where: { userId: user.id }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    prisma.project.findMany({ where: { userId: user.id, archivedAt: null }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     prisma.infraResource.findMany({
-      where: { links: { some: { project: { userId: user.id } } } },
+      where: { links: { some: { project: { userId: user.id, archivedAt: null } } } },
       select: { name: true, provider: true, expiresAt: true, links: { select: { project: { select: { name: true } } } } },
     }),
   ]);

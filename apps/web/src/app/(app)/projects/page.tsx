@@ -2,13 +2,20 @@ import { CopyCommand } from "@/components/CopyCommand";
 import { PageHeader } from "@/components/PageHeader";
 import { ProjectsTable } from "@/components/ProjectsTable";
 import { Panel } from "@/components/ui";
+import Link from "next/link";
 import { requireAccess } from "@/lib/access";
+import prisma from "@/lib/db";
 import { loadWorkspace, projectRow } from "@/lib/workspace";
 
 export default async function ProjectsPage() {
   const { user } = await requireAccess();
   const ws = await loadWorkspace(user.id);
   const n = ws.projects.length;
+  const archived = await prisma.project.findMany({
+    where: { userId: user.id, archivedAt: { not: null } },
+    orderBy: { archivedAt: "desc" },
+    select: { name: true, slug: true, archivedAt: true },
+  });
 
   return (
     <>
@@ -34,6 +41,19 @@ export default async function ProjectsPage() {
         <section className="dt-panel">
           <ProjectsTable rows={ws.projects.map(projectRow)} variant="all" />
         </section>
+      )}
+      {archived.length > 0 && (
+        <Panel title="Archived">
+          <ul className="ui-col" style={{ listStyle: "none", margin: 0, padding: "8px 16px", gap: 8 }}>
+            {archived.map((p) => (
+              <li key={p.slug} className="ui-row">
+                <code className="t-code">{p.name}</code>
+                <span className="t-sm c-muted">archived {p.archivedAt!.toISOString().slice(0, 10)}</span>
+                <Link className="t-sm" style={{ marginLeft: "auto" }} href={`/projects/${p.slug}/shut-down`}>Shutdown report</Link>
+              </li>
+            ))}
+          </ul>
+        </Panel>
       )}
     </>
   );

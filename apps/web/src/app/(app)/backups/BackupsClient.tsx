@@ -207,13 +207,16 @@ interface DrillResult {
   mismatches: { table: string; expected: number; restored: number | null }[] | null;
   error: string | null;
   source: string | null;
+  target: "scratch" | "production";
 }
 
 const PIPE = ["download", "SHA-256", "decrypt", "restore", "compare"];
+const PROD_PIPE = ["safety backup", "download", "restore", "compare"];
 
 /**
- * Restore drill: confirm → step-up → running (polls) → result. It restores
- * into a scratch database, never into production.
+ * Restore: pick scratch (a drill) or production → confirm → step-up → running
+ * (polls) → result. Production also needs the project's name typed, backs up
+ * the current data first and restores in one transaction.
  */
 function DrillFlow({ run, onClose }: { run: SnapshotRow | null; onClose: () => void }) {
   const router = useRouter();
@@ -221,7 +224,10 @@ function DrillFlow({ run, onClose }: { run: SnapshotRow | null; onClose: () => v
   const [drillId, setDrillId] = useState<string | null>(null);
   const [result, setResult] = useState<DrillResult | null>(null);
   const [slow, setSlow] = useState(false);
+  const [target, setTarget] = useState<"scratch" | "production">("scratch");
+  const [typed, setTyped] = useState("");
   const resultRef = useRef<HTMLDivElement>(null);
+  const prod = target === "production";
 
   useEffect(() => {
     if (!drillId) return;
@@ -255,12 +261,16 @@ function DrillFlow({ run, onClose }: { run: SnapshotRow | null; onClose: () => v
     setDrillId(null);
     setResult(null);
     setSlow(false);
+    setTarget("scratch");
+    setTyped("");
     onClose();
     if (finished || drillId) router.refresh();
   }
 
   async function verify(proof: StepUpProof) {
-    const res = await stepUpRequest<{ drillId: string }>("/api/backups/drill", { runId: run!.runId }, proof);
+    const res = prod
+      ? await stepUpRequest<{ drillId: string }>("/api/backups/restore", { runId: run!.runId, confirm: typed }, proof)
+      : await stepUpRequest<{ drillId: string }>("/api/backups/drill", { runId: run!.runId }, proof);
     if ("error" in res) return res;
     setDrillId(res.data.drillId);
     setPhase("running");
@@ -282,11 +292,13 @@ function DrillFlow({ run, onClose }: { run: SnapshotRow | null; onClose: () => v
         open
         onClose={close}
         tone="plain"
-        title={<>Restore drill · <code className="t-code">{run.project}</code></>}
+        title={<>{prod ? "Restore" : "Restore drill"} · <code className="t-code">{run.project}</code></>}
         primary={
           phase !== "running"
-            ? { label: "Verify and start drill", variant: "vault" }
-            : { label: "Done", loading: !done, loadingLabel: "Drilling…" }
+            ? prod
+              ? { label: "Verify and restore production", variant: "danger", disabled: typed.trim() !== run.project }
+              : { label: "Verify and start drill", variant: "vault" }
+            : { label: "Done", loading: !done, loadingLabel: prod ? "Restoring…" : "Drilling…" }
         }
         onConfirm={phase !== "running" ? () => setPhase("verify") : close}
         cancelLabel={phase !== "running" ? "Cancel" : "Close"}
@@ -302,40 +314,77 @@ function DrillFlow({ run, onClose }: { run: SnapshotRow | null; onClose: () => v
                 {run.source ? ` · from ${run.source}` : ""}
               </span>
             </div>
-            <Alert
-              tone="warn"
-              title="Drill into a scratch database"
-              body={`Restores ${run.project} from this backup into a temporary database, compares row counts with the backup, then deletes it. Production is untouched.`}
-            />
+            <div className="ui-col" role="radiogroup" aria-label="Restore into" style={{ gap: 8 }}>
+              {([
+                ["scratch", "Scratch database (drill)", "A temporary copy, deleted afterwards. Production is untouched."],
+                ["production", "Production database", "Replaces live data. Use only for a real incident."],
+              ] as const).map(([id, label, help]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={target === id}
+                  className="ui-card ui-col"
+                  style={{ gap: 2, textAlign: "left", font: "inherit", color: "inherit", cursor: "pointer", borderColor: target === id ? (id === "production" ? "var(--danger)" : "var(--beacon)") : "var(--line)" }}
+                  onClick={() => setTarget(id)}
+                >
+                  <span className="t-sub">{label}</span>
+                  <span className="t-sm c-muted">{help}</span>
+                </button>
+              ))}
+            </div>
+            {prod ? (
+              <>
+                <Alert
+                  tone="danger"
+                  title="This replaces the current data"
+                  body={`Restore ${run.project} from the ${run.at} backup? Dev Tower backs up the current data first, then restores in one transaction: if anything fails, nothing changes.`}
+                />
+                <div className="dt-field">
+                  <label htmlFor="restore-confirm">Type <code className="dt-code">{run.project}</code> to confirm</label>
+                  <input id="restore-confirm" className="dt-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+                </div>
+              </>
+            ) : (
+              <Alert
+                tone="warn"
+                title="Drill into a scratch database"
+                body={`Restores ${run.project} from this backup into a temporary database, compares row counts with the backup, then deletes it. Production is untouched.`}
+              />
+            )}
           </>
         ) : (
           <>
             <div className="dt-pipeline" aria-hidden>
-              {PIPE.map((step, i) => (
+              {(prod ? PROD_PIPE : PIPE).map((step, i, all) => (
                 <span key={step} className="ui-row" style={{ gap: "var(--space-1)" }}>
                   <span className={pipeClass(step)}>
                     {step}
                   </span>
-                  {i < PIPE.length - 1 && <span className="dt-pipe-sep">→</span>}
+                  {i < all.length - 1 && <span className="dt-pipe-sep">→</span>}
                 </span>
               ))}
             </div>
             <div aria-live="polite" ref={resultRef} tabIndex={-1} style={{ outline: "none" }}>
               {!done ? (
                 <p className="t-sm c-muted" style={{ margin: 0 }}>
-                  Restoring into a scratch database…
+                  {prod ? "Backing up the current data, then restoring production…" : "Restoring into a scratch database…"}
                   {slow && " Still working. You can leave this page; the result will show in Snapshots."}
                 </p>
               ) : passed ? (
                 <Alert
                   tone="ok"
-                  title="Drill passed"
-                  body={`${result.tables} tables · ${result.rows?.toLocaleString("en-US")} rows · row counts match. The scratch database was deleted.`}
+                  title={prod ? "Production restored" : "Drill passed"}
+                  body={
+                    prod
+                      ? `${result.tables} tables · ${result.rows?.toLocaleString("en-US")} rows · row counts match backup #${run.number}. The data from before is in the newest backup.`
+                      : `${result.tables} tables · ${result.rows?.toLocaleString("en-US")} rows · row counts match. The scratch database was deleted.`
+                  }
                 />
               ) : (
                 <Alert
                   tone="danger"
-                  title="Drill failed"
+                  title={prod ? "Restore didn't finish" : "Drill failed"}
                   body={
                     result?.mismatches?.length
                       ? `${result.mismatches.length} tables differ, e.g. ${result.mismatches[0]!.table}: expected ${result.mismatches[0]!.expected}, restored ${result.mismatches[0]!.restored ?? "none"}.`
@@ -351,7 +400,7 @@ function DrillFlow({ run, onClose }: { run: SnapshotRow | null; onClose: () => v
         open={phase === "verify"}
         // Also fires after a successful verify; only a cancel goes back to confirm.
         onClose={() => setPhase((p) => (p === "verify" ? "confirm" : p))}
-        reason={`Restoring ${run.project} into a scratch database`}
+        reason={prod ? `Restoring ${run.project} over production` : `Restoring ${run.project} into a scratch database`}
         onVerify={verify}
       />
     </>

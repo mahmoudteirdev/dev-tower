@@ -21,11 +21,11 @@ export default async function BackupsPage() {
       include: {
         job: { include: { project: { select: { name: true } }, resource: { select: { name: true } } } },
         snapshots: true,
-        drills: { orderBy: { startedAt: "desc" }, take: 1 },
+        drills: { where: { target: "scratch" }, orderBy: { startedAt: "desc" }, take: 1 },
       },
     }),
     prisma.restoreDrill.findMany({
-      where: { run: { job: { project: { userId: user.id } } }, startedAt: { gte: new Date(now.getTime() - 30 * DAY_MS) }, status: { not: "RUNNING" } },
+      where: { target: "scratch", run: { job: { project: { userId: user.id } } }, startedAt: { gte: new Date(now.getTime() - 30 * DAY_MS) }, status: { not: "RUNNING" } },
       orderBy: { startedAt: "desc" },
     }),
     prisma.recoveryKit.findUnique({ where: { userId: user.id } }),

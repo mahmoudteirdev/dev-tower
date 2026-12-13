@@ -58,7 +58,7 @@ async function computeAlerts(userId: string, now: Date): Promise<Alert[]> {
         subject: p.name,
         title: ".env files aren't ignored by git",
         why: "Anything committed from them is in the repo history. Rotate the keys, then clean the history.",
-        cta: { label: "Respond", href: `/projects/${p.slug}#overview` },
+        cta: { label: "Respond", href: `/projects/${p.slug}/leak-response` },
       });
     }
     const run = p.backups.runs[0];

@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   try {
     const { user } = await requireEnforcedSecurity(request.headers);
     const { host, intentional } = z.object({ host: z.string().min(1), intentional: z.boolean() }).parse(await request.json());
-    const where = { project: { userId: user.id }, resource: { host, kind: { in: ["database", "cache"] } } };
+    const where = { project: { userId: user.id, archivedAt: null }, resource: { host, kind: { in: ["database", "cache"] } } };
     const projects = await prisma.projectResourceLink.findMany({ where, select: { projectId: true, project: { select: { name: true } } } });
     if (new Set(projects.map((p) => p.projectId)).size < 2) {
       return NextResponse.json({ error: "That host isn't shared by your projects." }, { status: 404 });

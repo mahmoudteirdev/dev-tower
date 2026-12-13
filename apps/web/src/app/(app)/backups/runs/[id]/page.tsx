@@ -132,7 +132,7 @@ export default async function BackupRunPage({ params }: { params: Promise<{ id: 
             </ol>
           </Panel>
         ) : (
-          <Panel title="Restore drills">
+          <Panel title="Restores">
             {run.drills.length === 0 ? (
               <p className="t-sm c-muted" style={{ margin: 0, padding: "12px 16px" }}>
                 Not drilled yet. A backup counts as good only after a drill restores it and the row counts match.
@@ -146,10 +146,15 @@ export default async function BackupRunPage({ params }: { params: Promise<{ id: 
                       <td>
                         <Badge tone={d.status === "PASSED" ? "ok" : d.status === "RUNNING" ? "vault" : "danger"}>{d.status}</Badge>
                       </td>
+                      <td>
+                        <Badge tone={d.target === "production" ? "danger" : "plain"}>{d.target === "production" ? "PRODUCTION" : "DRILL"}</Badge>
+                      </td>
                       <td className="t-sm">
                         {d.status === "PASSED"
                           ? `${d.tables} tables · ${d.rows?.toLocaleString("en-US")} rows · counts match`
-                          : d.status === "RUNNING" ? "Restoring into a scratch database…" : d.error}
+                          : d.status === "RUNNING"
+                            ? d.target === "production" ? "Backing up the current data, then restoring production…" : "Restoring into a scratch database…"
+                            : d.error}
                       </td>
                     </tr>
                   ))}
