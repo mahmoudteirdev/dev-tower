@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
-import { requireAccess } from "@/lib/access";
+import { requireWorkspace } from "@/lib/access";
 import prisma from "@/lib/db";
+import { atLeast } from "@/lib/members";
 import { consoleFor, openIncident } from "@/lib/leaks";
 import { formatWhen } from "@/lib/workspace";
 import { LeakResponse, type LeakKeyRow } from "./LeakResponse";
@@ -13,8 +14,10 @@ export default async function LeakResponsePage({
   searchParams: Promise<{ start?: string }>;
 }) {
   const { slug } = await params;
-  const { user } = await requireAccess();
-  const project = await prisma.project.findFirst({ where: { slug, userId: user.id, archivedAt: null } });
+  const { workspace } = await requireWorkspace();
+  // Client viewers never see key names.
+  if (!atLeast(workspace.role, "DEVELOPER")) notFound();
+  const project = await prisma.project.findFirst({ where: { slug, workspaceId: workspace.id, archivedAt: null } });
   if (!project) notFound();
 
   // Start a response unless the last one is closed and nothing new was flagged since.

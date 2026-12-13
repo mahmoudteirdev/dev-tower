@@ -57,7 +57,8 @@ export function decryptSecret(serialized: string, masterKey: string): string {
     throw new Error("Invalid encrypted payload format.");
   }
 
-  if (payload.v !== 1 || !payload.salt || !payload.iv || !payload.tag || !payload.ciphertext) {
+  // An empty value encrypts to an empty ciphertext; the tag still authenticates it.
+  if (payload.v !== 1 || !payload.salt || !payload.iv || !payload.tag || typeof payload.ciphertext !== "string") {
     throw new Error("Unsupported or incomplete encrypted payload.");
   }
 

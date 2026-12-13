@@ -1,4 +1,4 @@
-import { requireAccess } from "@/lib/access";
+import { requireWorkspace } from "@/lib/access";
 import { loadCosts } from "@/lib/costs";
 import prisma from "@/lib/db";
 import { providerName } from "@/lib/workspace";
@@ -7,13 +7,13 @@ import { CostsView, type Tip } from "./CostsView";
 const DAY_MS = 86_400_000;
 
 export default async function CostsPage() {
-  const { user } = await requireAccess();
+  const { workspace } = await requireWorkspace();
   const now = new Date();
   const [costs, projects, resources] = await Promise.all([
-    loadCosts(user.id, now),
-    prisma.project.findMany({ where: { userId: user.id, archivedAt: null }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    loadCosts(workspace.id, now),
+    prisma.project.findMany({ where: { workspaceId: workspace.id, archivedAt: null }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     prisma.infraResource.findMany({
-      where: { links: { some: { project: { userId: user.id, archivedAt: null } } } },
+      where: { links: { some: { project: { workspaceId: workspace.id, archivedAt: null } } } },
       select: { name: true, provider: true, expiresAt: true, links: { select: { project: { select: { name: true } } } } },
     }),
   ]);

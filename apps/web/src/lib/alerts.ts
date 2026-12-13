@@ -37,10 +37,16 @@ function dateOnly(d: Date) {
   return d.toISOString().slice(0, 10);
 }
 
-async function computeAlerts(userId: string, now: Date): Promise<Alert[]> {
+/**
+ * Alerts about the workspace's projects and costs have keys starting `ws:<id>:`,
+ * so syncing one workspace leaves the others' alone. Token and Recovery Kit
+ * alerts are the person's own and show in every workspace.
+ */
+async function computeAlerts(userId: string, workspaceId: string, now: Date): Promise<Alert[]> {
+  const w = `ws:${workspaceId}:`;
   const [ws, costs, tokens, kit] = await Promise.all([
-    loadWorkspace(userId),
-    loadCosts(userId, now),
+    loadWorkspace(workspaceId),
+    loadCosts(workspaceId, now),
     prisma.deviceToken.findMany({
       where: { userId, revokedAt: null, expiresAt: { not: null, lte: new Date(now.getTime() + 30 * DAY_MS) } },
     }),
@@ -51,7 +57,7 @@ async function computeAlerts(userId: string, now: Date): Promise<Alert[]> {
   for (const p of ws.projects) {
     if (p.leak) {
       alerts.push({
-        key: `leak:${p.id}`,
+        key: `${w}leak:${p.id}`,
         kind: "Leak",
         category: "SECURITY",
         severity: "critical",
@@ -64,7 +70,7 @@ async function computeAlerts(userId: string, now: Date): Promise<Alert[]> {
     const run = p.backups.runs[0];
     if (p.backups.last?.failed) {
       alerts.push({
-        key: `backup:${p.id}`,
+        key: `${w}backup:${p.id}`,
         kind: "Backup",
         category: "BACKUP",
         severity: "critical",
@@ -75,7 +81,7 @@ async function computeAlerts(userId: string, now: Date): Promise<Alert[]> {
       });
     } else if (p.backups.stale) {
       alerts.push({
-        key: `stale:${p.id}`,
+        key: `${w}stale:${p.id}`,
         kind: "Backup",
         category: "BACKUP",
         severity: "warning",
@@ -89,7 +95,7 @@ async function computeAlerts(userId: string, now: Date): Promise<Alert[]> {
 
   for (const s of ws.sharedHosts) {
     alerts.push({
-      key: `shared:${s.host}`,
+      key: `${w}shared:${s.host}`,
       kind: "Shared host",
       category: "SECURITY",
       severity: "critical",
@@ -102,7 +108,7 @@ async function computeAlerts(userId: string, now: Date): Promise<Alert[]> {
 
   if (costs.budgetCents !== null && costs.projected > costs.budgetCents) {
     alerts.push({
-      key: "budget",
+      key: `${w}budget`,
       kind: "Budget",
       category: "COST",
       severity: "warning",
@@ -129,7 +135,7 @@ async function computeAlerts(userId: string, now: Date): Promise<Alert[]> {
   // Upcoming: things that happen within 30 days.
   for (const r of ws.comingUp) {
     alerts.push({
-      key: `expiry:${r.id}`,
+      key: `${w}expiry:${r.id}`,
       kind: "Renewal",
       category: "EXPIRY",
       severity: r.days <= 7 ? "critical" : "warning",
@@ -172,9 +178,10 @@ async function computeAlerts(userId: string, now: Date): Promise<Alert[]> {
 }
 
 /** Works out the current alerts, stores them, resolves the ones that stopped. */
-export async function syncAlerts(userId: string, now = new Date()) {
-  const current = await computeAlerts(userId, now);
-  const stored = await prisma.alertEvent.findMany({ where: { userId } });
+export async function syncAlerts(userId: string, workspaceId: string, now = new Date()) {
+  const current = await computeAlerts(userId, workspaceId, now);
+  const here = { userId, OR: [{ key: { startsWith: `ws:${workspaceId}:` } }, { NOT: { key: { startsWith: "ws:" } } }] };
+  const stored = await prisma.alertEvent.findMany({ where: here });
   const keys = new Set(current.map((a) => a.key));
 
   for (const a of current) {
@@ -190,7 +197,7 @@ export async function syncAlerts(userId: string, now = new Date()) {
     await prisma.alertEvent.updateMany({ where: { id: { in: gone.map((g) => g.id) } }, data: { resolvedAt: now, snoozedUntil: null } });
   }
 
-  const rows = new Map((await prisma.alertEvent.findMany({ where: { userId } })).map((r) => [r.key, r]));
+  const rows = new Map((await prisma.alertEvent.findMany({ where: here })).map((r) => [r.key, r]));
   const snoozed = (a: Alert) => {
     const until = rows.get(a.key)?.snoozedUntil;
     return !!until && until > now && canSnooze(a);

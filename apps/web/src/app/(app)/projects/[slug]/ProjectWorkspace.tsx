@@ -50,17 +50,21 @@ function downloadCsv(name: string, rows: HistoryRow[]) {
   URL.revokeObjectURL(a.href);
 }
 
+/** Client viewers never see key names: no env matrix and no history (it names keys). */
+const VIEWER_TABS = TABS.filter((t) => t.id !== "env" && t.id !== "history");
+
 /** Tabs of the project workspace; the env matrix is the default tab. */
-export function ProjectWorkspace({ project: p, history }: { project: WorkspaceProject; history: HistoryRow[] }) {
+export function ProjectWorkspace({ project: p, history, viewer = false }: { project: WorkspaceProject; history: HistoryRow[]; viewer?: boolean }) {
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash.slice(1), () => "");
-  const tab = TABS.some((t) => t.id === hash) ? hash : "env";
+  const tabs = viewer ? VIEWER_TABS : TABS;
+  const tab = tabs.some((t) => t.id === hash) ? hash : viewer ? "overview" : "env";
   const [historyKind, setHistoryKind] = useState<string | null>(null);
   const shownHistory = history.filter((h) => !historyKind || h.kind === historyKind);
   const unreachable = p.dataHosts.filter((d) => d.status !== "HEALTHY").length;
 
   return (
     <>
-      <Tabs idPrefix="project" label="Project sections" items={TABS} active={tab} onChange={(id) => window.location.replace(`#${id}`)} />
+      <Tabs idPrefix="project" label="Project sections" items={tabs} active={tab} onChange={(id) => window.location.replace(`#${id}`)} />
 
       <TabPanel idPrefix="project" id="overview" active={tab}>
         <div className="ui-kpis">

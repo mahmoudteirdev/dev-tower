@@ -33,12 +33,12 @@ const CONSOLE_BY_PROVIDER: Record<string, { name: string; url: string }> = {
   resend: { name: "Resend", url: "https://resend.com/domains" },
 };
 
-export async function loadShutdownProject(userId: string, slug: string) {
+export async function loadShutdownProject(workspaceId: string, slug: string) {
   return prisma.project.findFirst({
-    where: { slug, userId },
+    where: { slug, workspaceId },
     include: {
       shutdown: true,
-      resourceLinks: { include: { resource: { include: { links: { include: { project: { select: { name: true, archivedAt: true } } } } } } } },
+      resourceLinks: { include: { resource: { include: { links: { include: { project: { select: { name: true, archivedAt: true, workspaceId: true } } } } } } } },
       environments: { include: { secrets: { select: { key: true, redactedView: true } } } },
       costItems: { where: { until: null } },
     },
@@ -65,7 +65,8 @@ export function shutdownItems(p: ShutdownProject): ShutdownItem[] {
     if (seen.has(l.resourceId)) continue;
     seen.add(l.resourceId);
     const r = l.resource;
-    const others = [...new Set(r.links.filter((x) => x.projectId !== p.id && !x.project.archivedAt).map((x) => x.project.name))];
+    // Projects in other workspaces aren't named here: this workspace's members can't see them.
+    const others = [...new Set(r.links.filter((x) => x.projectId !== p.id && !x.project.archivedAt).map((x) => (x.project.workspaceId === p.workspaceId ? x.project.name : "a project in another workspace")))];
     items.push({
       id: r.id,
       name: r.name,
@@ -116,10 +117,10 @@ export function keysToRevoke(p: ShutdownProject, items: ShutdownItem[], saved: R
     .map(([key, view]) => ({ key, keptWith: kept.get(key) ?? null, console: consoleFor(key, view) }));
 }
 
-/** Runs every shut down whose 24 hours are up. Called when the workspace loads (there's no scheduler). */
-export async function finishDueShutdowns(userId: string) {
+/** Runs every shut down whose 24 hours are up, in any workspace. Called when a page loads (there's no scheduler). */
+export async function finishDueShutdowns() {
   const due = await prisma.shutdown.findMany({
-    where: { completedAt: null, scheduledFor: { lte: new Date() }, project: { userId, archivedAt: null } },
+    where: { completedAt: null, scheduledFor: { lte: new Date() }, project: { archivedAt: null } },
     include: { project: { select: { id: true, name: true } } },
   });
   for (const s of due) {

@@ -2,6 +2,8 @@ import { encryptSecret, redactEnvValue, sha256Hex } from "@dev-tower/core";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/db";
+import { atLeast, loadMemberships, readOnlyReason, visibleTo } from "@/lib/members";
+import { billingState } from "@/lib/plans";
 import { fingerprint } from "@/lib/workspace";
 import {
   requireEnforcedSecurity,
@@ -12,6 +14,8 @@ import {
 const UpsertProjectSchema = z.object({
   name: z.string().min(1),
   slug: z.string().min(1),
+  /** Which workspace to scan into (`dt scan --workspace`); Personal when left out. */
+  workspaceId: z.string().optional(),
   localPath: z.string().optional(),
   framework: z.string().nullable().optional(),
   hostingPlatform: z.string().default("unknown"),
@@ -56,8 +60,9 @@ async function resolveCaller(request: Request) {
 export async function GET(request: Request) {
   try {
     const { userId } = await resolveCaller(request);
+    // Includes env key names, which client viewers never see.
     const projects = await prisma.project.findMany({
-      where: { userId },
+      where: { ...visibleTo(userId, "DEVELOPER"), archivedAt: null },
       include: {
         resourceLinks: { include: { resource: true } },
         environments: {
@@ -103,10 +108,33 @@ export async function POST(request: Request) {
       );
     }
 
+    const memberships = await loadMemberships(userId);
+    const m = body.workspaceId ? memberships.find((r) => r.workspaceId === body.workspaceId) : memberships[0];
+    if (!m) return NextResponse.json({ error: "Workspace not found" }, { status: 404 });
+    if (!atLeast(m.role, "DEVELOPER")) {
+      return NextResponse.json({ error: `Client viewers can't scan into ${m.workspace.name}.` }, { status: 403 });
+    }
+    const ws = m.workspace;
+    const existing = await prisma.project.findUnique({ where: { workspaceId_slug: { workspaceId: ws.id, slug: body.slug } } });
+    if (existing) {
+      const reason = await readOnlyReason(ws, existing.id);
+      if (reason) return NextResponse.json({ error: reason, code: "READ_ONLY" }, { status: 409 });
+    } else {
+      const plan = billingState(ws.owner);
+      if (ws.kind === "CLIENT" && !plan.limits.clientWorkspaces) {
+        return NextResponse.json({ error: "Client workspaces need Studio.", code: "PLAN_LIMIT" }, { status: 409 });
+      }
+      const limit = plan.limits.projects;
+      const count = limit ? await prisma.project.count({ where: { workspace: { ownerId: ws.ownerId, kind: "PERSONAL" }, archivedAt: null } }) : 0;
+      if (limit && count >= limit) {
+        return NextResponse.json({ error: `${plan.name} includes ${limit} projects. Upgrade to add more.`, code: "PLAN_LIMIT" }, { status: 409 });
+      }
+    }
+
     const project = await prisma.project.upsert({
-      where: { userId_slug: { userId, slug: body.slug } },
+      where: { workspaceId_slug: { workspaceId: ws.id, slug: body.slug } },
       create: {
-        userId,
+        workspaceId: ws.id,
         name: body.name,
         slug: body.slug,
         localPath: body.localPath,

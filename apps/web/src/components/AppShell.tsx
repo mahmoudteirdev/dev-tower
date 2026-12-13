@@ -35,7 +35,7 @@ const NAV: NavItem[] = [
   { href: "/backups", label: "Backups", icon: HardDriveDownload },
   { href: "/costs", label: "Costs", icon: Wallet },
   { href: "/mcp", label: "MCP", icon: Cpu },
-  { href: "/settings/security", label: "Settings", icon: Settings, section: "/settings" },
+  { href: "/settings/team", label: "Settings", icon: Settings, section: "/settings" },
 ];
 
 const GO_TO: Command[] = [
@@ -46,7 +46,6 @@ const GO_TO: Command[] = [
     ["Alerts", "/alerts"],
     ["MCP hub", "/mcp"],
     ["Costs", "/costs"],
-    ["Security settings", "/settings/security"],
     ["Team & workspaces", "/settings/team"],
     ["Billing", "/settings/billing"],
     ["Account settings", "/settings/account"],
@@ -74,7 +73,9 @@ function initials(name: string, email: string) {
 
 export interface AppShellProps {
   account: { name: string; email: string };
-  /** The user's projects, for the palette. */
+  /** The workspace the app is showing, the user's plan and how many workspaces they're in. */
+  workspace?: { name: string; plan: string; count: number };
+  /** The workspace's projects, for the palette. */
   projects?: { name: string; slug: string }[];
   /**
    * Below AAL2 (the security gate): nav items show but are locked, and the
@@ -91,7 +92,7 @@ export interface AppShellProps {
  * 900px the sidebar becomes a scrollable strip (dt.css). Rendered once by the
  * (app) layout so Copilot keeps its chat across pages; pages add a PageHeader.
  */
-export function AppShell({ account, projects = [], locked, status, children }: AppShellProps) {
+export function AppShell({ account, workspace, projects = [], locked, status, children }: AppShellProps) {
   const pathname = usePathname();
   const commands: Command[] = [
     ...GO_TO,
@@ -117,9 +118,9 @@ export function AppShell({ account, projects = [], locked, status, children }: A
           Dev Tower
         </div>
         <WorkspaceSwitcher
-          workspace={DEMO_ACCOUNT.workspace}
-          plan={DEMO_ACCOUNT.plan}
-          count={DEMO_ACCOUNT.workspaceCount}
+          workspace={workspace?.name ?? DEMO_ACCOUNT.workspace}
+          plan={workspace?.plan ?? DEMO_ACCOUNT.plan}
+          count={workspace?.count ?? DEMO_ACCOUNT.workspaceCount}
         />
         {NAV.map((item) => {
           const active = isActive(pathname, item);

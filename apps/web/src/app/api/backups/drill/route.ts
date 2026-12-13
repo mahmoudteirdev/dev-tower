@@ -1,6 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/db";
+import { visibleTo } from "@/lib/members";
 import { assertDrillable, executeDrill } from "@/lib/backups";
 import { requireEnforcedSecurity, securityErrorResponse } from "@/lib/security-gate";
 import { requireStepUp } from "@/lib/step-up";
@@ -30,7 +31,7 @@ export async function GET(request: Request) {
     const id = new URL(request.url).searchParams.get("id") ?? "";
     const { user } = await requireEnforcedSecurity(request.headers);
     const drill = await prisma.restoreDrill.findFirst({
-      where: { id, run: { job: { project: { userId: user.id } } } },
+      where: { id, run: { job: { project: visibleTo(user.id) } } },
       select: { status: true, tables: true, rows: true, mismatches: true, error: true, source: true, target: true, safetyRunId: true },
     });
     if (!drill) return NextResponse.json({ error: "Drill not found" }, { status: 404 });

@@ -14,6 +14,7 @@ import {
 } from "@dev-tower/backup";
 import { decryptSecret, redactTextForAI } from "@dev-tower/core";
 import type { Prisma } from "@prisma/client";
+import { readOnlyProjects, readOnlyReason, type CurrentWorkspace } from "./members";
 import { Client } from "pg";
 import prisma from "./db";
 import { formatBytes } from "./format";
@@ -203,10 +204,12 @@ function message(err: unknown) {
 
 // ---------------------------------------------------------------- backups
 
-/** Databases Dev Tower can back up: Postgres resources linked to the user's projects. */
-export async function backupTargets(userId: string, projectId?: string) {
+type BackupWorkspace = Pick<CurrentWorkspace, "id" | "kind" | "ownerId" | "owner">;
+
+/** Databases Dev Tower can back up: Postgres resources linked to the workspace's projects. */
+export async function backupTargets(workspaceId: string, projectId?: string) {
   const links = await prisma.projectResourceLink.findMany({
-    where: { project: { userId, archivedAt: null, ...(projectId && { id: projectId }) }, resource: { kind: "database" } },
+    where: { project: { workspaceId, archivedAt: null, ...(projectId && { id: projectId }) }, resource: { kind: "database" } },
     include: { resource: true },
   });
   return links.filter((l) => POSTGRES_PROVIDERS.has(l.resource.provider.toLowerCase()));
@@ -216,14 +219,26 @@ export async function backupTargets(userId: string, projectId?: string) {
  * Creates a RUNNING run per database (one job each). Returns every run id and
  * the new ones, which the caller runs with `executeBackupRun` after the response.
  */
-export async function createBackupRuns(userId: string, scope: { projectId?: string; jobId?: string }) {
+/** `final`: a shut down's last backup, allowed even on a read-only project. */
+export async function createBackupRuns(ws: BackupWorkspace, scope: { projectId?: string; jobId?: string; final?: boolean }) {
+  if (ws.owner.deleteAt) {
+    throw new SecurityGateError("Backups are paused: the owner's account is scheduled for deletion.", 409, "READ_ONLY");
+  }
   let jobIds: string[];
   if (scope.jobId) {
-    const job = await prisma.backupJob.findFirst({ where: { id: scope.jobId, project: { userId, archivedAt: null } } });
+    const job = await prisma.backupJob.findFirst({ where: { id: scope.jobId, project: { workspaceId: ws.id, archivedAt: null } } });
     if (!job) throw new SecurityGateError("Backup job not found.", 404, "NOT_FOUND");
+    const reason = await readOnlyReason(ws, job.projectId);
+    if (reason) throw new SecurityGateError(reason, 409, "READ_ONLY");
     jobIds = [job.id];
   } else {
-    const targets = await backupTargets(userId, scope.projectId);
+    // Read-only projects (over the plan's limit) keep their last backup and stop new ones.
+    const all = await backupTargets(ws.id, scope.projectId);
+    const readOnly = scope.final ? new Set<string>() : await readOnlyProjects(ws, [...new Set(all.map((l) => l.projectId))]);
+    const targets = all.filter((l) => !readOnly.has(l.projectId));
+    if (all.length && !targets.length) {
+      throw new SecurityGateError("These projects are read-only on the current plan, so they keep their last backup.", 409, "READ_ONLY");
+    }
     jobIds = [];
     for (const l of targets) {
       const job =
@@ -281,7 +296,7 @@ export async function executeBackupRun(runId: string) {
           resource: true,
           project: {
             include: {
-              user: { select: { recoveryKit: true } },
+              workspace: { select: { owner: { select: { recoveryKit: true } } } },
               resourceLinks: true,
               environments: { include: { secrets: true } },
             },
@@ -317,7 +332,8 @@ export async function executeBackupRun(runId: string) {
     stage = "upload";
     const dests = destinations().filter((d) => d.driver);
     if (dests.length === 0) throw new StageError("upload", "No backup destination is set up. Set BACKUP_LOCAL_DIR or the S3 keys.");
-    const kit = project.user.recoveryKit;
+    // Sealed for the workspace owner's Recovery Kit.
+    const kit = project.workspace.owner.recoveryKit;
     const result = await runEncryptedBackup({
       projectId: project.slug,
       resourceName: `${resource.provider}-${resource.databaseName || "db"}`.replace(/[^a-z0-9-]+/gi, "-"),
@@ -389,7 +405,7 @@ export function drillDatabaseUrl() {
 /** Throws when the run can't be drilled; returns a drill already running, if any. */
 export async function assertDrillable(userId: string, runId: string) {
   const run = await prisma.backupRun.findFirst({
-    where: { id: runId, job: { project: { userId } } },
+    where: { id: runId, job: { project: { workspace: { members: { some: { userId, role: { not: "VIEWER" } } } } } } },
     include: { snapshots: true, drills: { where: { status: "RUNNING" } } },
   });
   if (!run) throw new SecurityGateError("Backup run not found.", 404, "NOT_FOUND");
@@ -490,7 +506,7 @@ export async function executeDrill(drillId: string) {
 /** Checks a run can replace production; returns the project's name, which the user types to confirm. */
 export async function assertRestorable(userId: string, runId: string) {
   const run = await prisma.backupRun.findFirst({
-    where: { id: runId, job: { project: { userId, archivedAt: null } } },
+    where: { id: runId, job: { project: { archivedAt: null, workspace: { members: { some: { userId, role: { not: "VIEWER" } } } } } } },
     include: { snapshots: true, job: { include: { project: true } } },
   });
   if (!run) throw new SecurityGateError("Backup run not found.", 404, "NOT_FOUND");

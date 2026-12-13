@@ -2,6 +2,7 @@ import { decryptSecret } from "@dev-tower/core";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/db";
+import { requireProject } from "@/lib/members";
 import { requireEnforcedSecurity, securityErrorResponse } from "@/lib/security-gate";
 import { requireStepUp } from "@/lib/step-up";
 
@@ -25,8 +26,10 @@ export async function POST(request: Request) {
 
     // Look the key up first, so a typo doesn't use up the proof.
     const { user } = await requireEnforcedSecurity(request.headers);
+    // Client viewers never see key names or values.
+    await requireProject(user.id, { id: projectId }, "DEVELOPER");
     const secrets = await prisma.encryptedSecret.findMany({
-      where: { key, environment: { projectId, name: { in: ENVS }, project: { userId: user.id } } },
+      where: { key, environment: { projectId, name: { in: ENVS } } },
       include: { environment: { select: { name: true } } },
     });
     if (secrets.length === 0) {

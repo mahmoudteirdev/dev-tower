@@ -1,29 +1,38 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Badge } from "@/components/ui";
-import { requireAccess } from "@/lib/access";
+import { Alert, Badge } from "@/components/ui";
+import { requireWorkspace } from "@/lib/access";
 import prisma from "@/lib/db";
+import { atLeast, loadMemberships, readOnlyReason } from "@/lib/members";
 import { formatWhen, loadWorkspace } from "@/lib/workspace";
+import { MoveProject } from "./MoveProject";
 import { ProjectWorkspace } from "./ProjectWorkspace";
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { user } = await requireAccess();
-  const { projects } = await loadWorkspace(user.id);
+  const { user, workspace } = await requireWorkspace();
+  const { projects } = await loadWorkspace(workspace.id);
   const project = projects.find((p) => p.slug === slug);
   if (!project) {
     // An archived project's page is its shutdown report.
-    const archived = await prisma.project.findFirst({ where: { slug, userId: user.id, archivedAt: { not: null } }, select: { id: true } });
+    const archived = await prisma.project.findFirst({ where: { slug, workspaceId: workspace.id, archivedAt: { not: null } }, select: { id: true } });
     if (archived) redirect(`/projects/${slug}/shut-down`);
     notFound();
   }
 
   const now = new Date();
-  const events = await prisma.projectEvent.findMany({
-    where: { projectId: project.id },
-    orderBy: { createdAt: "desc" },
-    take: 50,
-  });
+  const viewer = !atLeast(workspace.role, "DEVELOPER");
+  const [events, readOnly, memberships] = await Promise.all([
+    viewer ? Promise.resolve([]) : prisma.projectEvent.findMany({ where: { projectId: project.id }, orderBy: { createdAt: "desc" }, take: 50 }),
+    readOnlyReason(workspace, project.id),
+    loadMemberships(user.id),
+  ]);
+  // Moving needs Admin or Owner on both sides.
+  const targets = memberships
+    .filter((m) => m.workspaceId !== workspace.id && atLeast(m.role, "ADMIN"))
+    .map((m) => ({ id: m.workspaceId, name: m.workspace.name }));
+  // Counts only for client viewers: the names stay on the server.
+  const shown = viewer ? { ...project, env: project.env.map((r) => ({ ...r, key: "" })), driftKeys: project.driftKeys.map(() => "") } : project;
   const chain = [project.hosting === "—" ? null : project.hosting, project.databases.join(", "), project.services.join(", ")]
     .filter(Boolean)
     .join(" → ");
@@ -39,11 +48,18 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </div>
         <div className="ui-row">
           <Badge tone={project.tone}>{project.status}</Badge>
-          <Link className="dt-btn dt-btn-ghost" href={`/projects/${project.slug}/shut-down`}>Shut down project…</Link>
+          {atLeast(workspace.role, "ADMIN") && (
+            <MoveProject projectId={project.id} name={project.name} targets={targets} />
+          )}
+          {atLeast(workspace.role, "ADMIN") && (
+            <Link className="dt-btn dt-btn-ghost" href={`/projects/${project.slug}/shut-down`}>Shut down project…</Link>
+          )}
         </div>
       </div>
+      {readOnly && <Alert tone="warn" title="Read-only" body={`${readOnly} Nothing is deleted; new backups and scans stop.`} />}
       <ProjectWorkspace
-        project={project}
+        viewer={viewer}
+        project={shown}
         history={events.map((e) => ({
           id: e.id,
           when: formatWhen(e.createdAt, now),

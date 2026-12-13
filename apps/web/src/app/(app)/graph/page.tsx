@@ -1,4 +1,5 @@
-import { requireAccess } from "@/lib/access";
+import { requireWorkspace } from "@/lib/access";
+import { atLeast } from "@/lib/members";
 import prisma from "@/lib/db";
 import { formatWhen, providerName } from "@/lib/workspace";
 import { GraphView, type GraphDb, type GraphRow } from "./GraphView";
@@ -6,17 +7,17 @@ import { GraphView, type GraphDb, type GraphRow } from "./GraphView";
 const DATA_KINDS = new Set(["database", "cache"]);
 
 export default async function GraphPage({ searchParams }: { searchParams: Promise<{ host?: string }> }) {
-  const { user } = await requireAccess();
+  const { workspace } = await requireWorkspace();
   const { host } = await searchParams;
   const now = new Date();
   const projects = await prisma.project.findMany({
-    where: { userId: user.id, archivedAt: null },
+    where: { workspaceId: workspace.id, archivedAt: null },
     orderBy: { name: "asc" },
     include: { resourceLinks: { include: { resource: true } } },
   });
   // Newest finished run per database, across projects.
   const runs = await prisma.backupRun.findMany({
-    where: { job: { project: { userId: user.id } }, status: { not: "RUNNING" } },
+    where: { job: { project: { workspaceId: workspace.id } }, status: { not: "RUNNING" } },
     orderBy: { startedAt: "desc" },
     include: { job: { select: { resource: { select: { host: true } } } }, drills: { where: { status: "PASSED" }, take: 1 } },
   });
@@ -42,7 +43,8 @@ export default async function GraphPage({ searchParams }: { searchParams: Promis
           intentFlags: [],
         };
       if (!db.projects.some((x) => x.slug === p.slug)) db.projects.push({ name: p.name, slug: p.slug });
-      if (!db.keys.includes(l.envKey)) db.keys.push(l.envKey);
+      // Client viewers never see key names.
+      if (atLeast(workspace.role, "DEVELOPER") && !db.keys.includes(l.envKey)) db.keys.push(l.envKey);
       db.intentFlags.push(l.sharedIntentional);
       dbs.set(r.host, db);
     }

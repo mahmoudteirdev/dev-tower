@@ -24,6 +24,12 @@ describe("AES-256-GCM Vault Crypto", () => {
     expect(() => decryptSecret(JSON.stringify(parsed), masterKey)).toThrow();
   });
 
+  it("round-trips an empty value (e.g. SENTRY_DSN= in .env.example)", () => {
+    const enc = encryptSecret("", masterKey);
+    expect(JSON.parse(enc).ciphertext).toBe("");
+    expect(decryptSecret(enc, masterKey)).toBe("");
+  });
+
   it("computes deterministic sha256 hashes", () => {
     expect(sha256Hex("hello")).toBe(sha256Hex("hello"));
     expect(sha256Hex("hello")).not.toBe(sha256Hex("world"));

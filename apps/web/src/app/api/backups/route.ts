@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/db";
+import { visibleTo } from "@/lib/members";
 import {
   requireEnforcedSecurity,
   securityErrorResponse,
@@ -28,7 +29,7 @@ export async function GET(request: Request) {
     }
 
     const snapshots = await prisma.backupSnapshot.findMany({
-      where: { job: { project: { userId } } },
+      where: { job: { project: visibleTo(userId) } },
       include: {
         job: {
           include: {
@@ -59,7 +60,7 @@ export async function POST(request: Request) {
 
     const body = RecordBackupSchema.parse(await request.json());
     const job = await prisma.backupJob.findFirst({
-      where: { id: body.jobId, project: { userId } },
+      where: { id: body.jobId, project: visibleTo(userId, "DEVELOPER") },
     });
     if (!job) {
       return NextResponse.json({ error: "Backup job not found" }, { status: 404 });

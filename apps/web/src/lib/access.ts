@@ -4,11 +4,21 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { auth } from "./auth";
+import prisma from "./db";
+import { currentWorkspace } from "./members";
 import { loadSecurityState } from "./security-gate";
 import { finishDueShutdowns } from "./shutdown";
 
-/** Shut downs whose 24 hours are up finish here (no scheduler): once per request, before any page reads. */
-const settleDue = cache((userId: string) => finishDueShutdowns(userId));
+/**
+ * Work that is due finishes here (no scheduler): once per request, before any page reads.
+ * Shut downs whose 24 hours are up and accounts whose 7-day deletion grace is over
+ * (anyone's: the deleted person won't come back to trigger it). Deleting the user
+ * cascades to the workspaces they own and everything in them.
+ */
+const settleDue = cache(async () => {
+  await prisma.user.deleteMany({ where: { deleteAt: { lte: new Date() } } });
+  await finishDueShutdowns();
+});
 
 /**
  * Who is signed in and where the gate stands, once per request.
@@ -26,6 +36,12 @@ export async function requireAccess() {
   const access = await getAccess();
   if (!access) redirect("/sign-in");
   if (!access.gate.allowed) redirect(access.gate.redirectTo ?? "/sign-in");
-  await settleDue(access.user.id);
+  await settleDue();
   return access;
+}
+
+/** requireAccess plus the workspace the app is showing and the user's role in it. */
+export async function requireWorkspace() {
+  const access = await requireAccess();
+  return { ...access, workspace: await currentWorkspace(access.user.id) };
 }

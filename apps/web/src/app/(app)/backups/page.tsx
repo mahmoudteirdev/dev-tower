@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { Alert, Badge, type BadgeTone } from "@/components/ui";
-import { requireAccess } from "@/lib/access";
+import { requireWorkspace } from "@/lib/access";
 import { destinations, drillDatabaseUrl, pgToolsVersion } from "@/lib/backups";
 import prisma from "@/lib/db";
 import { formatBytes } from "@/lib/format";
@@ -11,11 +11,11 @@ import { RefreshWhileRunning, RunBackupButton, SnapshotsTable, StartDrillButton,
 const DAY_MS = 24 * 3600_000;
 
 export default async function BackupsPage() {
-  const { user } = await requireAccess();
+  const { workspace } = await requireWorkspace();
   const now = new Date();
   const [runs, drills30, kit, tools, ws, uploads] = await Promise.all([
     prisma.backupRun.findMany({
-      where: { job: { project: { userId: user.id } } },
+      where: { job: { project: { workspaceId: workspace.id } } },
       orderBy: { startedAt: "desc" },
       take: 50,
       include: {
@@ -25,15 +25,15 @@ export default async function BackupsPage() {
       },
     }),
     prisma.restoreDrill.findMany({
-      where: { target: "scratch", run: { job: { project: { userId: user.id } } }, startedAt: { gte: new Date(now.getTime() - 30 * DAY_MS) }, status: { not: "RUNNING" } },
+      where: { target: "scratch", run: { job: { project: { workspaceId: workspace.id } } }, startedAt: { gte: new Date(now.getTime() - 30 * DAY_MS) }, status: { not: "RUNNING" } },
       orderBy: { startedAt: "desc" },
     }),
-    prisma.recoveryKit.findUnique({ where: { userId: user.id } }),
+    prisma.recoveryKit.findUnique({ where: { userId: workspace.ownerId } }),
     pgToolsVersion(),
-    loadWorkspace(user.id),
+    loadWorkspace(workspace.id),
     prisma.backupSnapshot.groupBy({
       by: ["target"],
-      where: { status: "UPLOADED", job: { project: { userId: user.id } } },
+      where: { status: "UPLOADED", job: { project: { workspaceId: workspace.id } } },
       _count: true,
       _sum: { encryptedBytes: true },
     }),

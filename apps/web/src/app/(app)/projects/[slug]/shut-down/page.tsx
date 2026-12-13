@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
-import { requireAccess } from "@/lib/access";
+import { requireWorkspace } from "@/lib/access";
 import { backupTargets, drillDatabaseUrl } from "@/lib/backups";
 import prisma from "@/lib/db";
 import { formatBytes } from "@/lib/format";
+import { atLeast } from "@/lib/members";
 import { choiceFor, keysToRevoke, loadShutdownProject, shutdownItems, type Choice } from "@/lib/shutdown";
 import { fingerprint, formatWhen } from "@/lib/workspace";
 import { ShutDown, type FinalRun } from "./ShutDown";
@@ -13,16 +14,17 @@ function utc(d: Date) {
 
 export default async function ShutDownPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { user } = await requireAccess();
-  const p = await loadShutdownProject(user.id, slug);
-  if (!p) notFound();
+  const { workspace } = await requireWorkspace();
+  const p = await loadShutdownProject(workspace.id, slug);
+  // Shutting down takes an admin; the finished report (it names keys) any developer.
+  if (!p || !atLeast(workspace.role, p.archivedAt ? "DEVELOPER" : "ADMIN")) notFound();
 
   const s = p.shutdown;
   const saved = (s?.choices ?? {}) as Record<string, Choice>;
   const items = shutdownItems(p);
   const now = new Date();
   const [targets, runs] = await Promise.all([
-    p.archivedAt ? Promise.resolve([]) : backupTargets(user.id, p.id),
+    p.archivedAt ? Promise.resolve([]) : backupTargets(workspace.id, p.id),
     prisma.backupRun.findMany({
       where: { id: { in: s?.backupRunIds ?? [] } },
       include: { job: { include: { resource: true } }, drills: { where: { target: "scratch" }, orderBy: { startedAt: "desc" }, take: 1 } },

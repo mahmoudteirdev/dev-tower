@@ -6,6 +6,7 @@ import {
 import type { UIMessage } from "ai";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/db";
+import { visibleTo } from "@/lib/members";
 import {
   requireEnforcedSecurity,
   securityErrorResponse,
@@ -50,8 +51,9 @@ export async function POST(request: Request) {
       );
     }
 
+    // Developers and up: Copilot context includes env key names, which client viewers never see.
     const dbProjects = await prisma.project.findMany({
-      where: { userId },
+      where: { ...visibleTo(userId, "DEVELOPER"), archivedAt: null },
       include: {
         resourceLinks: { include: { resource: true } },
         backupJobs: {

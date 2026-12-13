@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { assertDrillable, backupTargets, createBackupRuns, executeBackupRun, executeDrill } from "@/lib/backups";
 import prisma from "@/lib/db";
+import { currentWorkspace, requireProject } from "@/lib/members";
 import { requireEnforcedSecurity, SecurityGateError, securityErrorResponse } from "@/lib/security-gate";
 import { choiceFor, keysToRevoke, loadShutdownProject, shutdownItems, type Choice } from "@/lib/shutdown";
 import { requireStepUp } from "@/lib/step-up";
@@ -44,7 +45,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     const { slug } = await params;
     const body = Body.parse(await request.json());
     const { user } = await requireEnforcedSecurity(request.headers);
-    const p = await loadShutdownProject(user.id, slug);
+    const ws = await currentWorkspace(user.id);
+    await requireProject(user.id, { slug, workspaceId: ws.id }, "ADMIN");
+    const p = await loadShutdownProject(ws.id, slug);
     if (!p) refuse("Project not found.", 404);
     if (p.archivedAt) refuse("This project is already archived.");
     const s = p.shutdown ?? (await prisma.shutdown.create({ data: { projectId: p.id } }));
@@ -68,13 +71,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
       }
       case "backup": {
         if (s.step !== 2) refuse("Review the resources first.");
-        if ((await backupTargets(user.id, p.id)).length === 0) {
+        if ((await backupTargets(ws.id, p.id)).length === 0) {
           // Nothing to dump: the step is done.
           await prisma.shutdown.update({ where: { id: s.id }, data: { step: 3, keepFor: body.keepFor, backupRunIds: [] } });
           return NextResponse.json({ step: 3 });
         }
         const { method } = await requireStepUp(request.headers, "project.final_backup", body.stepUp);
-        const { runIds, newRunIds } = await createBackupRuns(user.id, { projectId: p.id });
+        const { runIds, newRunIds } = await createBackupRuns(ws, { projectId: p.id, final: true });
         await prisma.shutdown.update({ where: { id: s.id }, data: { keepFor: body.keepFor, backupRunIds: runIds } });
         await event("Shut down: started the final backup", `web · ${method === "passkey" ? "Passkey" : "code"}`);
         after(() => backupAndDrill(user.id, newRunIds));
@@ -82,7 +85,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
       }
       case "backup-done": {
         if (s.step !== 2) refuse("Run the final backup first.");
-        if ((await backupTargets(user.id, p.id)).length > 0) {
+        if ((await backupTargets(ws.id, p.id)).length > 0) {
           const runs = await prisma.backupRun.findMany({
             where: { id: { in: s.backupRunIds } },
             include: { drills: { where: { status: "PASSED", target: "scratch" } } },

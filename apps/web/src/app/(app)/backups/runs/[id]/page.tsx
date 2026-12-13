@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge, Panel } from "@/components/ui";
-import { requireAccess } from "@/lib/access";
+import { requireWorkspace } from "@/lib/access";
 import { destinations } from "@/lib/backups";
 import prisma from "@/lib/db";
 import { formatBytes } from "@/lib/format";
@@ -14,9 +14,9 @@ const FAILED_AT: Record<string, number> = { tools: 0, connect: 0, dump: 1, encry
 
 export default async function BackupRunPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { user } = await requireAccess();
+  const { workspace } = await requireWorkspace();
   const run = await prisma.backupRun.findFirst({
-    where: { id, job: { project: { userId: user.id } } },
+    where: { id, job: { project: { workspaceId: workspace.id } } },
     include: {
       job: { include: { project: { select: { name: true, slug: true } }, resource: { select: { name: true, provider: true } } } },
       snapshots: true,

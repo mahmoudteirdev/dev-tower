@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/db";
 import { monthStart } from "@/lib/costs";
+import { requireWorkspaceRole } from "@/lib/members";
 import { requireEnforcedSecurity, securityErrorResponse } from "@/lib/security-gate";
 
 const AddCostSchema = z.object({
@@ -19,7 +20,8 @@ export async function POST(request: Request) {
   try {
     const { user } = await requireEnforcedSecurity(request.headers);
     const body = AddCostSchema.parse(await request.json());
-    if (body.projectId && !(await prisma.project.findFirst({ where: { id: body.projectId, userId: user.id } }))) {
+    const ws = await requireWorkspaceRole(user.id, "DEVELOPER", { write: true });
+    if (body.projectId && !(await prisma.project.findFirst({ where: { id: body.projectId, workspaceId: ws.id } }))) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
     const since = new Date(`${body.since}-01T00:00:00Z`);
@@ -28,7 +30,7 @@ export async function POST(request: Request) {
     }
     const item = await prisma.costItem.create({
       data: {
-        userId: user.id,
+        workspaceId: ws.id,
         projectId: body.projectId,
         provider: body.provider,
         label: body.label,
@@ -50,7 +52,8 @@ export async function DELETE(request: Request) {
   try {
     const { user } = await requireEnforcedSecurity(request.headers);
     const id = new URL(request.url).searchParams.get("id") ?? "";
-    const item = await prisma.costItem.findFirst({ where: { id, userId: user.id, until: null } });
+    const ws = await requireWorkspaceRole(user.id, "DEVELOPER", { write: true });
+    const item = await prisma.costItem.findFirst({ where: { id, workspaceId: ws.id, until: null } });
     if (!item) return NextResponse.json({ error: "Cost not found" }, { status: 404 });
     if (item.since >= monthStart(new Date())) await prisma.costItem.delete({ where: { id } });
     else await prisma.costItem.update({ where: { id }, data: { until: new Date() } });

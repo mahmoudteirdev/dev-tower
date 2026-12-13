@@ -27,15 +27,15 @@ export function formatMoney(cents: number, exact = false) {
   })}`;
 }
 
-export async function loadCosts(userId: string, now = new Date()) {
-  const [items, user, projectCount] = await Promise.all([
+export async function loadCosts(workspaceId: string, now = new Date()) {
+  const [items, workspace, projectCount] = await Promise.all([
     prisma.costItem.findMany({
-      where: { userId },
+      where: { workspaceId },
       include: { project: { select: { name: true, slug: true } } },
       orderBy: [{ until: { sort: "desc", nulls: "first" } }, { monthlyCents: "desc" }],
     }),
-    prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { costBudgetCents: true } }),
-    prisma.project.count({ where: { userId } }),
+    prisma.workspace.findUniqueOrThrow({ where: { id: workspaceId }, select: { costBudgetCents: true } }),
+    prisma.project.count({ where: { workspaceId, archivedAt: null } }),
   ]);
 
   const current = monthStart(now);
@@ -70,7 +70,7 @@ export async function loadCosts(userId: string, now = new Date()) {
     cents: g.cents,
   }));
   const byProject = group((i) => i.project?.slug ?? "").map((g) => ({
-    name: g.list[0]!.project?.name ?? "Account-wide",
+    name: g.list[0]!.project?.name ?? "Workspace-wide",
     slug: g.key || null,
     what: [...new Set(g.list.map((i) => `${providerName(i.provider)} ${i.label}`))].join(", "),
     cents: g.cents,
@@ -88,12 +88,12 @@ export async function loadCosts(userId: string, now = new Date()) {
     byProvider,
     byProject,
     projectsWithoutCosts: projectCount - byProject.filter((p) => p.slug).length,
-    budgetCents: user.costBudgetCents,
+    budgetCents: workspace.costBudgetCents,
     entries: items.map((i) => ({
       id: i.id,
       provider: providerName(i.provider),
       label: i.label,
-      project: i.project?.name ?? "Account-wide",
+      project: i.project?.name ?? "Workspace-wide",
       monthly: formatMoney(i.monthlyCents, true),
       since: i.since.toISOString().slice(0, 7),
       ended: i.until ? i.until.toISOString().slice(0, 10) : null,

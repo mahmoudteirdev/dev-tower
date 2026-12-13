@@ -212,14 +212,16 @@ export function GraphView({ rows, dbs, initial }: { rows: GraphRow[]; dbs: Recor
                 </Link>
               ))}
             </div>
-            <div className="ui-col" style={{ gap: 8 }}>
-              <span className="t-label c-muted">Referenced by env keys</span>
-              <div className="ui-row ui-wrap">
-                {db.keys.map((k) => (
-                  <code key={k} className="dt-code">{k}</code>
-                ))}
+            {db.keys.length > 0 && (
+              <div className="ui-col" style={{ gap: 8 }}>
+                <span className="t-label c-muted">Referenced by env keys</span>
+                <div className="ui-row ui-wrap">
+                  {db.keys.map((k) => (
+                    <code key={k} className="dt-code">{k}</code>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
             {(db.shared || db.intentional) && (
               <div className="ui-row ui-wrap">
                 {db.shared ? (

@@ -388,7 +388,7 @@ function AddCostDialog({
       <div className="dt-field">
         <label htmlFor="cost-project">Project</label>
         <select id="cost-project" className="dt-input" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
-          <option value="">Account-wide (not one project)</option>
+          <option value="">Workspace-wide (not one project)</option>
           {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
       </div>

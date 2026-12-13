@@ -4,7 +4,8 @@ import { CopyCommand } from "@/components/CopyCommand";
 import { PageHeader } from "@/components/PageHeader";
 import { ProjectsTable } from "@/components/ProjectsTable";
 import { Alert, Badge, Kpi, Panel } from "@/components/ui";
-import { requireAccess } from "@/lib/access";
+import { requireWorkspace } from "@/lib/access";
+import { atLeast } from "@/lib/members";
 import { loadWorkspace, projectRow } from "@/lib/workspace";
 
 const SCAN = "dt scan ~/code";
@@ -25,9 +26,11 @@ function dueLabel(days: number) {
 }
 
 export default async function CommandCenterPage() {
-  const { user } = await requireAccess();
-  const ws = await loadWorkspace(user.id);
+  const { workspace } = await requireWorkspace();
+  const ws = await loadWorkspace(workspace.id);
   const { projects } = ws;
+  // Client viewers get counts, never key names.
+  const viewer = !atLeast(workspace.role, "DEVELOPER");
 
   const issues = projects.filter((p) => p.status !== "HEALTHY");
   const driftProjects = projects.filter((p) => p.driftKeys.length);
@@ -59,11 +62,13 @@ export default async function CommandCenterPage() {
         tone="warn"
         title={`Drift · ${p.name}`}
         body={
-          p.driftKeys.length === 1
+          viewer
+            ? <>{plural(p.driftKeys.length, "key")} {p.driftKeys.length === 1 ? "isn't" : "aren't"} the same in every environment.</>
+            : p.driftKeys.length === 1
             ? <><Code>{p.driftKeys[0]}</Code> isn&apos;t the same in every environment.</>
             : <><Code>{p.driftKeys[0]}</Code> and {plural(p.driftKeys.length - 1, "more key")} aren&apos;t the same in every environment.</>
         }
-        action={<Link className="dt-btn dt-btn-sm" href={`/projects/${p.slug}#env`}>Diff</Link>}
+        action={viewer ? undefined : <Link className="dt-btn dt-btn-sm" href={`/projects/${p.slug}#env`}>Diff</Link>}
       />
     )),
     ...projects.filter((p) => p.backups.last?.failed || p.backups.stale).map((p) => (

@@ -77,9 +77,9 @@ export interface BackupRun {
   bytes: number;
 }
 
-async function queryProjects(userId: string) {
+async function queryProjects(workspaceId: string) {
   return prisma.project.findMany({
-    where: { userId, archivedAt: null },
+    where: { workspaceId, archivedAt: null },
     orderBy: { name: "asc" },
     include: {
       environments: { include: { secrets: { select: { key: true, valueHash: true } } } },
@@ -142,10 +142,10 @@ function backupState(jobs: ProjectRow["backupJobs"], now: Date) {
   };
 }
 
-/** All of a user's projects with their status, plus the cross-project views. */
-export async function loadWorkspace(userId: string) {
+/** All of a workspace's projects with their status, plus the cross-project views. */
+export async function loadWorkspace(workspaceId: string) {
   const now = new Date();
-  const rows = await queryProjects(userId);
+  const rows = await queryProjects(workspaceId);
 
   // A data host used by two or more projects is a shared host, unless every one of
   // those links was marked intentional (a project that joins later makes it shared again).

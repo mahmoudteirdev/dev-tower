@@ -3,16 +3,16 @@ import { PageHeader } from "@/components/PageHeader";
 import { ProjectsTable } from "@/components/ProjectsTable";
 import { Panel } from "@/components/ui";
 import Link from "next/link";
-import { requireAccess } from "@/lib/access";
+import { requireWorkspace } from "@/lib/access";
 import prisma from "@/lib/db";
 import { loadWorkspace, projectRow } from "@/lib/workspace";
 
 export default async function ProjectsPage() {
-  const { user } = await requireAccess();
-  const ws = await loadWorkspace(user.id);
+  const { workspace } = await requireWorkspace();
+  const ws = await loadWorkspace(workspace.id);
   const n = ws.projects.length;
   const archived = await prisma.project.findMany({
-    where: { userId: user.id, archivedAt: { not: null } },
+    where: { workspaceId: workspace.id, archivedAt: { not: null } },
     orderBy: { archivedAt: "desc" },
     select: { name: true, slug: true, archivedAt: true },
   });

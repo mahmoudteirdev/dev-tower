@@ -1,4 +1,4 @@
-import { requireAccess } from "@/lib/access";
+import { requireWorkspace } from "@/lib/access";
 import { canSnooze, syncAlerts } from "@/lib/alerts";
 import { AlertsView, type AlertItem, type Tab } from "./AlertsView";
 
@@ -6,9 +6,9 @@ const DAY_MS = 86_400_000;
 const TABS = ["Upcoming", "Active", "Resolved", "Rules"] as const;
 
 export default async function AlertsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const { user } = await requireAccess();
+  const { user, workspace } = await requireWorkspace();
   const now = new Date();
-  const { checkedAt, active, upcoming, snoozed, resolved } = await syncAlerts(user.id, now);
+  const { checkedAt, active, upcoming, snoozed, resolved } = await syncAlerts(user.id, workspace.id, now);
   const want = (await searchParams).tab?.toLowerCase();
   const asked = TABS.find((t) => t.toLowerCase() === want);
 

@@ -25,15 +25,25 @@ model User {
   twofactors           TwoFactor[]
   passkeys             Passkey[]
 
-  projects        Project[]
   deviceTokens    DeviceToken[]
   mcpAuditLogs    McpAuditLog[]
   alerts          AlertEvent[]
   securityEvents  SecurityEvent[]
   recoveryKit     RecoveryKit?
-  costItems       CostItem[]
-  /// Monthly budget in cents for the Costs page; null turns the budget alert off.
-  costBudgetCents Int?
+  memberships     WorkspaceMember[]
+  ownedWorkspaces Workspace[]
+  /// HOBBY | PRO | STUDIO. Read it through billingState(): trials end and downgrades land without a scheduler.
+  plan            String            @default("HOBBY")
+  /// Set when a trial starts and kept after it ends (one trial per account).
+  trialEndsAt     DateTime?
+  /// Next renewal of a paid plan; null on Hobby.
+  renewsAt        DateTime?
+  /// A downgrade waiting for renewsAt.
+  pendingPlan     String?
+  /// Seats bought on top of the plan's own (Studio).
+  extraSeats      Int               @default(0)
+  /// Account deletion: erased at this time unless cancelled.
+  deleteAt        DateTime?
 
   @@map("user")
 }
@@ -123,8 +133,8 @@ model Passkey {
 
 model Project {
   id              String    @id @default(cuid())
-  userId          String
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspaceId     String
+  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   name            String
   slug            String
   localPath       String?
@@ -149,7 +159,7 @@ model Project {
   leakIncidents LeakIncident[]
   shutdown      Shutdown?
 
-  @@unique([userId, slug])
+  @@unique([workspaceId, slug])
   @@map("dt_project")
 }
 
@@ -402,8 +412,8 @@ model RecoveryKit {
 /// A monthly cost the user entered (no provider APIs yet). Past months keep it after it ends.
 model CostItem {
   id           String    @id @default(cuid())
-  userId       String
-  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspaceId  String
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   /// null = account-wide (a plan or domains not tied to one project)
   projectId    String?
   project      Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
@@ -416,7 +426,7 @@ model CostItem {
   until        DateTime?
   createdAt    DateTime  @default(now())
 
-  @@index([userId])
+  @@index([workspaceId])
   @@map("dt_cost_item")
 }
 
@@ -469,4 +479,57 @@ model Shutdown {
   updatedAt    DateTime  @updatedAt
 
   @@map("dt_shutdown")
+}
+
+/// Keeps a client's projects, vault, backups and costs apart. Every user has one PERSONAL workspace.
+model Workspace {
+  id              String            @id @default(cuid())
+  name            String
+  /// PERSONAL | CLIENT
+  kind            String            @default("PERSONAL")
+  ownerId         String
+  owner           User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  /// Monthly budget in cents for the Costs page; null turns the budget alert off.
+  costBudgetCents Int?
+  createdAt       DateTime          @default(now())
+  members         WorkspaceMember[]
+  invites         WorkspaceInvite[]
+  projects        Project[]
+  costItems       CostItem[]
+
+  @@index([ownerId])
+  @@map("dt_workspace")
+}
+
+model WorkspaceMember {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// OWNER | ADMIN | DEVELOPER | VIEWER (client viewer: no seat, never sees key names)
+  role        String
+  createdAt   DateTime  @default(now())
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+  @@map("dt_workspace_member")
+}
+
+/// Valid 7 days. Only the SHA-256 of the link token is stored.
+model WorkspaceInvite {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  email       String
+  role        String
+  tokenHash   String    @unique
+  invitedById String
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([workspaceId])
+  @@map("dt_workspace_invite")
 }

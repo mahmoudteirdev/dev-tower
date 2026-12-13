@@ -2,6 +2,7 @@ import { encryptSecret, redactEnvValue, sha256Hex } from "@dev-tower/core";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/db";
+import { currentWorkspace, requireProject } from "@/lib/members";
 import { checkLeaked } from "@/lib/leaks";
 import { requireEnforcedSecurity, SecurityGateError, securityErrorResponse } from "@/lib/security-gate";
 import { requireStepUp } from "@/lib/step-up";
@@ -34,8 +35,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     const { slug } = await params;
     const body = Body.parse(await request.json());
     const { user } = await requireEnforcedSecurity(request.headers);
+    // Not refused on a read-only project: stopping a leak always has to work.
+    const ws = await currentWorkspace(user.id);
+    const { project: found } = await requireProject(user.id, { slug, workspaceId: ws.id, archivedAt: null }, "DEVELOPER");
     const incident = await prisma.leakIncident.findFirst({
-      where: { status: "OPEN", project: { slug, userId: user.id, archivedAt: null } },
+      where: { status: "OPEN", projectId: found.id },
       include: { keys: true, project: true },
     });
     if (!incident) refuse("No open leak response for this project.", 404);
