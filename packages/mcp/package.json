@@ -1,0 +1,21 @@
+{
+  "name": "@dev-tower/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Dev Tower MCP server (stdio): read-only topology, DB links, env key names and backup status for AI clients.",
+  "bin": {
+    "dev-tower-mcp": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "node src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^25.3.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  }
+}

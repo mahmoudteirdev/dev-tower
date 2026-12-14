@@ -141,3 +141,30 @@ export function redactTextForAI(input: string): string {
   }
   return output;
 }
+
+/** A vault value to keep out of AI requests, named by its env key. */
+export interface KnownSecret {
+  key: string;
+  value: string;
+}
+
+/** Values shorter than this ("true", "3000") aren't secrets worth hiding and would mangle ordinary text. */
+export const MIN_KNOWN_SECRET_LENGTH = 8;
+
+/**
+ * Replaces every occurrence of the given vault values with `[REDACTED:KEY]`,
+ * longest first so a value that contains another is caught whole.
+ * Returns the keys it replaced, once per occurrence.
+ */
+export function redactKnownValues(input: string, known: KnownSecret[]): { text: string; keys: string[] } {
+  let text = input;
+  const keys: string[] = [];
+  const sorted = known.filter((k) => k.value.length >= MIN_KNOWN_SECRET_LENGTH).sort((a, b) => b.value.length - a.value.length);
+  for (const { key, value } of sorted) {
+    const parts = text.split(value);
+    if (parts.length === 1) continue;
+    for (let i = 1; i < parts.length; i++) keys.push(key);
+    text = parts.join(`[REDACTED:${key}]`);
+  }
+  return { text, keys };
+}

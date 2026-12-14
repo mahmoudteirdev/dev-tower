@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { redactConnectionUrl, redactEnvValue, redactTextForAI } from "../src/security/redactor.js";
+import { redactConnectionUrl, redactEnvValue, redactKnownValues, redactTextForAI } from "../src/security/redactor.js";
 
 describe("Secret Redactor", () => {
   it("extracts Neon host and database while stripping credentials", () => {
@@ -29,5 +29,19 @@ describe("Secret Redactor", () => {
     expect(clean).not.toContain("sk_live_abc123456789");
     expect(clean).toContain("db.supabase.co");
     expect(clean).toContain("[REDACTED]");
+  });
+
+  it("replaces vault values with the key's name, longest first, and counts each one", () => {
+    const known = [
+      { key: "API_TOKEN", value: "tok_abc12345" },
+      { key: "WEBHOOK_URL", value: "https://hooks.example.com/tok_abc12345/x" },
+      { key: "DEBUG", value: "true" },
+    ];
+    const { text, keys } = redactKnownValues(
+      "hook https://hooks.example.com/tok_abc12345/x and tok_abc12345 twice: tok_abc12345, debug true",
+      known,
+    );
+    expect(text).toBe("hook [REDACTED:WEBHOOK_URL] and [REDACTED:API_TOKEN] twice: [REDACTED:API_TOKEN], debug true");
+    expect(keys).toEqual(["WEBHOOK_URL", "API_TOKEN", "API_TOKEN"]);
   });
 });

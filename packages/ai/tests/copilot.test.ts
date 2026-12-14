@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildCopilotTools, sanitizeUiMessagesForAI, type CopilotContextProject } from "../src/copilot.js";
+import { convertArrayToReadableStream, MockLanguageModelV4 } from "ai/test";
+import { buildCopilotTools, sanitizeUiMessagesForAI, streamDevTowerCopilot, type CopilotContextProject } from "../src/copilot.js";
 
 describe("AI Copilot & Secret Redaction", () => {
   const sampleProjects: CopilotContextProject[] = [
@@ -70,5 +71,39 @@ describe("AI Copilot & Secret Redaction", () => {
       { toolCallId: "t2", messages: [], context: {} },
     )) as { latestBackup: { verified: boolean } }[];
     expect(backups[0]!.latestBackup.verified).toBe(true);
+  });
+
+  it("sends the model vault values only as [REDACTED:KEY], and reports what it replaced", async () => {
+    const model = new MockLanguageModelV4({
+      doStream: async () => ({
+        stream: convertArrayToReadableStream([
+          { type: "text-start", id: "t" },
+          { type: "text-delta", id: "t", delta: "ok" },
+          { type: "text-end", id: "t" },
+          {
+            type: "finish",
+            finishReason: { unified: "stop", raw: "end_turn" },
+            usage: {
+              inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+              outputTokens: { total: 1, text: 1, reasoning: 0 },
+            },
+          },
+        ]),
+      }),
+    });
+    const { result, report } = await streamDevTowerCopilot(
+      [{ id: "u1", role: "user", parts: [{ type: "text", text: "Is whsec_live_9f8e7d6c the right webhook secret?" }] }],
+      { provider: "anthropic", apiKey: "", projects: sampleProjects, model, knownSecrets: [{ key: "STRIPE_WEBHOOK_SECRET", value: "whsec_live_9f8e7d6c" }] },
+    );
+    await result.consumeStream();
+
+    const sent = JSON.stringify(model.doStreamCalls[0]!.prompt);
+    expect(sent).not.toContain("whsec_live_9f8e7d6c");
+    expect(sent).toContain("[REDACTED:STRIPE_WEBHOOK_SECRET]");
+    expect(report).toEqual({
+      keys: ["STRIPE_WEBHOOK_SECRET"],
+      count: 1,
+      sentUserText: "Is [REDACTED:STRIPE_WEBHOOK_SECRET] the right webhook secret?",
+    });
   });
 });

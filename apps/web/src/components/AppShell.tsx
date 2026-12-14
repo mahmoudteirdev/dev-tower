@@ -18,7 +18,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Badge, Button, WorkspaceSwitcher } from "@/components/ui";
 import { DEMO_ACCOUNT } from "@/lib/mock-workspace";
 import { CommandPalette, type Command } from "./CommandPalette";
-import { CopilotDrawer } from "./CopilotDrawer";
+import { CopilotDrawer, type CopilotProvider } from "./CopilotDrawer";
 
 interface NavItem {
   href: string;
@@ -77,6 +77,8 @@ export interface AppShellProps {
   workspace?: { name: string; plan: string; count: number };
   /** The workspace's projects, for the palette. */
   projects?: { name: string; slug: string }[];
+  /** Model providers the person has a key for, default first. */
+  copilot?: CopilotProvider[];
   /**
    * Below AAL2 (the security gate): nav items show but are locked, and the
    * top bar carries only `status` instead of search, Copilot and account.
@@ -92,7 +94,7 @@ export interface AppShellProps {
  * 900px the sidebar becomes a scrollable strip (dt.css). Rendered once by the
  * (app) layout so Copilot keeps its chat across pages; pages add a PageHeader.
  */
-export function AppShell({ account, workspace, projects = [], locked, status, children }: AppShellProps) {
+export function AppShell({ account, workspace, projects = [], copilot = [], locked, status, children }: AppShellProps) {
   const pathname = usePathname();
   const commands: Command[] = [
     ...GO_TO,
@@ -182,7 +184,7 @@ export function AppShell({ account, workspace, projects = [], locked, status, ch
         </main>
       </div>
 
-      {!locked && <CopilotDrawer id="copilot" open={copilotOpen} onClose={closeCopilot} />}
+      {!locked && <CopilotDrawer id="copilot" open={copilotOpen} onClose={closeCopilot} providers={copilot} />}
     </div>
   );
 }

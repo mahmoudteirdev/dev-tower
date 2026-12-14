@@ -27,6 +27,8 @@ model User {
 
   deviceTokens    DeviceToken[]
   mcpAuditLogs    McpAuditLog[]
+  aiProviderKeys  AiProviderKey[]
+  aiRequests      AiRequest[]
   alerts          AlertEvent[]
   securityEvents  SecurityEvent[]
   recoveryKit     RecoveryKit?
@@ -262,33 +264,76 @@ model BackupSnapshot {
 }
 
 model DeviceToken {
-  id         String    @id @default(cuid())
+  id         String        @id @default(cuid())
   userId     String
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   kind       String // MOBILE | CLI | MCP
   label      String
-  tokenHash  String    @unique
+  tokenHash  String        @unique
   scopes     String[]
   lastUsedAt DateTime?
   expiresAt  DateTime?
   revokedAt  DateTime?
-  createdAt  DateTime  @default(now())
+  createdAt  DateTime      @default(now())
+  mcpCalls   McpAuditLog[]
 
   @@index([userId])
   @@map("dt_device_token")
 }
 
 model McpAuditLog {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  toolName  String
+  argsJson  String       @db.Text
+  redacted  Boolean      @default(true)
+  /// The token that made the call; kept as null once the token row is gone.
+  tokenId   String?
+  token     DeviceToken? @relation(fields: [tokenId], references: [id], onDelete: SetNull)
+  /// The MCP client's own name from its handshake (Claude, Cursor…), else the token's label.
+  client    String       @default("")
+  /// OK | DENIED_SCOPE | EXPIRED | NOT_FOUND | ERROR
+  result    String       @default("OK")
+  /// What came back, as a count ("6 projects, 9 databases"); never values.
+  summary   String       @default("")
+  createdAt DateTime     @default(now())
+
+  @@index([userId])
+  @@index([tokenId])
+  @@map("dt_mcp_audit_log")
+}
+
+/// A person's own model key for Copilot, sealed with the vault key.
+model AiProviderKey {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// anthropic | google | openai
+  provider     String
+  encryptedKey String   @db.Text
+  /// First characters only, to tell keys apart ("sk-ant-a").
+  keyPrefix    String
+  modelId      String?
+  isDefault    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([userId, provider])
+  @@map("dt_ai_provider_key")
+}
+
+/// One Copilot request: which provider, and how many values the redactor replaced. Never the text.
+model AiRequest {
   id        String   @id @default(cuid())
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  toolName  String
-  argsJson  String   @db.Text
-  redacted  Boolean  @default(true)
+  provider  String
+  redacted  Int
   createdAt DateTime @default(now())
 
-  @@index([userId])
-  @@map("dt_mcp_audit_log")
+  @@index([userId, createdAt])
+  @@map("dt_ai_request")
 }
 
 /// One alert, keyed so each evaluation updates it instead of adding a copy.

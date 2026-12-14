@@ -1,10 +1,7 @@
-import {
-  streamDevTowerCopilot,
-  type AiProviderName,
-  type CopilotContextProject,
-} from "@dev-tower/ai";
+import { streamDevTowerCopilot, type CopilotContextProject } from "@dev-tower/ai";
 import type { UIMessage } from "ai";
 import { NextResponse } from "next/server";
+import { isAiProvider, knownSecretsFor, resolveAiKey, type CopilotMetadata } from "@/lib/ai-keys";
 import prisma from "@/lib/db";
 import { visibleTo } from "@/lib/members";
 import {
@@ -12,18 +9,6 @@ import {
   securityErrorResponse,
   verifyDeviceBearerToken,
 } from "@/lib/security-gate";
-
-function resolveApiKey(provider: AiProviderName, customKey?: string): string {
-  if (customKey?.trim()) return customKey.trim();
-  switch (provider) {
-    case "anthropic":
-      return process.env.ANTHROPIC_API_KEY || "";
-    case "google":
-      return process.env.GOOGLE_GENERATIVE_AI_API_KEY || "";
-    case "openai":
-      return process.env.OPENAI_API_KEY || "";
-  }
-}
 
 export async function POST(request: Request) {
   try {
@@ -35,20 +20,12 @@ export async function POST(request: Request) {
       userId = (await requireEnforcedSecurity(request.headers)).user.id;
     }
 
-    const body = (await request.json()) as {
-      messages: UIMessage[];
-      provider?: AiProviderName;
-      modelId?: string;
-      apiKey?: string;
-    };
+    const body = (await request.json()) as { messages: UIMessage[]; provider?: string };
 
-    const provider: AiProviderName = body.provider ?? "anthropic";
-    const apiKey = resolveApiKey(provider, body.apiKey);
-    if (!apiKey) {
-      return NextResponse.json(
-        { error: `Missing API key for provider "${provider}".` },
-        { status: 400 },
-      );
+    // Keys come only from the person's vault (or the server's .env), never from the request.
+    const key = await resolveAiKey(userId, isAiProvider(body.provider) ? body.provider : undefined);
+    if (!key) {
+      return NextResponse.json({ error: "No model key yet. Add one in Settings → AI providers." }, { status: 400 });
     }
 
     // Developers and up: Copilot context includes env key names, which client viewers never see.
@@ -88,14 +65,20 @@ export async function POST(request: Request) {
       };
     });
 
-    const result = await streamDevTowerCopilot(body.messages, {
-      provider,
-      apiKey,
-      modelId: body.modelId,
-      projects,
-    });
+    let streamed;
+    try {
+      streamed = await streamDevTowerCopilot(body.messages, { ...key, projects, knownSecrets: await knownSecretsFor(userId) });
+    } catch (err) {
+      if (err instanceof Error && err.message.startsWith("Redaction check failed")) {
+        return NextResponse.json({ error: err.message }, { status: 422 });
+      }
+      throw err;
+    }
+    const { result, report } = streamed;
+    await prisma.aiRequest.create({ data: { userId, provider: key.provider, redacted: report.count } });
 
-    return result.toUIMessageStreamResponse();
+    const metadata: CopilotMetadata = { provider: key.provider, redacted: report.count, keys: [...new Set(report.keys)], sent: report.sentUserText };
+    return result.toUIMessageStreamResponse({ messageMetadata: ({ part }) => (part.type === "start" ? metadata : undefined) });
   } catch (err) {
     return securityErrorResponse(err);
   }
