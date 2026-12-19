@@ -4,7 +4,7 @@ import { CircleCheck, Copy, Fingerprint } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { encode } from "uqr";
+import { QrCode } from "@/components/QrCode";
 import { Alert, Badge, Button, Field, IconButton, OtpInput, Steps } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
 
@@ -163,32 +163,6 @@ function PasskeyStep() {
   );
 }
 
-/** Square QR from the otpauth:// URI, drawn as one SVG path. */
-function QrCode({ text }: { text: string }) {
-  const { data, size } = encode(text, { border: 0 });
-  let d = "";
-  data.forEach((row, y) => row.forEach((on, x) => on && (d += `M${x} ${y}h1v1h-1z`)));
-  return (
-    <svg
-      role="img"
-      aria-label="TOTP QR code"
-      viewBox={`0 0 ${size} ${size}`}
-      shapeRendering="crispEdges"
-      style={{
-        width: 168,
-        height: 168,
-        padding: 12,
-        boxSizing: "border-box",
-        background: "#ffffff",
-        borderRadius: 6,
-        flex: "none",
-      }}
-    >
-      <path d={d} fill="#14171c" />
-    </svg>
-  );
-}
-
 function TotpStep() {
   const router = useRouter();
   const setup = usePostOnce<{ totpURI: string }>("/api/security/totp/setup");
@@ -218,7 +192,7 @@ function TotpStep() {
       {setup.error && <Alert tone="danger" title="Couldn't start 2FA setup" body={setup.error} />}
       {setup.data && (
         <div className="ui-row ui-wrap" style={{ gap: 24, alignItems: "start" }}>
-          <QrCode text={setup.data.totpURI} />
+          <QrCode text={setup.data.totpURI} label="TOTP QR code" />
           <form className="ui-col" style={{ gap: 16, flex: "1 1 260px" }} onSubmit={verify}>
             <div className="dt-field">
               <span className="dt-field-label">Or enter this key</span>

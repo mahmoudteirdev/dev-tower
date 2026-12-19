@@ -1,7 +1,7 @@
 import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from "better-auth/api";
 import { emailOTP, twoFactor } from "better-auth/plugins";
 import prisma from "./db";
 
@@ -61,6 +61,8 @@ export const auth = betterAuth({
     "/two-factor/verify-otp",
     "/two-factor/verify-backup-code",
     "/two-factor/generate-backup-codes",
+    // Removing a Passkey needs step-up: only /api/security/passkeys does it.
+    "/passkey/delete-passkey",
   ],
   rateLimit: {
     enabled: true,
@@ -74,6 +76,9 @@ export const auth = betterAuth({
     // or finishing an interrupted setup). Otherwise email access alone would
     // stand in for the Passkey.
     before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/passkey/generate-register-options" || ctx.path === "/passkey/verify-registration") {
+        return requirePasskeyGrant(ctx, ctx.path === "/passkey/verify-registration");
+      }
       if (ctx.path !== "/email-otp/send-verification-otp" && ctx.path !== "/sign-in/email-otp") {
         return;
       }
@@ -85,6 +90,22 @@ export const auth = betterAuth({
           message: "This email already has a Passkey. Sign in with it instead.",
           code: "PASSKEY_ACCOUNT",
         });
+      }
+    }),
+    after: createAuthMiddleware(async (ctx) => {
+      if (isAPIError(ctx.context.returned)) return;
+      if (ctx.path === "/passkey/verify-authentication") {
+        const id = (ctx.body as { response?: { id?: unknown } } | undefined)?.response?.id;
+        if (typeof id === "string") await prisma.passkey.updateMany({ where: { credentialID: id }, data: { lastUsedAt: new Date() } });
+      }
+      if (ctx.path === "/passkey/verify-registration") {
+        const added = ctx.context.returned as { userId?: string; name?: string | null } | undefined;
+        if (!added?.userId) return;
+        const user = await prisma.user.findUnique({ where: { id: added.userId }, select: { email: true, _count: { select: { passkeys: true } } } });
+        await prisma.securityEvent.create({ data: { userId: added.userId, kind: "PASSKEY_ADDED", action: "passkey.add" } });
+        if (user && user._count.passkeys > 1) {
+          console.info(`[dev-tower] Security email to ${user.email}: Passkey "${added.name || "Passkey"}" was added to your account (dev only)`);
+        }
       }
     }),
   },
@@ -116,3 +137,40 @@ export const auth = betterAuth({
     }),
   ],
 });
+
+/** How long a step-up keeps "add a Passkey" open for this session. */
+const PASSKEY_GRANT_MS = 5 * 60_000;
+export const passkeyGrantId = (sessionId: string) => `passkey-add:${sessionId}`;
+
+/**
+ * The first Passkey (onboarding) needs only the session. Any later one adds
+ * access, so it needs a step-up from /api/security/passkeys first; finishing
+ * the registration uses that grant up.
+ */
+async function requirePasskeyGrant(ctx: Parameters<Parameters<typeof createAuthMiddleware>[0]>[0], consume: boolean) {
+  const session = await getSessionFromCtx(ctx);
+  if (!session) return; // The endpoint itself answers 401.
+  const passkeys = await prisma.passkey.count({ where: { userId: session.user.id } });
+  if (passkeys === 0) return;
+  const grant = await prisma.verification.findFirst({
+    where: { identifier: passkeyGrantId(session.session.id), expiresAt: { gt: new Date() } },
+  });
+  if (!grant) {
+    throw new APIError("FORBIDDEN", { message: "Verify it's you before adding a Passkey.", code: "STEP_UP_REQUIRED" });
+  }
+  if (consume) await prisma.verification.delete({ where: { id: grant.id } });
+}
+
+export function newPasskeyGrant(sessionId: string) {
+  const now = new Date();
+  return prisma.verification.create({
+    data: {
+      id: crypto.randomUUID(),
+      identifier: passkeyGrantId(sessionId),
+      value: "granted",
+      expiresAt: new Date(now.getTime() + PASSKEY_GRANT_MS),
+      createdAt: now,
+      updatedAt: now,
+    },
+  });
+}

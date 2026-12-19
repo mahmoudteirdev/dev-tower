@@ -49,6 +49,7 @@ const GO_TO: Command[] = [
     ["Team & workspaces", "/settings/team"],
     ["Billing", "/settings/billing"],
     ["Account settings", "/settings/account"],
+    ["Security settings", "/settings/security"],
 ].map(([label, href]) => ({ group: "Go to", label: label!, href: href!, kind: "go" as const }));
 
 function isActive(pathname: string, item: NavItem) {

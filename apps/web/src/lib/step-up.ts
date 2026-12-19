@@ -178,7 +178,7 @@ async function verifyPasskeyProof(ctx: Ctx, challengeId: string, response: Authe
   } catch {
     return recordFailure(ctx, row.id, "passkey", "Passkey check failed.");
   }
-  await prisma.passkey.update({ where: { id: passkey.id }, data: { counter: newCounter } });
+  await prisma.passkey.update({ where: { id: passkey.id }, data: { counter: newCounter, lastUsedAt: new Date() } });
   await clearFailures(row.id);
   await audit(ctx, "STEP_UP_OK", "passkey");
 }

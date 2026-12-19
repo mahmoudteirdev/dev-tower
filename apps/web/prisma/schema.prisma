@@ -30,6 +30,7 @@ model User {
   aiProviderKeys  AiProviderKey[]
   aiRequests      AiRequest[]
   cliLogins       CliLogin[]
+  pairCodes       PairCode[]
   alerts          AlertEvent[]
   securityEvents  SecurityEvent[]
   recoveryKit     RecoveryKit?
@@ -127,6 +128,8 @@ model Passkey {
   transports   String?
   createdAt    DateTime?
   aaguid       String?
+  /// Set by Dev Tower on sign-in and step-up; Better Auth doesn't track use.
+  lastUsedAt   DateTime?
 
   @@index([userId])
   @@map("passkey")
@@ -272,6 +275,8 @@ model DeviceToken {
   label      String
   tokenHash  String        @unique
   scopes     String[]
+  /// MOBILE only: the phone's own public key (SPKI, base64), sent when it paired.
+  publicKey  String?
   lastUsedAt DateTime?
   expiresAt  DateTime?
   revokedAt  DateTime?
@@ -386,7 +391,7 @@ model SecurityEvent {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   sessionId String?
-  kind      String // STEP_UP_OK | STEP_UP_FAILED | STEP_UP_LOCKED
+  kind      String // STEP_UP_OK | STEP_UP_FAILED | STEP_UP_LOCKED | PASSKEY_ADDED | PASSKEY_REMOVED | TOTP_REPLACED | RECOVERY_CODES_NEW | DEVICE_PAIRED | DEVICE_REVOKED
   action    String // e.g. vault.reveal, token.mint
   method    String? // passkey | totp
   codeHash  String?
@@ -598,4 +603,21 @@ model WorkspaceInvite {
 
   @@index([workspaceId])
   @@map("dt_workspace_invite")
+}
+
+/// A phone pairing code shown as a QR in Settings › Security. Lives 120 s and
+/// works once; only its hash is stored. The web polls it to see the phone land.
+model PairCode {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String    @unique
+  expiresAt DateTime
+  claimedAt DateTime?
+  tokenId   String?
+  device    String?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("dt_pair_code")
 }
