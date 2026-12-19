@@ -185,9 +185,18 @@ importers:
 
   packages/cli:
     dependencies:
+      '@aws-sdk/client-s3':
+        specifier: ^3.1189.0
+        version: 3.1189.0
+      '@dev-tower/backup':
+        specifier: workspace:*
+        version: link:../backup
       '@dev-tower/core':
         specifier: workspace:*
         version: link:../core
+      '@scure/bip39':
+        specifier: ^2.5.0
+        version: 2.5.0
     devDependencies:
       '@types/node':
         specifier: ^25.3.0

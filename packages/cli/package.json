@@ -8,13 +8,16 @@
     "dt": "./dist/dt.mjs"
   },
   "scripts": {
-    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/dt.mjs --banner:js=\"#!/usr/bin/env node\" --log-level=warning",
+    "build": "node build.mjs",
     "dev": "pnpm -s build && node dist/dt.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
-    "@dev-tower/core": "workspace:*"
+    "@aws-sdk/client-s3": "^3.1189.0",
+    "@dev-tower/backup": "workspace:*",
+    "@dev-tower/core": "workspace:*",
+    "@scure/bip39": "^2.5.0"
   },
   "devDependencies": {
     "@types/node": "^25.3.0",

@@ -45,7 +45,7 @@ const tryGit = (args: string[], cwd?: string) => {
 type CachedRules = GuardRules & { api: string };
 const rulesFile = () => join(home(), "guard-rules.json");
 
-async function loadRules(force = false): Promise<CachedRules | null> {
+export async function loadRules(force = false): Promise<CachedRules | null> {
   const cached = readJson<CachedRules>(rulesFile());
   const creds = readCredentials();
   const fresh = cached && cached.api === apiUrl() && Date.now() - Date.parse(cached.syncedAt ?? "") < STALE_MS;
@@ -88,7 +88,7 @@ async function checkStaged(root: string) {
   return { files, findings, rules };
 }
 
-async function checkTracked(root: string) {
+export async function checkTracked(root: string) {
   const files = git(["ls-files", "-z"], root).split("\0").filter(Boolean);
   const rules = await loadRules();
   const match = vaultMatcher(rules);
