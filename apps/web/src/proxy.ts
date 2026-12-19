@@ -13,6 +13,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // invite: the page says who an invite is for before sign-in, and checks the session itself.
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|sign-in|kit|invite).*)"],
+  // invite, cli: these pages say what the link is for before sign-in, and check the session themselves.
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|sign-in|kit|invite|cli/).*)"],
 };

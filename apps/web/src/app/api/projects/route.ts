@@ -46,11 +46,14 @@ const UpsertProjectSchema = z.object({
 
 const VIA: Record<string, string> = { CLI: "dt CLI", MCP: "MCP", MOBILE: "mobile" };
 
-/** Who is calling: a device token (CLI, MCP, mobile) or a signed-in web session. */
+/**
+ * Who is calling: the dt CLI or a signed-in web session. MCP tokens are
+ * read-only and go through /api/mcp, so they can't read or write here.
+ */
 async function resolveCaller(request: Request) {
   const authHeader = request.headers.get("authorization");
   if (authHeader?.startsWith("Bearer ")) {
-    const token = await verifyDeviceBearerToken(authHeader);
+    const token = await verifyDeviceBearerToken(authHeader, "CLI");
     return { userId: token.userId, actor: token.user.name, via: `${VIA[token.kind] ?? token.kind} · ${token.label}` };
   }
   const { user } = await requireEnforcedSecurity(request.headers);
@@ -244,6 +247,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ project });
   } catch (err) {
+    if (err instanceof z.ZodError) return NextResponse.json({ error: err.issues[0]?.message }, { status: 400 });
     return securityErrorResponse(err);
   }
 }

@@ -1,0 +1,25 @@
+{
+  "name": "@dev-tower/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "dt: sign in, map your projects and stop secret leaks before they're committed.",
+  "bin": {
+    "dt": "./dist/dt.mjs"
+  },
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/dt.mjs --banner:js=\"#!/usr/bin/env node\" --log-level=warning",
+    "dev": "pnpm -s build && node dist/dt.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@dev-tower/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^25.3.0",
+    "esbuild": "^0.27.7",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
+  }
+}

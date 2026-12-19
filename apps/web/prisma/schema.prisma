@@ -29,6 +29,7 @@ model User {
   mcpAuditLogs    McpAuditLog[]
   aiProviderKeys  AiProviderKey[]
   aiRequests      AiRequest[]
+  cliLogins       CliLogin[]
   alerts          AlertEvent[]
   securityEvents  SecurityEvent[]
   recoveryKit     RecoveryKit?
@@ -279,6 +280,26 @@ model DeviceToken {
 
   @@index([userId])
   @@map("dt_device_token")
+}
+
+/// One `dt login` request (device-code flow). The terminal holds the device
+/// code (only its hash is stored) and shows the user code; the web approves it
+/// with step-up, and the next poll mints the CLI token once.
+model CliLogin {
+  id             String    @id @default(cuid())
+  userCode       String    @unique // e.g. WDJB-MJHT, shown in the terminal and on /cli/approve
+  deviceCodeHash String    @unique
+  device         String // "MacBook-Pro · macOS 15.2", sent by the CLI
+  ip             String?
+  status         String    @default("PENDING") // PENDING | APPROVED | DENIED | DONE
+  userId         String?
+  user           User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenId        String?
+  lastPollAt     DateTime?
+  expiresAt      DateTime
+  createdAt      DateTime  @default(now())
+
+  @@map("dt_cli_login")
 }
 
 model McpAuditLog {
