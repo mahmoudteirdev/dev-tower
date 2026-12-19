@@ -277,6 +277,9 @@ model DeviceToken {
   scopes     String[]
   /// MOBILE only: the phone's own public key (SPKI, base64), sent when it paired.
   publicKey  String?
+  /// MOBILE: Expo push token, and what to push ({ backups, drift, projectNames }).
+  pushToken  String?
+  pushPrefs  Json?
   lastUsedAt DateTime?
   expiresAt  DateTime?
   revokedAt  DateTime?

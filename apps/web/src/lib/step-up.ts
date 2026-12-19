@@ -7,7 +7,9 @@ import {
   type AuthenticationResponseJSON,
   type AuthenticatorTransportFuture,
 } from "@simplewebauthn/server";
+import { createOTP } from "@better-auth/utils/otp";
 import { APIError } from "better-auth/api";
+import { symmetricDecrypt } from "better-auth/crypto";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { auth, getTrustedOrigins, passkeyRpID } from "./auth";
@@ -23,7 +25,8 @@ const REPLAY_MS = 5 * 60_000;
 /** Who is verifying, and for what (audit `action`). */
 interface Ctx {
   userId: string;
-  sessionId: string;
+  /** Null for a paired phone, which has a device token instead of a session. */
+  sessionId: string | null;
   action: string;
   headers: Headers;
 }
@@ -90,9 +93,10 @@ function clearFailures(rowId: string) {
 /**
  * Checks a 6-digit TOTP code under the shared 3-tries/60s lock, and refuses a
  * code that was already used. Returns Better Auth's response headers: the
- * first code (turning 2FA on) replaces the session cookie.
+ * first code (turning 2FA on) replaces the session cookie. `check` replaces
+ * Better Auth's session-bound check (a phone has no session).
  */
-export async function verifyTotpCode(ctx: Ctx, code: unknown): Promise<Headers> {
+export async function verifyTotpCode(ctx: Ctx, code: unknown, check?: (code: string) => Promise<boolean>): Promise<Headers> {
   if (typeof code !== "string" || !/^\d{6}$/.test(code)) throw fail("Enter the 6-digit code.", 400);
   const row = await lockoutRow(ctx);
 
@@ -102,18 +106,35 @@ export async function verifyTotpCode(ctx: Ctx, code: unknown): Promise<Headers> 
   });
   if (used) throw fail("That code was already used. Wait for the next one.", 400);
 
-  let headers: Headers;
-  try {
-    ({ headers } = await auth.api.verifyTOTP({ body: { code }, headers: ctx.headers, returnHeaders: true }));
-  } catch (err) {
-    if (err instanceof APIError && err.statusCode === 401) {
-      return recordFailure(ctx, row.id, "totp", "Code didn't match.");
+  let headers = new Headers();
+  if (check) {
+    if (!(await check(code))) return recordFailure(ctx, row.id, "totp", "Code didn't match.");
+  } else {
+    try {
+      ({ headers } = await auth.api.verifyTOTP({ body: { code }, headers: ctx.headers, returnHeaders: true }));
+    } catch (err) {
+      if (err instanceof APIError && err.statusCode === 401) {
+        return recordFailure(ctx, row.id, "totp", "Code didn't match.");
+      }
+      throw err;
     }
-    throw err;
   }
   await clearFailures(row.id);
   await audit(ctx, "STEP_UP_OK", "totp", codeHash);
   return headers;
+}
+
+/**
+ * A paired phone's 2FA code (pairing, and the vault later): the same lock and
+ * replay rules as the web, checked against the stored secret.
+ */
+export async function verifyDeviceTotp(userId: string, action: string, code: unknown) {
+  await verifyTotpCode({ userId, sessionId: null, action, headers: new Headers() }, code, async (c) => {
+    const row = await prisma.twoFactor.findFirst({ where: { userId }, select: { secret: true } });
+    if (!row) return false;
+    const secret = await symmetricDecrypt({ key: (await auth.$context).secretConfig, data: row.secret });
+    return createOTP(secret).verify(c);
+  });
 }
 
 /** Starts a Passkey step-up: a single-use challenge tied to this session. */

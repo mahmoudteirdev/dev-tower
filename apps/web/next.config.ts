@@ -7,6 +7,20 @@ const nextConfig: NextConfig = {
     "@dev-tower/ai",
     "@dev-tower/design-tokens",
   ],
+  // The phone app's API takes a bearer token only (no cookies), so any origin may
+  // call it. Native apps ignore CORS; this is for the app running as Expo web.
+  async headers() {
+    return [
+      {
+        source: "/api/mobile/:path*",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Access-Control-Allow-Methods", value: "GET, POST, PUT, OPTIONS" },
+          { key: "Access-Control-Allow-Headers", value: "authorization, content-type" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

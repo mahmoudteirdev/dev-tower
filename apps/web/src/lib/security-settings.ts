@@ -9,6 +9,7 @@ import { normalizeUserCode, newUserCode } from "./cli";
 import prisma from "./db";
 import { MOBILE_SCOPES, MOBILE_TOKEN_DAYS, newMobileToken, PAIR_SECONDS, securityEmail, securityEvent } from "./devices";
 import { SecurityGateError } from "./security-gate";
+import { verifyDeviceTotp } from "./step-up";
 
 const ISSUER = "Dev Tower";
 /** A started 2FA replacement waits this long for the first code from the new app. */
@@ -123,12 +124,17 @@ export async function previewPairCode(input: unknown) {
 }
 
 /**
- * The phone claims the code with its device key: the code works once, and the
- * phone gets a MOBILE token (shown once) that Settings › Security can revoke.
+ * The phone claims the code with its device key and the account's 2FA code
+ * (so a photo of the QR alone can't pair). The code works once, and the phone
+ * gets a MOBILE token (shown once) that Settings › Security can revoke.
  */
-export async function claimPairCode(input: unknown, device: string, publicKey: string) {
+export async function claimPairCode(input: unknown, device: string, publicKey: string, totp: string) {
   const row = await findCode(input);
   if (!row) throw new SecurityGateError("That code isn't valid. Scan the code on the web again.", 404, "PAIR_INVALID");
+  if (row.claimedAt) throw new SecurityGateError("That code was already used. Press New code on the web.", 410, "PAIR_USED");
+  if (row.expiresAt < new Date()) throw new SecurityGateError("That code expired. Press New code on the web.", 410, "PAIR_EXPIRED");
+  if (!(await gateMet(row.userId))) throw new SecurityGateError(BLOCKED, 403, "PAIR_BLOCKED");
+  await verifyDeviceTotp(row.userId, "device.pair", totp);
   const claimed = await prisma.pairCode.updateMany({
     where: { id: row.id, claimedAt: null, expiresAt: { gt: new Date() } },
     data: { claimedAt: new Date(), device },

@@ -183,6 +183,9 @@ export async function syncAlerts(userId: string, workspaceId: string, now = new 
   const here = { userId, OR: [{ key: { startsWith: `ws:${workspaceId}:` } }, { NOT: { key: { startsWith: "ws:" } } }] };
   const stored = await prisma.alertEvent.findMany({ where: here });
   const keys = new Set(current.map((a) => a.key));
+  const before = new Map(stored.map((r) => [r.key, r]));
+  // Opened by this sync (new, or back after being resolved): what a push is about.
+  const fresh = current.filter((a) => !a.dueAt && (!before.has(a.key) || before.get(a.key)!.resolvedAt));
 
   for (const a of current) {
     const data = { severity: a.severity, category: a.category, title: a.title, message: a.why, resolvedAt: null };
@@ -207,6 +210,7 @@ export async function syncAlerts(userId: string, workspaceId: string, now = new 
 
   return {
     checkedAt: now,
+    fresh: fresh.filter((a) => !snoozed(a)),
     active: open.filter((a) => !a.dueAt).sort((a, b) => order[a.severity] - order[b.severity]),
     upcoming: open.filter((a) => a.dueAt).sort((a, b) => +a.dueAt! - +b.dueAt!),
     snoozed: current.filter(snoozed).map((a) => ({ ...a, until: rows.get(a.key)!.snoozedUntil! })),

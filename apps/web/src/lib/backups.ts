@@ -18,6 +18,7 @@ import { readOnlyProjects, readOnlyReason, type CurrentWorkspace } from "./membe
 import { Client } from "pg";
 import prisma from "./db";
 import { formatBytes } from "./format";
+import { pushNewAlerts } from "./push";
 import { SecurityGateError } from "./security-gate";
 import { fingerprint } from "./workspace";
 
@@ -388,6 +389,8 @@ export async function executeBackupRun(runId: string) {
     });
     await projectEvent(project.id, `Backup #${run.number} failed`, null);
   }
+  // A failed run opens an alert; paired phones hear about it now.
+  await pushNewAlerts(project.workspaceId).catch((err) => console.error("[dev-tower] push failed", message(err)));
 }
 
 function projectEvent(projectId: string, what: string, fp: string | null) {

@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "Dev Tower",
+    "slug": "dev-tower",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "dev.devtower.mobile"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0e1013",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "dev.devtower.mobile"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Dev Tower uses the camera to scan the pairing code shown on the web.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Dev Tower uses Face ID to confirm pairing and unlock the vault."
+        }
+      ],
+      "expo-notifications"
+    ],
+    "scheme": "devtower",
+    "backgroundColor": "#0e1013"
+  }
+}

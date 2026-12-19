@@ -1,9 +1,10 @@
 import { encryptSecret, redactEnvValue, sha256Hex } from "@dev-tower/core";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/db";
 import { atLeast, loadMemberships, readOnlyReason, visibleTo } from "@/lib/members";
 import { billingState } from "@/lib/plans";
+import { pushNewAlerts } from "@/lib/push";
 import { fingerprint } from "@/lib/workspace";
 import {
   requireEnforcedSecurity,
@@ -245,6 +246,8 @@ export async function POST(request: Request) {
       }
     }
 
+    // A scan can open a leak or a shared host: tell paired phones once the response is sent.
+    after(() => pushNewAlerts(ws.id).catch((err) => console.error("[dev-tower] push failed", err instanceof Error ? err.message : err)));
     return NextResponse.json({ project });
   } catch (err) {
     if (err instanceof z.ZodError) return NextResponse.json({ error: err.issues[0]?.message }, { status: 400 });
