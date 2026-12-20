@@ -15,6 +15,7 @@ function Routes() {
         <Stack.Screen name="alerts" />
         <Stack.Screen name="settings" />
         <Stack.Screen name="leak/[project]" />
+        <Stack.Screen name="incident/[project]" />
       </Stack.Protected>
       <Stack.Protected guard={!paired} redirectTo="(tabs)">
         <Stack.Screen name="sign-in" />

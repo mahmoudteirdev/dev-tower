@@ -286,6 +286,17 @@ function databaseUrlFor(
   return { url: decryptSecret(secret.encryptedVal, masterKey), envKey, envName: env.name };
 }
 
+/** What happened in a run, for the run page and the phone's incident screen. */
+export function describeRun(run: { status: string; stage: string | null }, failedLabels: string[]) {
+  return run.status === "RUNNING" ? "This backup is still running."
+    : run.status === "OK" ? "The dump was encrypted on this server and every destination accepted it."
+    : run.stage === "upload" && run.status === "PARTIAL" ? `The dump was encrypted, but ${failedLabels.join(" and ")} didn't accept it. The other copies are fine and stay restorable.`
+    : run.stage === "upload" ? "The dump was encrypted, but no destination accepted it. You have no copy from this run; earlier good backups stay restorable."
+    : run.stage === "tools" ? "pg_dump isn't installed on this server, so nothing was dumped."
+    : run.stage === "dump" ? "Dev Tower connected, but pg_dump failed, so nothing was uploaded."
+    : "Dev Tower couldn't connect to the database, so nothing was dumped.";
+}
+
 export async function executeBackupRun(runId: string) {
   const log = logger();
   let stage = "connect";

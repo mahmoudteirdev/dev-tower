@@ -1,7 +1,7 @@
 import { Tabs } from "expo-router";
 import { c, type } from "../../src/theme";
 
-/** Pulse, Projects and Vault; AI comes with the next step. */
+/** Pulse, Projects, Vault and AI. */
 export default function TabsLayout() {
   return (
     <Tabs
@@ -20,6 +20,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: "Pulse" }} />
       <Tabs.Screen name="projects" options={{ title: "Projects" }} />
       <Tabs.Screen name="vault" options={{ title: "Vault" }} />
+      <Tabs.Screen name="ai" options={{ title: "AI" }} />
     </Tabs>
   );
 }

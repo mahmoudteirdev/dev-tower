@@ -34,7 +34,9 @@ export function useLoad<T>(load: () => Promise<T>) {
     }, [run]),
   );
 
-  return { data, error, refreshing, refresh: () => void run(true) };
+  // `reload` runs quietly (polling, after an action); `refresh` shows the pull-to-refresh spinner.
+  const reload = useCallback(() => void run(false), [run]);
+  return { data, error, refreshing, refresh: () => void run(true), reload };
 }
 
 // What the server's /api/mobile routes return (see apps/web/src/lib/mobile.ts).
@@ -74,3 +76,24 @@ export type LeakData = {
     keys: { key: string; state: LeakKeyState; console: { name: string; url: string } | null; envs: string[]; sameEverywhere: boolean; check: string | null }[];
   } | null;
 };
+
+export type BackupData = {
+  project: { slug: string; name: string };
+  canRun: boolean;
+  source: string | null;
+  destinations: string[];
+  run: {
+    number: number;
+    status: "RUNNING" | "OK" | "PARTIAL" | "FAILED";
+    when: string;
+    started: string;
+    size: string | null;
+    fingerprint: string | null;
+    what: string;
+    uploads: { label: string; ok: boolean }[];
+    timeline: { at: string; what: string }[];
+    acknowledged: boolean;
+  } | null;
+};
+
+export type AssistantReply = { text: string; provider: "anthropic" | "google" | "openai"; redacted: number; keys: string[] };

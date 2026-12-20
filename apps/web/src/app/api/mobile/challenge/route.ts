@@ -3,7 +3,7 @@ import { deviceChallenge } from "@/lib/device-proof";
 import { requireMobile } from "@/lib/mobile";
 import { SecurityGateError, securityErrorResponse } from "@/lib/security-gate";
 
-const ACTIONS = ["vault.unlock", "leak.update"];
+const ACTIONS = ["vault.unlock", "leak.update", "backup.run"];
 
 /** A challenge for the phone's key to sign (after Face ID), good for 2 minutes and one action. */
 export async function POST(request: Request) {

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge, Panel } from "@/components/ui";
 import { requireWorkspace } from "@/lib/access";
-import { destinations } from "@/lib/backups";
+import { describeRun, destinations } from "@/lib/backups";
 import prisma from "@/lib/db";
 import { formatBytes } from "@/lib/format";
 import { fingerprint, formatWhen } from "@/lib/workspace";
@@ -32,14 +32,7 @@ export default async function BackupRunPage({ params }: { params: Promise<{ id: 
   const failedUploads = run.snapshots.filter((s) => s.status === "FAILED");
   const stopAt = run.status === "FAILED" && run.stage !== "upload" ? (FAILED_AT[run.stage ?? "connect"] ?? 0) : null;
 
-  const what =
-    running ? "This backup is still running."
-    : run.status === "OK" ? "The dump was encrypted on this server and every destination accepted it."
-    : run.stage === "upload" && run.status === "PARTIAL" ? `The dump was encrypted, but ${failedUploads.map((s) => labels[s.target] ?? s.target).join(" and ")} didn't accept it. The other copies are fine and stay restorable.`
-    : run.stage === "upload" ? "The dump was encrypted, but no destination accepted it. You have no copy from this run; earlier good backups stay restorable."
-    : run.stage === "tools" ? "pg_dump isn't installed on this server, so nothing was dumped."
-    : run.stage === "dump" ? "Dev Tower connected, but pg_dump failed, so nothing was uploaded."
-    : "Dev Tower couldn't connect to the database, so nothing was dumped.";
+  const what = describeRun(run, failedUploads.map((s) => labels[s.target] ?? s.target));
 
   const checks: { title: string; help: string; href?: string; cta?: string }[] =
     run.stage === "tools" ? [

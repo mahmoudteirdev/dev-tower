@@ -14,7 +14,8 @@ import { formatWhen, loadWorkspace, type WorkspaceProject } from "./workspace";
 export async function requireMobile(request: Request) {
   const token = await verifyDeviceBearerToken(request.headers.get("authorization"), "MOBILE");
   const m = (await loadMemberships(token.user.id))[0]!;
-  return { token, user: token.user, workspace: { id: m.workspaceId, name: m.workspace.name, role: m.role } };
+  const ws = m.workspace;
+  return { token, user: token.user, workspace: { id: m.workspaceId, name: ws.name, role: m.role, kind: ws.kind, ownerId: ws.ownerId, owner: ws.owner } };
 }
 
 const DAY_MS = 86_400_000;
