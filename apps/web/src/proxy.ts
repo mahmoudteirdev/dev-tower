@@ -7,6 +7,8 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 export function proxy(request: NextRequest) {
   if (!getSessionCookie(request)) {
+    // Visitors who aren't signed in see the landing page at "/".
+    if (request.nextUrl.pathname === "/") return NextResponse.rewrite(new URL("/product", request.url));
     return NextResponse.redirect(new URL("/sign-in", request.url));
   }
   return NextResponse.next();
@@ -14,5 +16,8 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // invite, cli: these pages say what the link is for before sign-in, and check the session themselves.
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|sign-in|kit|invite|cli/).*)"],
+  // product, pricing, security, docs, status, privacy: the public site (whole path segments only).
+  matcher: [
+    "/((?!api|_next/static|_next/image|favicon.ico|sign-in|kit|invite|cli/|(?:product|pricing|security|docs|status|privacy)(?:/|$)).*)",
+  ],
 };
