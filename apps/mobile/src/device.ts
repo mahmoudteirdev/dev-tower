@@ -16,24 +16,58 @@ export const secrets = {
 };
 
 const KEY = "dt.deviceKey";
+const PUB = "dt.devicePub";
+/** "1" when the private key can only be read after Face ID / fingerprint. */
+const GUARDED = "dt.deviceKey.auth";
 /** DER header of a P-256 SubjectPublicKeyInfo, followed by the 65-byte uncompressed point. */
 const SPKI_P256 = [0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, 0x06, 0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07, 0x03, 0x42, 0x00];
 
 const toB64 = (b: Uint8Array) => btoa(String.fromCharCode(...b));
 const fromB64 = (s: string) => Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0));
+const spki = (sk: Uint8Array) => toB64(Uint8Array.from([...SPKI_P256, ...p256.getPublicKey(sk, false)]));
 
-/** This phone's key (made once, kept in secure storage). Returns the public half as SPKI base64. */
+/**
+ * This phone's key, made once at pairing. Returns the public half as SPKI base64.
+ * The private half is stored so that only Face ID / fingerprint can read it, where the phone allows that.
+ */
 export async function devicePublicKey() {
-  let stored = await secrets.get(KEY);
-  if (!stored) {
-    stored = toB64(p256.utils.randomSecretKey(Crypto.getRandomBytes(48)));
-    await secrets.set(KEY, stored);
+  const pub = await secrets.get(PUB);
+  if (pub) return pub;
+  // Paired before the public half was kept apart: that key was stored without Face ID.
+  const old = await secrets.get(KEY);
+  if (old) {
+    await secrets.set(PUB, spki(fromB64(old)));
+    return spki(fromB64(old));
   }
-  const point = p256.getPublicKey(fromB64(stored), false);
-  return toB64(Uint8Array.from([...SPKI_P256, ...point]));
+  const sk = p256.utils.randomSecretKey(Crypto.getRandomBytes(48));
+  if (Platform.OS !== "web" && SecureStore.canUseBiometricAuthentication()) {
+    await SecureStore.setItemAsync(KEY, toB64(sk), { requireAuthentication: true, authenticationPrompt: "Save this phone's key" });
+    await secrets.set(GUARDED, "1");
+  } else {
+    await secrets.set(KEY, toB64(sk));
+  }
+  await secrets.set(PUB, spki(sk));
+  return spki(sk);
 }
 
-export const forgetDeviceKey = () => secrets.del(KEY);
+export const forgetDeviceKey = () => Promise.all([secrets.del(KEY), secrets.del(PUB), secrets.del(GUARDED)]);
+
+/**
+ * Sign a server challenge with this phone's key. Face ID unlocks the key (or, for a key
+ * stored without it, is asked first). Null when the person cancels.
+ */
+export async function signChallenge(challenge: string, prompt: string) {
+  const guarded = (await secrets.get(GUARDED)) === "1";
+  if (!guarded && !(await confirmWithDevice(prompt))) return null;
+  let sk: string | null;
+  try {
+    sk = guarded ? await SecureStore.getItemAsync(KEY, { requireAuthentication: true, authenticationPrompt: prompt }) : await secrets.get(KEY);
+  } catch {
+    return null;
+  }
+  if (!sk) throw new Error("This phone's key is missing. Unpair it in Settings and pair it again.");
+  return toB64(p256.sign(new TextEncoder().encode(challenge), fromB64(sk)));
+}
 
 /** "iPhone 15 Pro"; shown in Settings › Security on the web. */
 export function deviceName() {

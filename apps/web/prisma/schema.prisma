@@ -280,6 +280,9 @@ model DeviceToken {
   /// MOBILE: Expo push token, and what to push ({ backups, drift, projectNames }).
   pushToken  String?
   pushPrefs  Json?
+  /// MOBILE: the one project whose vault this phone unlocked, and until when (5 min).
+  vaultProjectId String?
+  vaultUntil     DateTime?
   lastUsedAt DateTime?
   expiresAt  DateTime?
   revokedAt  DateTime?

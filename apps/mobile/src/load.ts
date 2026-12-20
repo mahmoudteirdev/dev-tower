@@ -59,3 +59,18 @@ export type Settings = {
   device: { label: string; pairedAt: string; pushRegistered: boolean };
   prefs: Prefs;
 };
+
+export type VaultData = {
+  projects: { slug: string; name: string; envs: Record<"production" | "preview" | "local", string[]> }[];
+  unlocked: { project: string; until: string } | null;
+  clipboardSeconds: number;
+};
+
+export type LeakKeyState = "TODO" | "ROTATED" | "UPDATED" | "DEAD" | "SKIPPED";
+export type LeakData = {
+  project: { slug: string; name: string };
+  incident: {
+    opened: string;
+    keys: { key: string; state: LeakKeyState; console: { name: string; url: string } | null; envs: string[]; sameEverywhere: boolean; check: string | null }[];
+  } | null;
+};

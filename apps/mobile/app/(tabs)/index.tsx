@@ -75,7 +75,12 @@ export default function Pulse() {
                         label={a.action}
                         variant={a.critical ? "primary" : "secondary"}
                         disabled={!!offline}
-                        onPress={() => session && void Linking.openURL(session.api + a.webPath)}
+                        onPress={() => {
+                          // A leak is answered on the phone; everything else opens the web.
+                          const leak = /^\/projects\/([^/]+)\/leak-response$/.exec(a.webPath);
+                          if (leak) router.push({ pathname: "/leak/[project]", params: { project: leak[1]! } });
+                          else if (session) void Linking.openURL(session.api + a.webPath);
+                        }}
                       />
                     </>
                   ) : null}
