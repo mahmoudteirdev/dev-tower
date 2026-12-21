@@ -16,8 +16,9 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // invite, cli: these pages say what the link is for before sign-in, and check the session themselves.
+  // recover: getting back in without a Passkey, so it can't need a session.
   // product, pricing, security, docs, status, privacy: the public site (whole path segments only).
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|sign-in|kit|invite|cli/|(?:product|pricing|security|docs|status|privacy)(?:/|$)).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|sign-in|kit|invite|cli/|(?:recover|product|pricing|security|docs|status|privacy)(?:/|$)).*)",
   ],
 };

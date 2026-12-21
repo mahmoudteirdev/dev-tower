@@ -1,9 +1,12 @@
 import { passkey } from "@better-auth/passkey";
-import { betterAuth } from "better-auth";
+import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from "better-auth/api";
+import { APIError, createAuthEndpoint, createAuthMiddleware, getSessionFromCtx, isAPIError } from "better-auth/api";
+import { setSessionCookie } from "better-auth/cookies";
 import { emailOTP, twoFactor } from "better-auth/plugins";
+import { z } from "zod";
 import prisma from "./db";
+import { cancelPendingRecoveries, lockOutOldAccess, redeemRecoveryCode } from "./recovery";
 
 export function getTrustedOrigins(): string[] {
   const candidates = [
@@ -30,6 +33,43 @@ export function getTrustedOrigins(): string[] {
 
 /** WebAuthn relying party; step-up (lib/step-up) checks Passkeys against the same one. */
 export const passkeyRpID = process.env.WEBAUTHN_RP_ID || "localhost";
+
+/**
+ * /recover: email + one recovery code gets a lost-Passkey owner back in. The old
+ * Passkeys and sessions end, and this session counts as 2FA-verified, so the
+ * gate's only remaining step is enrolling a new Passkey. Lives here because only
+ * an auth endpoint can set the session cookie.
+ */
+const recoverWithCode = {
+  id: "dev-tower-recover",
+  endpoints: {
+    recoverWithCode: createAuthEndpoint(
+      "/recover/code",
+      { method: "POST", body: z.object({ email: z.string().max(320), code: z.string().max(64) }) },
+      async (ctx) => {
+        const result = await redeemRecoveryCode(ctx.body.email, ctx.body.code, ctx.context.secretConfig);
+        if (!result.ok) {
+          if (result.reason === "LOCKED") {
+            const minutes = Math.max(1, Math.ceil((result.retryAt.getTime() - Date.now()) / 60_000));
+            throw new APIError("TOO_MANY_REQUESTS", { message: `Too many wrong codes. Try again in ${minutes} min.`, code: "RECOVERY_LOCKED" });
+          }
+          throw new APIError("BAD_REQUEST", {
+            message: `That code isn’t valid or was already used. ${result.attemptsLeft} ${result.attemptsLeft === 1 ? "attempt" : "attempts"} left.`,
+            code: "RECOVERY_CODE_WRONG",
+          });
+        }
+        const user = await ctx.context.internalAdapter.findUserById(result.userId);
+        if (!user) throw new APIError("BAD_REQUEST", { message: "That code isn’t valid or was already used.", code: "RECOVERY_CODE_WRONG" });
+        await lockOutOldAccess(user.id, user.email, result.codesLeft);
+        await cancelPendingRecoveries(user.id);
+        const session = await ctx.context.internalAdapter.createSession(user.id);
+        await prisma.session.update({ where: { id: session.id }, data: { mfaVerifiedAt: new Date() } });
+        await setSessionCookie(ctx, { session, user });
+        return ctx.json({ codesLeft: result.codesLeft });
+      },
+    ),
+  },
+} satisfies BetterAuthPlugin;
 
 export const auth = betterAuth({
   baseURL:
@@ -69,6 +109,7 @@ export const auth = betterAuth({
     customRules: {
       "/email-otp/send-verification-otp": { window: 60, max: 3 },
       "/sign-in/email-otp": { window: 60, max: 5 },
+      "/recover/code": { window: 60, max: 10 },
     },
   },
   hooks: {
@@ -135,6 +176,7 @@ export const auth = betterAuth({
       issuer: "Dev Tower",
       allowPasswordless: true,
     }),
+    recoverWithCode,
   ],
 });
 

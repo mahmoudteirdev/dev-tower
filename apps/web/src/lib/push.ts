@@ -70,6 +70,15 @@ export async function pushNewAlerts(workspaceId: string) {
   }
 }
 
+/** An account-security notice to every paired phone, whatever its alert settings. */
+export async function pushSecurityNotice(userId: string, body: string) {
+  const phones = await prisma.deviceToken.findMany({
+    where: { userId, kind: "MOBILE", revokedAt: null, pushToken: { not: null }, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+    select: { id: true, label: true, pushToken: true },
+  });
+  for (const phone of phones) await send(phone, [{ title: "Dev Tower · Security", body }]);
+}
+
 async function send(phone: { id: string; label: string; pushToken: string | null }, msgs: { title: string; body: string }[]) {
   for (const m of msgs) console.info(`[dev-tower] Push to ${phone.label}: ${m.title} · ${m.body}${EXPO_TOKEN.test(phone.pushToken!) ? "" : " (not sent: no Expo token)"}`);
   if (!EXPO_TOKEN.test(phone.pushToken!)) return;

@@ -34,6 +34,7 @@ model User {
   alerts          AlertEvent[]
   securityEvents  SecurityEvent[]
   recoveryKit     RecoveryKit?
+  recoveries      AccountRecovery[]
   memberships     WorkspaceMember[]
   ownedWorkspaces Workspace[]
   /// HOBBY | PRO | STUDIO. Read it through billingState(): trials end and downgrades land without a scheduler.
@@ -397,7 +398,7 @@ model SecurityEvent {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   sessionId String?
-  kind      String // STEP_UP_OK | STEP_UP_FAILED | STEP_UP_LOCKED | PASSKEY_ADDED | PASSKEY_REMOVED | TOTP_REPLACED | RECOVERY_CODES_NEW | DEVICE_PAIRED | DEVICE_REVOKED
+  kind      String // STEP_UP_OK | STEP_UP_FAILED | STEP_UP_LOCKED | PASSKEY_ADDED | PASSKEY_REMOVED | TOTP_REPLACED | RECOVERY_CODES_NEW | DEVICE_PAIRED | DEVICE_REVOKED | RECOVERY_CODE_USED | RECOVERY_STARTED | RECOVERY_CANCELLED | RECOVERY_COMPLETED
   action    String // e.g. vault.reveal, token.mint
   method    String? // passkey | totp
   codeHash  String?
@@ -626,4 +627,23 @@ model PairCode {
 
   @@index([userId])
   @@map("dt_pair_code")
+}
+
+/// Recovery without Passkey or codes (/recover/email): confirmed from the email, then a 72-hour wait
+/// that a normal sign-in or the cancel link stops. Tokens are stored as SHA-256 only.
+model AccountRecovery {
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  confirmTokenHash String    @unique
+  cancelTokenHash  String    @unique
+  /// Set from the confirm link; readyAt = confirmedAt + 72 h.
+  confirmedAt      DateTime?
+  readyAt          DateTime?
+  cancelledAt      DateTime?
+  completedAt      DateTime?
+  createdAt        DateTime  @default(now())
+
+  @@index([userId])
+  @@map("dt_account_recovery")
 }

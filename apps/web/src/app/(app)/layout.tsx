@@ -1,15 +1,17 @@
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
+import { RecoveryAlert } from "@/components/RecoveryAlert";
 import { requireWorkspace } from "@/lib/access";
 import { loadAiProviders } from "@/lib/ai-keys";
 import prisma from "@/lib/db";
 import { loadMemberships } from "@/lib/members";
 import { billingState } from "@/lib/plans";
+import { pendingRecovery } from "@/lib/recovery";
 
 /** Every page in this group is behind the AAL2 gate and shares one shell. */
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const { user, workspace } = await requireWorkspace();
-  const [projects, memberships, ai] = await Promise.all([
+  const [projects, memberships, ai, recovery] = await Promise.all([
     prisma.project.findMany({
       where: { workspaceId: workspace.id, archivedAt: null },
       select: { name: true, slug: true },
@@ -17,6 +19,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     }),
     loadMemberships(user.id),
     loadAiProviders(user.id),
+    pendingRecovery(user.id),
   ]);
   const copilot = ai
     .filter((p) => p.source)
@@ -30,6 +33,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       projects={projects}
       copilot={copilot}
     >
+      {recovery?.readyAt && <RecoveryAlert readyAt={recovery.readyAt.toISOString()} />}
       {children}
     </AppShell>
   );

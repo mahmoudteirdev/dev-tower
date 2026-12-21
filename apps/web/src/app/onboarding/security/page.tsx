@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { Badge } from "@/components/ui";
 import { getAccess } from "@/lib/access";
+import { shouldReplaceTotp } from "@/lib/recovery";
 import { GateClient } from "./GateClient";
 
 export const metadata = { title: "Secure your account · Dev Tower" };
@@ -21,7 +22,7 @@ export default async function SecurityGatePage() {
       locked={!gate.allowed}
       status={<Badge>{gate.allowed ? "AAL2" : "AAL1 · Not enrolled"}</Badge>}
     >
-      <GateClient step={step} email={user.email} />
+      <GateClient step={step} email={user.email} replaceTotp={step === 3 && (await shouldReplaceTotp(user.id))} />
     </AppShell>
   );
 }

@@ -35,10 +35,10 @@ function usePostOnce<T>(url: string) {
 const STEPS = [
   { name: "Passkey", help: "Touch ID, Windows Hello or a security key.", done: "Passkey created" },
   { name: "2FA TOTP", help: "Scan the QR, then enter the 6-digit code.", done: "Authenticator linked" },
-  { name: "Recovery codes", help: "10 single-use codes. Save them somewhere safe.", done: "Saved · 10 codes" },
+  { name: "Recovery codes", help: "10 single-use codes. Save them somewhere safe.", done: "Saved" },
 ];
 
-export function GateClient({ step, email }: { step: number; email: string }) {
+export function GateClient({ step, email, replaceTotp }: { step: number; email: string; replaceTotp: boolean }) {
   const router = useRouter();
 
   async function signOut() {
@@ -81,6 +81,14 @@ export function GateClient({ step, email }: { step: number; email: string }) {
         {step === 3 && (
           <>
             <Alert tone="ok" title="AAL2 reached" body="Passkey and 2FA verified. Dev Tower is unlocked on this account." />
+            {replaceTotp && (
+              <Alert
+                tone="warn"
+                title="Lost your phone too?"
+                body="Your 2FA codes still come from the old app. Replace it now, or your next sign-in will need another recovery code."
+                action={<Link className="dt-btn dt-btn-sm" href="/settings/security">Replace 2FA app</Link>}
+              />
+            )}
             <div className="ui-row">
               <Link className="dt-btn dt-btn-primary" href="/">
                 Open Command Center

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/db";
+import { cancelPendingRecoveries } from "@/lib/recovery";
 import { securityErrorResponse } from "@/lib/security-gate";
 import { verifyTotpCode } from "@/lib/step-up";
 
@@ -36,6 +37,9 @@ export async function POST(request: Request) {
     where: newToken ? { token: newToken } : { id: session.session.id },
     data: { mfaVerifiedAt: new Date() },
   });
+
+  // Passkey and 2FA both passed: the owner is here, so a recovery someone started stops.
+  await cancelPendingRecoveries(session.user.id);
 
   const response = NextResponse.json({ verified: true });
   for (const c of setCookies) response.headers.append("set-cookie", c);
