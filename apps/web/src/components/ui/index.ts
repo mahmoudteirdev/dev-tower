@@ -9,6 +9,7 @@ export * from "./Meter";
 export * from "./OtpInput";
 export * from "./Panel";
 export * from "./SecretValue";
+export * from "./Skeleton";
 export * from "./Steps";
 export * from "./Tabs";
 export * from "./Terminal";

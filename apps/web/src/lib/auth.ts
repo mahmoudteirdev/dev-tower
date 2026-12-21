@@ -135,6 +135,8 @@ export const auth = betterAuth({
     }),
     after: createAuthMiddleware(async (ctx) => {
       if (isAPIError(ctx.context.returned)) return;
+      // Signing out on purpose isn't "your session ended" (the flag is the proxy's).
+      if (ctx.path === "/sign-out") ctx.setCookie("dt-seen", "", { path: "/", maxAge: 0 });
       if (ctx.path === "/passkey/verify-authentication") {
         const id = (ctx.body as { response?: { id?: unknown } } | undefined)?.response?.id;
         if (typeof id === "string") await prisma.passkey.updateMany({ where: { credentialID: id }, data: { lastUsedAt: new Date() } });

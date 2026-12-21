@@ -34,7 +34,8 @@ export const getAccess = cache(async () => {
 /** For pages behind the gate: sends anyone below AAL2 to sign-in or setup. */
 export async function requireAccess() {
   const access = await getAccess();
-  if (!access) redirect("/sign-in");
+  // The proxy already turned away visitors with no session cookie, so this one's session ended.
+  if (!access) redirect(`/session-ended?next=${encodeURIComponent((await headers()).get("x-dt-path") ?? "/")}`);
   if (!access.gate.allowed) redirect(access.gate.redirectTo ?? "/sign-in");
   await settleDue();
   return access;

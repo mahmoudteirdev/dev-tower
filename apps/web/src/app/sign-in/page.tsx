@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 import { getAccess } from "@/lib/access";
+import { safeNext } from "@/lib/safe-next";
 import { SignInClient } from "./SignInClient";
 
 export const metadata = { title: "Sign in · Dev Tower" };
 
-export default async function SignInPage() {
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const access = await getAccess();
-  if (access?.gate.allowed) redirect("/");
+  if (access?.gate.allowed) redirect(safeNext((await searchParams).next));
   if (access?.gate.code === "SECURITY_ENROLLMENT_REQUIRED") redirect("/onboarding/security");
 
   return (

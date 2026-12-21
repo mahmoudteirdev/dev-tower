@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
     "@dev-tower/ai",
     "@dev-tower/design-tokens",
   ],
+  // Next notices a lost connection, keeps the blocked page waiting and retries it (components/Offline).
+  experimental: { useOffline: true },
   // The phone app's API takes a bearer token only (no cookies), so any origin may
   // call it. Native apps ignore CORS; this is for the app running as Expo web.
   async headers() {

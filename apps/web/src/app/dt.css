@@ -381,3 +381,10 @@ a.dt-node:hover, button.dt-node:hover { border-color: var(--ink-muted); }
 /* Status: one row per service. */
 .s-status-row { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .s-status-row:first-child { border-top: 0; }
+
+/* ---------- Loading and offline ---------- */
+.ui-skeleton { display: block; max-width: 100%; border-radius: var(--radius-sm); background: var(--surface-raised); }
+.ui-skeleton-row { display: flex; align-items: center; gap: var(--space-4); height: 36px; box-sizing: border-box; padding: 0 var(--space-3); border-top: 1px solid var(--line); }
+.ui-skeleton-row:first-child { border-top: 0; }
+/* A page that couldn't open says "offline" itself; the banner would repeat it. */
+.ui-content:has(.ui-offline-card) .ui-offline-banner { display: none; }

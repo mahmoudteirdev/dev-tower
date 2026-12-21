@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
+import { OfflineBanner } from "@/components/Offline";
 import { RecoveryAlert } from "@/components/RecoveryAlert";
 import { requireWorkspace } from "@/lib/access";
 import { loadAiProviders } from "@/lib/ai-keys";
@@ -33,6 +34,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       projects={projects}
       copilot={copilot}
     >
+      <OfflineBanner />
       {recovery?.readyAt && <RecoveryAlert readyAt={recovery.readyAt.toISOString()} />}
       {children}
     </AppShell>
