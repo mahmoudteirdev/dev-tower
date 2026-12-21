@@ -103,7 +103,7 @@ export function CommandCenterView({ ws, viewer }: { ws: CommandCenterData; viewe
             ? `Last scan ${ws.lastScan} · ${plural(projects.length, "project")} · ${plural(ws.databaseCount, "database")}`
             : "No scans yet"
         }
-        actions={<CopyCommand command={SCAN} label="dt scan" />}
+        actions={viewer ? undefined : <CopyCommand command={SCAN} label="dt scan" />}
       />
 
       <div className="ui-kpis">
@@ -138,15 +138,21 @@ export function CommandCenterView({ ws, viewer }: { ws: CommandCenterData; viewe
       </div>
 
       {projects.length === 0 ? (
-        <Panel>
-          <div className="ui-col" style={{ alignItems: "center", padding: "48px 24px", textAlign: "center" }}>
-            <span className="t-sub">
-              Run <code className="dt-code">{SCAN}</code> to map your projects
-            </span>
-            <span className="t-sm c-muted">It finds each project, its hosting and databases, and stores .env values encrypted.</span>
-            <CopyCommand command={SCAN} label={SCAN} size="sm" />
-          </div>
-        </Panel>
+        viewer ? (
+          <Panel>
+            <p className="t-sm c-muted" style={{ margin: 0, padding: "24px 16px" }}>No projects yet. They appear here once someone on the team scans them.</p>
+          </Panel>
+        ) : (
+          <Panel>
+            <div className="ui-col" style={{ alignItems: "center", padding: "48px 24px", textAlign: "center" }}>
+              <span className="t-sub">
+                Run <code className="dt-code">{SCAN}</code> to map your projects
+              </span>
+              <span className="t-sm c-muted">It finds each project, its hosting and databases, and stores .env values encrypted.</span>
+              <CopyCommand command={SCAN} label={SCAN} size="sm" />
+            </div>
+          </Panel>
+        )
       ) : (
         <>
           <Panel

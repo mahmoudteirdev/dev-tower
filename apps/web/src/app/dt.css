@@ -388,3 +388,7 @@ a.dt-node:hover, button.dt-node:hover { border-color: var(--ink-muted); }
 .ui-skeleton-row:first-child { border-top: 0; }
 /* A page that couldn't open says "offline" itself; the banner would repeat it. */
 .ui-content:has(.ui-offline-card) .ui-offline-banner { display: none; }
+
+/* First run: each step carries a command, so marks and badges sit at the top. */
+.ui-firstrun .dt-steps { margin: 0; }
+.ui-firstrun .dt-step { grid-template-columns: 28px minmax(0, 1fr) auto; align-items: start; }
