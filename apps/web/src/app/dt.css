@@ -133,7 +133,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 14px; line-height: 2
 .ui-nav { display: flex; align-items: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-3); border-radius: var(--radius-sm); color: var(--ink-muted); text-decoration: none; font-size: 14px; }
 .ui-nav:hover { color: var(--ink); }
 .ui-nav.is-active { background: var(--surface); color: var(--ink); font-weight: 600; }
-.ui-nav.is-locked { color: var(--ink-subtle); cursor: not-allowed; }
+.ui-nav.is-locked { position: relative; color: var(--ink-subtle); cursor: not-allowed; }
 .ui-brand { font-weight: 600; font-size: 16px; padding: 6px var(--space-3) var(--space-4); display: flex; align-items: center; gap: var(--space-2); }
 .ui-brand-mark { width: 14px; height: 6px; border-radius: 1px; background: var(--accent); }
 .ui-kbd { font-size: 13px; line-height: 20px; color: var(--ink-muted); }
@@ -368,9 +368,9 @@ dialog.ui-cmdk[open] { display: flex; }
 .s-status-row:first-child { border-top: 0; }
 
 /* ---------- Loading and offline ---------- */
-.ui-skeleton { display: block; max-width: 100%; border-radius: var(--radius-sm); background: var(--surface-raised); }
-.ui-skeleton-row { display: flex; align-items: center; gap: var(--space-4); height: 36px; box-sizing: border-box; padding: 0 var(--space-3); border-top: 1px solid var(--line); }
-.ui-skeleton-row:first-child { border-top: 0; }
+.ui-skeleton { display: block; max-width: 100%; border-radius: var(--radius-sm); background: var(--surface-sunken); }
+.ui-skeleton-strips { display: flex; flex-direction: column; gap: 4px; padding-left: 16px; }
+.ui-skeleton-row { display: flex; align-items: center; gap: var(--space-4); height: 48px; box-sizing: border-box; padding: 0 var(--space-4); border-radius: var(--radius-sm); background: var(--surface); }
 /* A page that couldn't open says "offline" itself; the banner would repeat it. */
 .ui-content:has(.ui-offline-card) .ui-offline-banner { display: none; }
 
@@ -472,6 +472,9 @@ dialog.ui-cmdk[open] { display: flex; }
 .ui-choice legend { padding: 0 0 var(--space-1); font-size: 13px; line-height: 20px; font-weight: 500; }
 .ui-choice label { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 28px; cursor: pointer; }
 .ui-choice input, input[type="checkbox"] { accent-color: var(--accent); }
+
+/* One short form or message on the ground: sign-in, recovery, invites, errors. */
+.ui-narrow { width: 440px; max-width: 100%; display: flex; flex-direction: column; gap: var(--space-4); }
 
 /* One of a few ways to do something, with what each means under its name. */
 .ui-option { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: var(--space-3); border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }

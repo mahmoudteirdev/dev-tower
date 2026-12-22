@@ -14,7 +14,6 @@ export function ErrorView({ error, retry }: { error: unknown; retry: () => void 
   if (offline) return <OfflineCard />;
   return (
     <StatusCard
-      code="500"
       title="Something went wrong"
       body={`Dev Tower couldn’t load this page. The problem is on our side. Try again${digest ? ", and if it keeps happening, send us the reference below" : ""}.`}
       actions={
@@ -25,7 +24,7 @@ export function ErrorView({ error, retry }: { error: unknown; retry: () => void 
           <a className="dt-btn" href="/">Go to Dev Tower</a>
         </>
       }
-      reference={`${digest ? `ref: ${digest} · ` : ""}${at} UTC`}
+      reference={`Error 500${digest ? `, reference ${digest}` : ""}, ${at} UTC`}
     />
   );
 }

@@ -26,9 +26,8 @@ export function OfflineBanner() {
 /** In place of a page that couldn't load. It opens by itself once the connection is back. */
 export function OfflineCard() {
   return (
-    <div className="ui-offline-card" role="status" style={{ display: "flex", justifyContent: "center", width: "100%" }}>
+    <div className="ui-offline-card" role="status">
       <StatusCard
-        code="—"
         title="You’re offline"
         body="Dev Tower can’t reach its servers. This page opens by itself when the connection is back."
         actions={<Button variant="primary" onClick={checkNow}>Try again</Button>}

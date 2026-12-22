@@ -20,7 +20,7 @@ export function TimeLeft({ readyAt, initial }: { readyAt: string; initial: numbe
   }, [readyAt, router]);
   const minutes = Math.max(0, Math.ceil(ms / 60_000));
   return (
-    <span className="t-metric" style={{ fontFamily: "var(--font-mono)" }}>
+    <span className="t-metric">
       {Math.floor(minutes / 60)} h {minutes % 60} min
     </span>
   );

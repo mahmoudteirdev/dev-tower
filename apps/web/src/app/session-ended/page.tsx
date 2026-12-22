@@ -13,7 +13,6 @@ export default async function SessionEndedPage({ searchParams }: { searchParams:
   return (
     <PlainFrame>
       <StatusCard
-        code="401"
         title="Your session ended"
         body="For security, sessions end after 7 days without use, or when one is signed out from another device. Sign in and you’ll be back on the page you opened."
         actions={

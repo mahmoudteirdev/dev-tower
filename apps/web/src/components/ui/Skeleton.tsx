@@ -3,10 +3,10 @@ export function Skeleton({ width = "100%", height = 16 }: { width?: number | str
   return <span className="ui-skeleton" aria-hidden style={{ width, height }} />;
 }
 
-/** Table rows at their real 36px height, so nothing jumps when the data lands. */
+/** Strips at their real 48px height, so nothing jumps when the data lands. */
 export function SkeletonRows({ rows = 6 }: { rows?: number }) {
   return (
-    <div className="dt-panel" aria-hidden>
+    <div className="ui-skeleton-strips" aria-hidden>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="ui-skeleton-row">
           <Skeleton width="24%" />

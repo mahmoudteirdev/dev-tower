@@ -1,11 +1,11 @@
 "use client";
 
-import { CheckCircle, Copy, Fingerprint } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircle, Copy } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { QrCode } from "@/components/QrCode";
-import { Alert, Badge, Button, Field, IconButton, OtpInput, Steps } from "@/components/ui";
+import { Alert, Button, Field, IconButton, OtpInput, Steps } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
 
 async function post<T>(url: string, body?: unknown): Promise<T> {
@@ -33,8 +33,8 @@ function usePostOnce<T>(url: string) {
 }
 
 const STEPS = [
-  { name: "Passkey", help: "Touch ID, Windows Hello or a security key.", done: "Passkey created" },
-  { name: "2FA TOTP", help: "Scan the QR, then enter the 6-digit code.", done: "Authenticator linked" },
+  { name: "Passkey", help: "Touch ID, Windows Hello or a security key.", done: "Created" },
+  { name: "Authenticator app", help: "Scan the QR, then enter the 6-digit code.", done: "Linked" },
   { name: "Recovery codes", help: "10 single-use codes. Save them somewhere safe.", done: "Saved" },
 ];
 
@@ -47,59 +47,47 @@ export function GateClient({ step, email, replaceTotp }: { step: number; email: 
   }
 
   return (
-    <div className="ui-col" style={{ gap: 24, maxWidth: 760, width: "100%", margin: "0 auto" }}>
+    <div className="ui-col" style={{ gap: 24 }}>
       <div className="ui-col" style={{ gap: 8 }}>
-        <span className="t-label c-vault">REQUIRED BEFORE ANYTHING ELSE</span>
-        <h1 className="t-title">Secure your account</h1>
-        <p className="t-body c-muted">
-          Dev Tower holds your secrets and database access. A Passkey and 2FA TOTP are both required to open the
-          dashboard, pair mobile, sign in the CLI or mint MCP tokens.
-        </p>
+        <h1 className="t-title">{step === 3 ? "Your account is secured" : "Secure your account"}</h1>
+        {step < 3 && (
+          <p style={{ maxWidth: "70ch", textWrap: "pretty" }}>
+            Dev Tower holds your secrets and database access, so nothing opens until you have a Passkey and 2FA.
+          </p>
+        )}
       </div>
 
-      <Steps
-        label="Security setup"
-        current={step}
-        steps={STEPS.map((s, i) => ({
-          name: s.name,
-          help: i < step ? s.done : s.help,
-          action:
-            i < step ? (
-              <Badge tone="ok">VERIFIED</Badge>
-            ) : i === step ? (
-              <Badge tone="vault">CURRENT</Badge>
-            ) : (
-              <Badge>LOCKED</Badge>
-            ),
-        }))}
-      />
+      <div className="dt-with-steps">
+        <Steps label="Security setup" current={step} steps={STEPS.map((s, i) => ({ name: s.name, help: i < step ? s.done : s.help }))} />
 
-      <section className="dt-panel" style={{ padding: 24, display: "flex", flexDirection: "column", gap: 16 }}>
-        {step === 0 && <PasskeyStep />}
-        {step === 1 && <TotpStep />}
-        {step === 2 && <CodesStep />}
-        {step === 3 && (
-          <>
-            <Alert tone="ok" title="AAL2 reached" body="Passkey and 2FA verified. Dev Tower is unlocked on this account." />
-            {replaceTotp && (
-              <Alert
-                tone="warn"
-                title="Lost your phone too?"
-                body="Your 2FA codes still come from the old app. Replace it now, or your next sign-in will need another recovery code."
-                action={<Link className="dt-btn dt-btn-sm" href="/settings/security">Replace 2FA app</Link>}
-              />
-            )}
-            <div className="ui-row">
-              <Link className="dt-btn dt-btn-primary" href="/">
-                Open Command Center
-              </Link>
-            </div>
-          </>
-        )}
-      </section>
+        <section className="ui-col" style={{ gap: 16 }}>
+          {step === 0 && <PasskeyStep />}
+          {step === 1 && <TotpStep />}
+          {step === 2 && <CodesStep />}
+          {step === 3 && (
+            <>
+              {replaceTotp ? (
+                <Alert
+                  tone="warn"
+                  title="Lost your phone too?"
+                  body="Your 2FA codes still come from the old app. Replace it now, or your next sign-in will need another recovery code."
+                  action={<Link className="dt-btn dt-btn-sm" href="/settings/security">Replace 2FA app</Link>}
+                />
+              ) : (
+                <p>Dev Tower is unlocked on this account.</p>
+              )}
+              <div className="ui-row">
+                <Link className="dt-btn dt-btn-primary" href="/">
+                  Open Command Center
+                </Link>
+              </div>
+            </>
+          )}
+        </section>
+      </div>
 
       <p className="t-sm c-muted">
-        Signed in as <code className="dt-code">{email}</code>.{" "}
+        Signed in as {email}.{" "}
         <button type="button" className="ui-linkbtn" onClick={signOut}>
           Sign out
         </button>
@@ -129,30 +117,10 @@ function PasskeyStep() {
 
   return (
     <form className="ui-col" style={{ gap: 16 }} onSubmit={create}>
-      <div className="ui-row" style={{ gap: 16, alignItems: "start" }}>
-        <div
-          aria-hidden
-          style={{
-            width: 48,
-            height: 48,
-            borderRadius: 10,
-            background: "var(--vault-soft)",
-            color: "var(--vault)",
-            display: "grid",
-            placeItems: "center",
-            flex: "none",
-          }}
-        >
-          <Fingerprint className="dt-icon" />
-        </div>
-        <div className="ui-col" style={{ gap: 4 }}>
-          <h2 className="t-heading">Create a Passkey</h2>
-          <p className="t-sm c-muted">
-            Your browser will ask for Touch ID, Windows Hello or a security key. Nothing leaves this device but a public
-            key.
-          </p>
-        </div>
-      </div>
+      <h2 className="t-heading">Create a Passkey</h2>
+      <p style={{ maxWidth: "65ch" }}>
+        Your browser will ask for Touch ID, Windows Hello or a security key. Nothing leaves this device but a public key.
+      </p>
       <div style={{ maxWidth: 360 }}>
         <Field
           label="Device name"
@@ -205,7 +173,7 @@ function TotpStep() {
             <div className="dt-field">
               <span className="dt-field-label">Or enter this key</span>
               <div className="ui-row">
-                <code className="dt-code" style={{ fontSize: 13, padding: "6px 10px" }}>
+                <code className="t-code" style={{ overflowWrap: "anywhere" }}>
                   {secret.match(/.{1,4}/g)?.join(" ")}
                 </code>
                 <IconButton
@@ -274,7 +242,7 @@ function CodesStep() {
   return (
     <>
       <h2 className="t-heading">Save your recovery codes</h2>
-      <p className="t-sm c-muted">
+      <p style={{ maxWidth: "65ch" }}>
         Each works once if you lose your Passkey and phone. Store them in your password manager. We won’t show them
         again.
       </p>
@@ -305,7 +273,6 @@ function CodesStep() {
             >
               {copied ? "Copied" : "Copy all"}
             </Button>
-            <span className="ui-grow" />
             <Button variant="primary" loading={busy} loadingLabel="Saving…" onClick={saved}>
               I saved these codes
             </Button>

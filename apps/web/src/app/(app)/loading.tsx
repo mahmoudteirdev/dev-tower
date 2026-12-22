@@ -7,7 +7,7 @@ export default function Loading() {
     <OrOffline>
       <span className="ui-sr-only" role="status">Loading…</span>
       <div className="ui-col" style={{ gap: 6 }}>
-        <Skeleton width={200} height={26} />
+        <Skeleton width={280} height={40} />
         <Skeleton width={280} height={14} />
       </div>
       <SkeletonRows />

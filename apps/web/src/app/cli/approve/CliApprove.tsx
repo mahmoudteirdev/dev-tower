@@ -29,47 +29,50 @@ export function CliApprove({ code, device, where, initial }: { code: string; dev
   }
 
   if (state === "approved") {
-    return <Alert tone="ok" title="CLI signed in" body={<>Return to your terminal. To sign it out later, run <code className="dt-code">dt logout</code> there.</>} />;
+    return (
+      <div className="ui-narrow" role="status">
+        <h1 className="t-title">The CLI is signed in</h1>
+        <p>Return to your terminal. To sign it out later, run <code className="dt-code">dt logout</code> there.</p>
+      </div>
+    );
   }
   if (state === "denied") {
     return (
-      <Alert
-        tone="danger"
-        title="Request denied"
-        body="Nothing was granted. If you didn't run dt login, someone may know your email: keep your Passkey and 2FA to yourself."
-      />
+      <div className="ui-narrow" role="status">
+        <h1 className="t-title">Request denied</h1>
+        <p>
+          Nothing was granted. If you didn&apos;t run <code className="dt-code">dt login</code>, someone may know your email: keep your Passkey and 2FA to yourself.
+        </p>
+      </div>
     );
   }
 
   return (
-    <>
-      <p className="t-sm" style={{ margin: 0 }}>
+    <div className="ui-narrow">
+      <h1 className="t-title">Sign in the CLI?</h1>
+      <p>
         A terminal asked to sign in as you. Approve only if you just ran <code className="dt-code">dt login</code>.
       </p>
-      <div className="ui-col" style={{ gap: 4 }}>
-        <span className="t-label">Code in your terminal</span>
-        <span className="t-codesm" style={{ fontSize: 28, letterSpacing: "0.12em", fontWeight: 600 }}>{code}</span>
+      <div className="ui-card ui-col" style={{ gap: 16 }}>
+        <div className="ui-col" style={{ gap: 0 }}>
+          <span className="t-label">Code in your terminal</span>
+          <span className="t-codesm" style={{ fontSize: 32, lineHeight: "40px", fontWeight: 600 }}>{code}</span>
+        </div>
+        <dl className="ui-dl t-body" style={{ gridTemplateColumns: "72px minmax(0, 1fr)" }}>
+          <dt>Device</dt>
+          <dd>{device}</dd>
+          <dt>Location</dt>
+          <dd>{where}</dd>
+          <dt>Access</dt>
+          <dd>Scan, env diff, backups. Env values need your Passkey or 6-digit code each time.</dd>
+        </dl>
       </div>
-      <dl className="ui-col" style={{ gap: 10, margin: 0 }}>
-        <Row label="Device" value={device} />
-        <Row label="Location" value={where} />
-        <Row label="Access" value="Scan, env diff, backups. Env values need step-up each time." />
-      </dl>
       {error && <Alert tone="danger" title={error} />}
-      <span className="ui-row" style={{ gap: 8, justifyContent: "flex-end" }}>
-        <Button variant="ghost" loading={busy} loadingLabel="Denying…" onClick={deny}>Deny</Button>
+      <span className="ui-row" style={{ gap: 8 }}>
         <Button variant="vault" onClick={() => setVerify(true)}>Verify and approve</Button>
+        <Button variant="ghost" loading={busy} loadingLabel="Denying…" onClick={deny}>Deny</Button>
       </span>
       <StepUpDialog open={verify} onClose={() => setVerify(false)} reason={`Approving the CLI on ${device}`} onVerify={approve} />
-    </>
-  );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="ui-row" style={{ gap: 12, alignItems: "baseline" }}>
-      <dt className="t-sm c-muted" style={{ width: 72, flexShrink: 0 }}>{label}</dt>
-      <dd className="t-sm" style={{ margin: 0 }}>{value}</dd>
     </div>
   );
 }

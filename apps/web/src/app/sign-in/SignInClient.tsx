@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Key } from "@phosphor-icons/react/dist/ssr";
+import { Key } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -24,11 +24,19 @@ const TABS = [
  */
 export function SignInClient({ needTotp, email }: { needTotp: boolean; email?: string }) {
   const [tab, setTab] = useState("in");
+  // Halfway through signing in there's nothing to switch to.
+  if (needTotp) {
+    return (
+      <div className="ui-narrow">
+        <SignIn needTotp email={email} />
+      </div>
+    );
+  }
   return (
-    <div className="dt-panel ui-content" style={{ width: 440, maxWidth: "100%", padding: 32, gap: 16 }}>
-      <Tabs idPrefix="auth" label="Account" items={needTotp ? TABS.slice(0, 1) : TABS} active={tab} onChange={setTab} />
+    <div className="ui-narrow" style={{ gap: 24 }}>
+      <Tabs idPrefix="auth" label="Account" items={TABS} active={tab} onChange={setTab} />
       <TabPanel idPrefix="auth" id="in" active={tab}>
-        <SignIn needTotp={needTotp} email={email} />
+        <SignIn needTotp={false} />
       </TabPanel>
       <TabPanel idPrefix="auth" id="up" active={tab}>
         <CreateAccount />
@@ -85,18 +93,14 @@ function SignIn({ needTotp, email }: { needTotp: boolean; email?: string }) {
 
   return (
     <div className="ui-col" style={{ gap: 16 }}>
-      <h1 className="t-title">Sign in to Dev Tower</h1>
-      <p className="t-sm c-muted">Use your Passkey. Passwords aren’t used here.</p>
+      <h1 className="t-title">{needTotp ? "Enter your 6-digit code" : "Sign in to Dev Tower"}</h1>
       {needTotp ? (
         <>
-          <Button variant="primary" size="touch" disabled icon={<Check className="dt-icon" aria-hidden />} style={{ width: "100%" }}>
-            Passkey verified
-          </Button>
+          <p>
+            <span className="c-ok">Passkey verified.</span> The code is in your authenticator app.
+          </p>
           <form className="ui-col" style={{ gap: 16 }} onSubmit={verify}>
             <div className="dt-field">
-              <span className="dt-field-label" aria-hidden>
-                2FA code
-              </span>
               <OtpInput
                 value={code}
                 onChange={setCode}
@@ -115,7 +119,7 @@ function SignIn({ needTotp, email }: { needTotp: boolean; email?: string }) {
             </Button>
           </form>
           <p className="t-sm c-muted">
-            Signed in as <code className="dt-code">{email}</code>.{" "}
+            Signed in as {email}.{" "}
             <button type="button" className="ui-linkbtn" onClick={signOut}>
               Not you? Sign out
             </button>
@@ -141,7 +145,6 @@ function SignIn({ needTotp, email }: { needTotp: boolean; email?: string }) {
           )}
         </>
       )}
-      <div className="dt-divider">trouble signing in?</div>
       <Link href="/recover" className="t-sm">
         Lost your Passkey or phone? Use a recovery code
       </Link>
@@ -194,8 +197,8 @@ function CreateAccount() {
     return (
       <form className="ui-col" style={{ gap: 16 }} onSubmit={confirm}>
         <h1 className="t-title">Check your email</h1>
-        <p className="t-sm c-muted">
-          We sent a 6-digit code to <code className="dt-code">{sentTo}</code>. It works for 5 minutes.
+        <p>
+          We sent a 6-digit code to <strong>{sentTo}</strong>. It works for 5 minutes.
         </p>
         <div className="dt-field">
           <OtpInput
@@ -232,15 +235,14 @@ function CreateAccount() {
   return (
     <form className="ui-col" style={{ gap: 16 }} onSubmit={sendCode}>
       <h1 className="t-title">Create your account</h1>
-      <p className="t-sm c-muted">Next you’ll set up a Passkey and 2FA. Both are required before anything opens.</p>
-      <Field label="Work email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
+      <p>Next you’ll set up a Passkey and 2FA. Both are required before anything opens.</p>
+      <Field label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
       <Field label="Name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
       <Button type="submit" variant="primary" loading={busy} loadingLabel="Sending code…" disabled={!valid} style={{ width: "100%" }}>
         Email me a code
       </Button>
       <p className="t-sm c-muted">
-        We email a 6-digit code to confirm the address. No marketing email. Started setup before? Use the same email to
-        finish it.
+        Started setup before? Use the same email to finish it.
       </p>
     </form>
   );

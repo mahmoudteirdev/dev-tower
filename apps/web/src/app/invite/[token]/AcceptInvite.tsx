@@ -23,7 +23,7 @@ export function AcceptInvite({ token, workspace }: { token: string; workspace: s
   return (
     <>
       {error && <Alert tone="danger" title={error} />}
-      <Button variant="primary" loading={busy} loadingLabel="Joining…" onClick={accept}>Join {workspace}</Button>
+      <Button variant="primary" size="touch" loading={busy} loadingLabel="Joining…" onClick={accept}>Join {workspace}</Button>
     </>
   );
 }

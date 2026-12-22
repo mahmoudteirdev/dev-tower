@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { Alert, Button, Field } from "@/components/ui";
+import { plural } from "@/components/project-issues";
+import { Button, Field } from "@/components/ui";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -36,11 +37,11 @@ export function RecoverClient() {
   }
 
   return (
-    <div className="dt-panel ui-content" style={{ width: 440, maxWidth: "100%", padding: 32, gap: 16 }}>
+    <div className="ui-narrow">
       {codesLeft === null ? (
         <>
           <h1 className="t-title">Recover your account</h1>
-          <p className="t-sm c-muted" style={{ margin: 0 }}>
+          <p>
             Enter one of the 10 recovery codes you saved during setup. Each code works once.
           </p>
           <form className="ui-col" style={{ gap: 16 }} onSubmit={submit}>
@@ -59,22 +60,20 @@ export function RecoverClient() {
               Use recovery code
             </Button>
           </form>
-          <div className="dt-divider">no codes left?</div>
-          <Link href="/recover/email" className="t-sm">Start 72-hour recovery</Link>
+          <Link href="/recover/email" className="t-sm">No codes left? Start 72-hour recovery</Link>
           <Link href="/sign-in" className="t-sm">Back to sign in</Link>
         </>
       ) : (
         <>
-          <Alert
-            tone="ok"
-            title={`Code accepted · ${codesLeft} ${codesLeft === 1 ? "code" : "codes"} left`}
-            body="For your safety, your old Passkeys were removed and every other session was signed out. Secrets stay locked until you enroll a new Passkey."
-          />
+          <h1 className="t-title">Code accepted, {plural(codesLeft, "code")} left</h1>
+          <p role="status">
+            For your safety, your old Passkeys were removed and every other session was signed out. Secrets stay locked until you create a new Passkey.
+          </p>
           <Link className="dt-btn dt-btn-primary dt-btn-touch" href="/onboarding/security" style={{ width: "100%" }}>
-            Enroll a new Passkey
+            Create a new Passkey
           </Link>
           {codesLeft <= 3 && (
-            <p className="t-sm c-muted" style={{ margin: 0 }}>
+            <p className="c-warn">
               Few codes left. After your new Passkey, make new codes in Settings › Security.
             </p>
           )}

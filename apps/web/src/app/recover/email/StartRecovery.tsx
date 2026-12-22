@@ -32,7 +32,7 @@ export function StartRecovery() {
   return (
     <>
       <h1 className="t-title">Recovery takes 72 hours</h1>
-      <p className="t-sm c-muted" style={{ margin: 0 }}>
+      <p>
         Without a Passkey or a recovery code, we wait three days before letting anyone back in. That delay is what stops someone with your email from taking the account.
       </p>
       {sent ? (

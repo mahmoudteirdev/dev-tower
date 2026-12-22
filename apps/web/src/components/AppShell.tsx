@@ -60,10 +60,9 @@ export interface AppShellProps {
   copilot?: CopilotProvider[];
   /**
    * Below AAL2 (the security gate): nav items show but are locked, and the
-   * top bar carries only `status` instead of search, Copilot and account.
+   * top bar leaves out search, Copilot and account.
    */
   locked?: boolean;
-  status?: ReactNode;
   children: ReactNode;
 }
 
@@ -73,7 +72,7 @@ export interface AppShellProps {
  * 900px the sidebar becomes a scrollable strip (dt.css). Rendered once by the
  * (app) layout so Copilot keeps its chat across pages; pages add a PageHeader.
  */
-export function AppShell({ account, workspace, projects = [], copilot = [], locked, status, children }: AppShellProps) {
+export function AppShell({ account, workspace, projects = [], copilot = [], locked, children }: AppShellProps) {
   const pathname = usePathname();
   const commands: Command[] = [
     ...GO_TO,
@@ -126,9 +125,7 @@ export function AppShell({ account, workspace, projects = [], copilot = [], lock
         <header className="ui-top">
           {!locked && <CommandPalette commands={commands} />}
           <span className="ui-grow" />
-          {locked ? (
-            status
-          ) : (
+          {!locked && (
             <>
               <Button
                 ref={copilotButton}
