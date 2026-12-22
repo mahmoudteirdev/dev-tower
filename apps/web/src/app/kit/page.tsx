@@ -3,7 +3,7 @@ import { KitGallery } from "./KitGallery";
 
 export const metadata = { title: "Component kit · Dev Tower" };
 
-/** Dev-only gallery of the dt- components, to check against the Step7-Components board. */
+/** Dev-only gallery of every shared component in its states, in either theme. */
 export default function KitPage() {
   if (process.env.NODE_ENV === "production") notFound();
   return <KitGallery />;

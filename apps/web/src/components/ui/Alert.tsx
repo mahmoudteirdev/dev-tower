@@ -1,9 +1,9 @@
-import { CircleAlert, CircleCheck, Lock, TriangleAlert } from "lucide-react";
+import { CheckCircle, Lock, Warning, WarningCircle } from "@phosphor-icons/react/dist/ssr";
 import type { ReactNode } from "react";
 
 export type AlertTone = "ok" | "warn" | "danger" | "vault";
 
-const ICONS = { ok: CircleCheck, warn: TriangleAlert, danger: CircleAlert, vault: Lock };
+const ICONS = { ok: CheckCircle, warn: Warning, danger: WarningCircle, vault: Lock };
 
 export interface AlertProps {
   tone: AlertTone;

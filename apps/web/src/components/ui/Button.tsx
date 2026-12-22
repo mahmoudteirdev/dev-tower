@@ -1,4 +1,4 @@
-import { Lock } from "lucide-react";
+import { Lock } from "@phosphor-icons/react/dist/ssr";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 
 export type ButtonVariant = "default" | "primary" | "ghost" | "danger" | "vault";

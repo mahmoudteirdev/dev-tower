@@ -1,6 +1,6 @@
 "use client";
 
-import { AppWindow, Database, Globe, X } from "lucide-react";
+import { AppWindow, Database, Globe, X } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";

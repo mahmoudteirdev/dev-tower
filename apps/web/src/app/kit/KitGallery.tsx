@@ -1,7 +1,7 @@
 "use client";
 
-import { Copy, Play, RefreshCw, X } from "lucide-react";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { ArrowClockwise, Copy, Play, X } from "@phosphor-icons/react/dist/ssr";
+import { useCallback, useState, type ReactNode } from "react";
 import {
   Alert,
   Badge,
@@ -16,11 +16,14 @@ import {
   RouteTabs,
   SecretValue,
   Steps,
+  Strip,
+  StripList,
   TabPanel,
   Tabs,
   Terminal,
   WorkspaceSwitcher,
 } from "@/components/ui";
+import { ThemePicker } from "@/components/ThemePicker";
 import { StepUpDialog, type StepUpFailure, type StepUpProof } from "@/components/StepUpDialog";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -32,12 +35,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function KitGallery() {
-  const [light, setLight] = useState(false);
-  useEffect(() => {
-    document.documentElement.classList.toggle("theme-light", light);
-    return () => document.documentElement.classList.remove("theme-light");
-  }, [light]);
-
   const [backingUp, setBackingUp] = useState(false);
   const [tab, setTab] = useState("env");
 
@@ -78,17 +75,37 @@ export function KitGallery() {
 
   return (
     <main id="main" className="ui-content" style={{ margin: "0 auto" }}>
-      <header className="ui-row ui-wrap" style={{ gap: 12 }}>
-        <div className="ui-col ui-grow" style={{ gap: 4 }}>
-          <h1 className="t-title">Component kit</h1>
-          <p className="t-sm c-muted">
-            Every dt- component in its states. Compare with the <span className="dt-code">Step7-Components</span> board.
-          </p>
-        </div>
-        <Button onClick={() => setLight((v) => !v)} aria-pressed={light}>
-          {light ? "Dark theme" : "Light theme"}
-        </Button>
-      </header>
+      <h1 className="t-title">Component kit</h1>
+      <ThemePicker />
+
+      <StripList label="Projects" columns="1.4fr 1fr 1fr 1.4fr">
+        <Strip tone="danger">
+          <span className="strip-name">shop-api</span>
+          <span className="c-muted">Vercel</span>
+          <span><Badge tone="danger">Shared host</Badge> <code className="dt-code">ep-demo.neon.tech</code></span>
+          <span className="ui-row" style={{ justifyContent: "space-between" }}><b>.env isn&apos;t in .gitignore</b> <Button size="sm">Respond</Button></span>
+        </Strip>
+        <Strip tone="warn">
+          <span className="strip-name">invoice-app</span>
+          <span className="c-muted">Vercel</span>
+          <span><Badge tone="danger">Shared host</Badge> <code className="dt-code">ep-demo.neon.tech</code></span>
+          <Badge tone="warn">2 keys differ</Badge>
+        </Strip>
+        <Strip>
+          <span className="strip-name">portfolio</span>
+          <span>Vercel</span>
+          <span className="c-muted">No database</span>
+          <Badge tone="ok">Healthy</Badge>
+        </Strip>
+      </StripList>
+
+      <table className="ui-table is-strips">
+        <thead><tr><th>Project</th><th>Taken</th><th>Check</th></tr></thead>
+        <tbody>
+          <tr><td>invoice-app</td><td className="c-muted">3 h ago</td><td><Badge tone="ok">Verified</Badge></td></tr>
+          <tr><td>shop-api</td><td className="c-muted">Yesterday</td><td><Badge>Not checked</Badge></td></tr>
+        </tbody>
+      </table>
 
       <Section title="Button">
         <Button variant="primary">Run backup</Button>
@@ -113,26 +130,22 @@ export function KitGallery() {
         >
           Run backup
         </Button>
-        <Button loading loadingLabel="Scanning…" icon={<RefreshCw className="dt-icon" aria-hidden />}>
+        <Button loading loadingLabel="Scanning…" icon={<ArrowClockwise className="dt-icon" aria-hidden />}>
           Re-scan
         </Button>
       </Section>
 
       <Section title="Icon button">
         <IconButton label="Copy STRIPE_SECRET_KEY" icon={<Copy className="dt-icon" aria-hidden />} />
-        <IconButton label="Re-scan shop-api" icon={<RefreshCw className="dt-icon" aria-hidden />} />
+        <IconButton label="Re-scan shop-api" icon={<ArrowClockwise className="dt-icon" aria-hidden />} />
         <IconButton label="Close" size="touch" icon={<X className="dt-icon" aria-hidden />} />
       </Section>
 
       <Section title="Badge">
-        <Badge tone="ok">OK</Badge>
-        <Badge tone="warn">DRIFT</Badge>
-        <Badge tone="danger">LEAK</Badge>
-        <Badge tone="vault">REDACTED</Badge>
-        <Badge tone="beacon">NEW</Badge>
-        <Badge>PAUSED</Badge>
-        <Badge tone="plain">VISA</Badge>
-        <Badge tone="danger" dot={false}>3</Badge>
+        <Badge tone="ok">Healthy</Badge>
+        <Badge tone="warn">Differs</Badge>
+        <Badge tone="danger">Leak</Badge>
+        <Badge>Paused</Badge>
         <Badge env="local" />
         <Badge env="preview" />
         <Badge env="production" />

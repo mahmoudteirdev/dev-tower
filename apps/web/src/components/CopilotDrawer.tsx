@@ -2,7 +2,7 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { Send, Sparkles, X } from "lucide-react";
+import { ChatText, PaperPlaneRight, X } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { RedactedText } from "@/components/RedactedText";
@@ -59,7 +59,7 @@ export function CopilotDrawer({ id, open, onClose, providers }: { id: string; op
   return (
     <aside id={id} className="ui-drawer" aria-label="AI Copilot" hidden={!open} onKeyDown={onKeyDown}>
       <div className="dt-panel-head" style={{ background: "var(--surface-raised)" }}>
-        <Sparkles className="dt-icon" aria-hidden />
+        <ChatText className="dt-icon" aria-hidden />
         <h2 className="dt-panel-title">Copilot</h2>
         <IconButton label="Close Copilot" icon={<X className="dt-icon" aria-hidden />} onClick={onClose} />
       </div>
@@ -149,7 +149,7 @@ export function CopilotDrawer({ id, open, onClose, providers }: { id: string; op
           onChange={(e) => setPrompt(e.target.value)}
         />
         <button type="submit" className="dt-btn dt-btn-primary" aria-label="Send" disabled={busy || !prompt.trim() || !chosen}>
-          <Send className="dt-icon" aria-hidden />
+          <PaperPlaneRight className="dt-icon" aria-hidden />
         </button>
       </form>
     </aside>

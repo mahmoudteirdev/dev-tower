@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check } from "@phosphor-icons/react/dist/ssr";
 import type { ReactNode } from "react";
 
 export interface Step {
@@ -7,7 +7,7 @@ export interface Step {
   action?: ReactNode;
 }
 
-/** `dt-steps`: done (ok check), current (vault border on vault-soft), next. */
+/** `dt-steps`: done (check), current (lit), next. */
 export function Steps({ steps, current, label }: { steps: Step[]; current: number; label?: string }) {
   return (
     <ol className="dt-steps" aria-label={label}>

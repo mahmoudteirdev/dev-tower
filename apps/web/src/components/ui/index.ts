@@ -11,6 +11,7 @@ export * from "./Panel";
 export * from "./SecretValue";
 export * from "./Skeleton";
 export * from "./Steps";
+export * from "./Strip";
 export * from "./Tabs";
 export * from "./Terminal";
 export * from "./WorkspaceSwitcher";

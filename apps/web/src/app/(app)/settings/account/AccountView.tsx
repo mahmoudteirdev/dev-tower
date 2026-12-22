@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { StepUpDialog, stepUpRequest, type StepUpFailure, type StepUpProof } from "@/components/StepUpDialog";
+import { ThemePicker } from "@/components/ThemePicker";
 import { Alert, Badge, Button, Field, Panel } from "@/components/ui";
 import { formatBytes } from "@/lib/format";
 
@@ -99,6 +100,7 @@ export function AccountView({
           <span>
             <Button size="sm" variant="primary" loading={saving} disabled={!newName.trim() || newName.trim() === name} onClick={rename}>Save name</Button>
           </span>
+          <ThemePicker />
         </div>
       </Panel>
 

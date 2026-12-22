@@ -1,6 +1,6 @@
 "use client";
 
-import { SquareTerminal } from "lucide-react";
+import { TerminalWindow } from "@phosphor-icons/react/dist/ssr";
 import { useState } from "react";
 import { Button, type ButtonProps } from "@/components/ui";
 
@@ -15,7 +15,7 @@ export function CopyCommand({ command, label, size }: { command: string; label?:
   }
 
   return (
-    <Button size={size} icon={<SquareTerminal className="dt-icon" aria-hidden />} onClick={copy} title={command} aria-label={label ? undefined : `Copy ${command}`}>
+    <Button size={size} icon={<TerminalWindow className="dt-icon" aria-hidden />} onClick={copy} title={command} aria-label={label ? undefined : `Copy ${command}`}>
       <span aria-live="polite">
         {copied ? "Copied" : label ? <>Copy <code className="t-codesm">{label}</code></> : "Copy"}
       </span>

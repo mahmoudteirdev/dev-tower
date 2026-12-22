@@ -1,41 +1,27 @@
 "use client";
 
-import {
-  Cpu,
-  FolderGit2,
-  HardDriveDownload,
-  LayoutDashboard,
-  Lock,
-  Network,
-  Settings,
-  Sparkles,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
-import { Badge, Button, WorkspaceSwitcher } from "@/components/ui";
-import { DEMO_ACCOUNT } from "@/lib/mock-workspace";
+import { Button, WorkspaceSwitcher } from "@/components/ui";
 import { CommandPalette, type Command } from "./CommandPalette";
 import { CopilotDrawer, type CopilotProvider } from "./CopilotDrawer";
 
 interface NavItem {
   href: string;
   label: string;
-  icon: LucideIcon;
   /** Path prefix that marks this item active; defaults to href. */
   section?: string;
 }
 
 const NAV: NavItem[] = [
-  { href: "/", label: "Overview", icon: LayoutDashboard },
-  { href: "/graph", label: "Graph", icon: Network },
-  { href: "/projects", label: "Projects", icon: FolderGit2 },
-  { href: "/backups", label: "Backups", icon: HardDriveDownload },
-  { href: "/costs", label: "Costs", icon: Wallet },
-  { href: "/mcp", label: "MCP", icon: Cpu },
-  { href: "/settings/team", label: "Settings", icon: Settings, section: "/settings" },
+  { href: "/", label: "Overview" },
+  { href: "/graph", label: "Graph" },
+  { href: "/projects", label: "Projects" },
+  { href: "/backups", label: "Backups" },
+  { href: "/costs", label: "Costs" },
+  { href: "/mcp", label: "MCP" },
+  { href: "/settings/team", label: "Settings", section: "/settings" },
 ];
 
 const GO_TO: Command[] = [
@@ -51,20 +37,11 @@ const GO_TO: Command[] = [
     ["Account settings", "/settings/account"],
     ["Security settings", "/settings/security"],
     ["Backup storage", "/settings/storage"],
-].map(([label, href]) => ({ group: "Go to", label: label!, href: href!, kind: "go" as const }));
+].map(([label, href]) => ({ group: "Go to", label: label!, href: href! }));
 
 function isActive(pathname: string, item: NavItem) {
   const base = item.section ?? item.href;
   return base === "/" ? pathname === "/" : pathname === base || pathname.startsWith(`${base}/`);
-}
-
-/** Page name for the top bar: the palette's label for the route, else the path itself. */
-/** The command for this page, else the closest parent page's (a run page shows "Backups"). */
-function pageName(commands: Command[], pathname: string) {
-  const parent = commands
-    .filter((c) => c.href !== "/" && pathname.startsWith(`${c.href}/`))
-    .sort((a, b) => b.href.length - a.href.length)[0];
-  return commands.find((c) => c.href === pathname)?.label ?? parent?.label ?? pathname;
 }
 
 function initials(name: string, email: string) {
@@ -92,7 +69,7 @@ export interface AppShellProps {
 
 /**
  * Sidebar shell: skip link, sidebar (brand, workspace switcher, nav), top bar
- * (page name, ⌘K, account) and one content column capped at 1320px. Below
+ * (search, Copilot, account) and one content column capped at 1320px. Below
  * 900px the sidebar becomes a scrollable strip (dt.css). Rendered once by the
  * (app) layout so Copilot keeps its chat across pages; pages add a PageHeader.
  */
@@ -100,7 +77,7 @@ export function AppShell({ account, workspace, projects = [], copilot = [], lock
   const pathname = usePathname();
   const commands: Command[] = [
     ...GO_TO,
-    ...projects.map((p) => ({ group: "Projects", label: p.name, href: `/projects/${p.slug}`, kind: "project" as const })),
+    ...projects.map((p) => ({ group: "Projects", label: p.name, href: `/projects/${p.slug}` })),
   ];
   const [copilotOpen, setCopilotOpen] = useState(false);
   const copilotButton = useRef<HTMLButtonElement>(null);
@@ -121,20 +98,14 @@ export function AppShell({ account, workspace, projects = [], copilot = [], lock
           <span className="ui-brand-mark" aria-hidden />
           Dev Tower
         </div>
-        <WorkspaceSwitcher
-          workspace={workspace?.name ?? DEMO_ACCOUNT.workspace}
-          plan={workspace?.plan ?? DEMO_ACCOUNT.plan}
-          count={workspace?.count ?? DEMO_ACCOUNT.workspaceCount}
-        />
+        {workspace && <WorkspaceSwitcher workspace={workspace.name} plan={workspace.plan} count={workspace.count} />}
         {NAV.map((item) => {
           const active = isActive(pathname, item);
-          const Icon = item.icon;
           if (locked) {
             return (
               <span key={item.href} className="ui-nav is-locked" aria-disabled="true">
-                <Icon className="dt-icon" aria-hidden />
-                <span>{item.label}</span>
-                <Lock className="dt-icon" aria-label="Locked" style={{ marginLeft: "auto" }} />
+                {item.label}
+                <span className="ui-sr-only"> (locked)</span>
               </span>
             );
           }
@@ -145,8 +116,7 @@ export function AppShell({ account, workspace, projects = [], copilot = [], lock
               className={active ? "ui-nav is-active" : "ui-nav"}
               aria-current={active ? "page" : undefined}
             >
-              <Icon className="dt-icon" aria-hidden />
-              <span>{item.label}</span>
+              {item.label}
             </Link>
           );
         })}
@@ -154,20 +124,14 @@ export function AppShell({ account, workspace, projects = [], copilot = [], lock
 
       <div className="ui-main">
         <header className="ui-top">
-          <span className="t-sm c-muted" aria-current="page">
-            {pageName(commands, pathname)}
-          </span>
           {!locked && <CommandPalette commands={commands} />}
           <span className="ui-grow" />
           {locked ? (
             status
           ) : (
             <>
-              <Badge tone="ok">AAL2</Badge>
               <Button
                 ref={copilotButton}
-                size="sm"
-                icon={<Sparkles className="dt-icon" aria-hidden />}
                 aria-expanded={copilotOpen}
                 aria-controls="copilot"
                 onClick={() => (copilotOpen ? closeCopilot() : setCopilotOpen(true))}

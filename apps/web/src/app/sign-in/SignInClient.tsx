@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, KeyRound } from "lucide-react";
+import { Check, Key } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -126,7 +126,7 @@ function SignIn({ needTotp, email }: { needTotp: boolean; email?: string }) {
           <Button
             variant="primary"
             size="touch"
-            icon={<KeyRound className="dt-icon" aria-hidden />}
+            icon={<Key className="dt-icon" aria-hidden />}
             loading={busy}
             loadingLabel="Waiting for your Passkey…"
             onClick={passkey}

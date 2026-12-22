@@ -44,6 +44,10 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
     body: <p>While your account is open. Deleted accounts: erased 7 days after you ask. Audit logs: [RETENTION PERIOD], so you can investigate past incidents.</p>,
   },
   {
+    title: "Cookies",
+    body: <p>Only ones the site needs: your sign-in, the workspace you last opened, a mark that you’ve signed in here before (so an ended session is explained), and your light or dark theme if you pick one. None track you.</p>,
+  },
+  {
     title: "Your controls",
     body: <p>Export everything or delete your account any time in Settings › Account. Questions: <a href="mailto:privacy@devtower.app">privacy@devtower.app</a>.</p>,
   },

@@ -1,22 +1,22 @@
+/* Every colour is light-dark(light, dark). The theme follows the system unless
+   .theme-light or .theme-dark sets color-scheme. Same values as tokens.ts. */
+:root{color-scheme:light dark;}
+.theme-light{color-scheme:light;}
+.theme-dark{color-scheme:dark;}
 :root{
---bg:#0e1013;--surface:#15181d;--surface-raised:#1c2027;--surface-sunken:#0a0b0d;--line:#262b33;--line-control:#5f6874;
---ink:#e8eaed;--ink-muted:#a3abb6;--ink-subtle:#848d99;
---beacon:#ffa62b;--on-beacon:#1d1200;--beacon-ink:#ffb547;--beacon-soft:#2e2210;--focus-ring:#ffa62b;
---ok:#6cb4ff;--ok-soft:#13243a;--warn:#f2d04b;--warn-soft:#2e2810;--danger:#ff6b63;--danger-soft:#3a1716;--on-danger:#1a0504;
---vault:#b8a4ff;--vault-soft:#231d3d;
---env-local:var(--ink-muted);--env-preview:var(--ok);--env-production:var(--beacon-ink);
+--bg:light-dark(#dfe7e7,#17282d);--surface:light-dark(#f8fafa,#20353b);--surface-raised:light-dark(#ffffff,#2a4249);--surface-sunken:light-dark(#d2dcdd,#102024);--line:light-dark(#bccacb,#38515a);--line-control:light-dark(#657a80,#789097);
+--ink:light-dark(#13262b,#edf3f2);--ink-muted:light-dark(#42565b,#b9c8c8);--ink-subtle:light-dark(#4d6066,#a3b5b7);
+--accent:light-dark(#0d566e,#a5d8e6);--on-accent:light-dark(#ffffff,#0e2127);--accent-soft:light-dark(#c5dde4,#2b4c57);--focus-ring:light-dark(#0d566e,#a5d8e6);
+--ok:light-dark(#1d6638,#8ed6a3);--ok-soft:light-dark(#d3e8d9,#1f4336);--warn:light-dark(#7a5200,#f0cd6a);--warn-soft:light-dark(#f3e3b8,#46411f);--danger:light-dark(#b0291c,#ff9d8f);--danger-soft:light-dark(#f6d6d1,#54302f);--on-danger:light-dark(#ffffff,#2a0f0b);
+/* Old names, kept until every page has moved to the new ones (redesign stage R9). */
+--beacon:var(--accent);--on-beacon:var(--on-accent);--beacon-ink:var(--accent);--beacon-soft:var(--accent-soft);
+--vault:var(--ink);--vault-soft:var(--surface-raised);
+--env-local:var(--ink-muted);--env-preview:var(--ok);--env-production:var(--accent);
 --font-sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
 --font-mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;
---radius-sm:4px;--radius-md:6px;--radius-lg:10px;--radius-full:999px;
+--radius-sm:2px;--radius-md:4px;--radius-lg:6px;--radius-full:999px;
 --control-sm:28px;--control-md:36px;--control-touch:44px;
---shadow-overlay:0 12px 32px rgba(0,0,0,.55),0 0 0 1px #262b33;
-}
-.theme-light{
---bg:#f4f5f7;--surface:#ffffff;--surface-raised:#fbfbfc;--surface-sunken:#eceef1;--line:#e1e4e8;--line-control:#7e8692;
---ink:#14171c;--ink-muted:#4f5763;--ink-subtle:#646c79;
---beacon:#f29100;--on-beacon:#1d1200;--beacon-ink:#9a4a00;--beacon-soft:#fff1dc;--focus-ring:#b35a00;
---ok:#1f64c4;--ok-soft:#e6f0fc;--warn:#7d5900;--warn-soft:#fff6d6;--danger:#c42f28;--danger-soft:#fdeceb;--on-danger:#ffffff;
---vault:#6447d1;--vault-soft:#f0ecfd;
---shadow-overlay:0 12px 32px rgba(20,23,28,.14),0 0 0 1px #e1e4e8;
+--shadow-overlay:0 12px 32px light-dark(rgba(19,38,43,.22),rgba(5,12,14,.6));
+--scrim:light-dark(rgba(19,38,43,.45),rgba(5,12,14,.6));
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { startAuthentication, type AuthenticationResponseJSON } from "@simplewebauthn/browser";
-import { KeyRound } from "lucide-react";
+import { Key } from "@phosphor-icons/react/dist/ssr";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button, Dialog, OtpInput } from "@/components/ui";
 
@@ -127,7 +127,7 @@ export function StepUpDialog({ open, onClose, reason, onVerify }: StepUpDialogPr
       <p className="t-sm">{reason} needs a Passkey or your 6-digit code.</p>
       <Button
         variant="primary"
-        icon={<KeyRound className="dt-icon" aria-hidden />}
+        icon={<Key className="dt-icon" aria-hidden />}
         loading={busy === "passkey"}
         loadingLabel="Waiting for your Passkey…"
         disabled={locked || busy === "code"}

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, FolderGit2, Search, type LucideIcon } from "lucide-react";
+import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
@@ -10,10 +10,7 @@ export interface Command {
   label: string;
   href: string;
   hint?: string;
-  kind: "go" | "project";
 }
-
-const ICONS: Record<Command["kind"], LucideIcon> = { go: ChevronRight, project: FolderGit2 };
 
 const noSubscribe = () => () => {};
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
@@ -86,12 +83,12 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
         type="button"
         className="ui-search"
         aria-haspopup="dialog"
-        aria-label="Search projects, keys and actions"
+        aria-label="Search projects and pages"
         onClick={openPalette}
       >
-        <Search className="dt-icon" aria-hidden />
+        <MagnifyingGlass className="dt-icon" aria-hidden />
         <span className="ui-grow" style={{ textAlign: "left" }}>
-          Search projects, keys, hosts
+          Search projects and pages
         </span>
         <span className="ui-kbd">{mac ? "⌘K" : "Ctrl K"}</span>
       </button>
@@ -105,7 +102,7 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
         onClick={(e) => e.target === e.currentTarget && setOpen(false)}
       >
         <div className="ui-row" style={{ padding: "12px 16px", borderBottom: "1px solid var(--line)", gap: 10 }}>
-          <Search className="dt-icon c-muted" aria-hidden />
+          <MagnifyingGlass className="dt-icon c-muted" aria-hidden />
           <input
             ref={inputRef}
             className="ui-cmdk-input"
@@ -115,7 +112,7 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
               setIndex(0);
             }}
             onKeyDown={onKeyDown}
-            placeholder="Jump to a project, key, host or action"
+            placeholder="Project or page"
             aria-label="Search"
             role="combobox"
             aria-expanded="true"
@@ -134,7 +131,6 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
               </div>
               {hits.map((c, i) => {
                 if (c.group !== group) return null;
-                const Icon = ICONS[c.kind];
                 return (
                   <Link
                     key={`${c.group}-${c.href}`}
@@ -148,7 +144,6 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
                     onMouseMove={() => i !== active && setIndex(i)}
                     onClick={() => setOpen(false)}
                   >
-                    <Icon className="dt-icon c-muted" aria-hidden />
                     <span className="ui-grow" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {c.label}
                     </span>
@@ -166,11 +161,6 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
           )}
         </div>
 
-        <div className="ui-row t-codesm c-muted" style={{ padding: "8px 16px", borderTop: "1px solid var(--line)", gap: 16 }}>
-          <span>↑ ↓ move</span>
-          <span>Enter open</span>
-          <span>Esc close</span>
-        </div>
       </dialog>
     </>
   );

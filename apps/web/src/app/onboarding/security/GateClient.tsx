@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, Copy, Fingerprint } from "lucide-react";
+import { CheckCircle, Copy, Fingerprint } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -300,7 +300,7 @@ function CodesStep() {
           <div className="ui-row ui-wrap">
             <Button onClick={download}>Download .txt</Button>
             <Button
-              icon={copied ? <CircleCheck className="dt-icon" aria-hidden /> : undefined}
+              icon={copied ? <CheckCircle className="dt-icon" aria-hidden /> : undefined}
               onClick={() => void navigator.clipboard.writeText(text).then(() => setCopied(true))}
             >
               {copied ? "Copied" : "Copy all"}

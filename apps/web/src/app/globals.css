@@ -3,41 +3,7 @@
 @import "./dt.css" layer(components);
 
 :root {
-  color-scheme: dark;
   /* next/font renames the families; point the tokens at its variables. */
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-}
-
-.theme-light {
-  color-scheme: light;
-}
-
-/* Legacy names used by the pre-handoff pages (Command Center mock, login,
-   onboarding). Delete once those pages are rebuilt on the dt-/ui- classes. */
-:root {
-  --color-bg-canvas: var(--bg);
-  --color-bg-surface: var(--surface);
-  --color-bg-elevated: var(--surface-raised);
-  --color-border-subtle: var(--line);
-  --color-border-strong: var(--line-control);
-  --color-text-primary: var(--ink);
-  --color-text-secondary: var(--ink-muted);
-  --color-text-muted: var(--ink-subtle);
-  --color-accent-primary: var(--beacon);
-  --color-accent-hover: var(--beacon-ink);
-  --color-status-healthy: var(--ok);
-  --color-status-warning: var(--warn);
-  --color-status-critical: var(--danger);
-  --color-status-redacted: var(--vault);
-  --color-entity-postgres: var(--ok);
-  --color-entity-ai: var(--vault);
-  --radius-control: var(--radius-md);
-  --radius-card: var(--radius-md);
-  --radius-modal: var(--radius-lg);
-}
-
-.font-mono-tabular {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
 }

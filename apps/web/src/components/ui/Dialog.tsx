@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock } from "lucide-react";
+import { Lock } from "@phosphor-icons/react/dist/ssr";
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
 import { Button, type ButtonVariant } from "./Button";
 
@@ -9,7 +9,7 @@ export interface DialogProps {
   /** Called on Esc, Cancel, or when the dialog closes for any other reason. */
   onClose: () => void;
   title: ReactNode;
-  /** `vault` (default) for step-up and invite: lock icon on a vault-soft head. `plain` for other confirms. */
+  /** `vault` (default) for step-up and invite: leads with a lock. `plain` for other confirms. */
   tone?: "vault" | "plain";
   icon?: ReactNode;
   children: ReactNode;
@@ -66,7 +66,7 @@ export function Dialog({
   return (
     <dialog ref={ref} className="dt-dialog" aria-labelledby={titleId} onClose={onClose}>
       <form onSubmit={submit}>
-        <div className={tone === "plain" ? "dt-dialog-head dt-dialog-head-plain" : "dt-dialog-head"}>
+        <div className="dt-dialog-head">
           {icon ?? (tone === "vault" && <Lock className="dt-icon" aria-hidden />)}
           <h2 id={titleId}>{title}</h2>
         </div>
