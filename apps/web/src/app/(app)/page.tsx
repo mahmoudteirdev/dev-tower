@@ -4,15 +4,10 @@ import { requireWorkspace } from "@/lib/access";
 import prisma from "@/lib/db";
 import { firstRunState } from "@/lib/first-run";
 import { atLeast } from "@/lib/members";
+import { scanCommand } from "@/lib/scan-command";
 import { loadWorkspace, projectRow } from "@/lib/workspace";
 
 const HOSTED = "https://devtower.app";
-
-/** dt scan fills Personal unless told otherwise. A name a shell could misread is replaced by the id, which dt takes too. */
-function scanCommand(ws: { id: string; name: string; kind: string }) {
-  if (ws.kind === "PERSONAL") return "dt scan ~/code";
-  return `dt scan ~/code --workspace ${/^[\w][\w .-]*$/.test(ws.name) ? `"${ws.name}"` : ws.id}`;
-}
 
 export default async function CommandCenterPage() {
   const { user, workspace } = await requireWorkspace();
@@ -31,5 +26,5 @@ export default async function CommandCenterPage() {
       />
     );
   }
-  return <CommandCenterView ws={{ ...ws, rows: ws.projects.map(projectRow) }} viewer={viewer} />;
+  return <CommandCenterView ws={{ ...ws, rows: ws.projects.map(projectRow) }} viewer={viewer} scan={scanCommand(workspace)} />;
 }

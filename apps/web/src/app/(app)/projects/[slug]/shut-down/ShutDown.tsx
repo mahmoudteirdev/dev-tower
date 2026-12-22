@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { RefreshWhileRunning } from "@/app/(app)/backups/BackupsClient";
 import { StepUpDialog, type StepUpProof } from "@/components/StepUpDialog";
-import { Alert, Badge, Button, Steps } from "@/components/ui";
+import { Alert, Badge, Button, Steps, Strip, StripList } from "@/components/ui";
 import type { Choice, ShutdownItem } from "@/lib/shutdown";
 
 export interface FinalRun {
@@ -97,38 +97,33 @@ export function ShutDown(props: Props) {
       <RefreshWhileRunning running={running} />
       <div className="ui-col" style={{ gap: 4 }}>
         <Link href={archived ? "/projects" : `/projects/${slug}#overview`} className="t-sm">← {archived ? "Projects" : name}</Link>
-        <div className="ui-row ui-wrap" style={{ gap: 12 }}>
-          <h1 className="t-title">Shut down <span style={{ fontFamily: "var(--font-mono)" }}>{name}</span></h1>
-          <Badge tone={archived ? "ok" : scheduledFor ? "warn" : "plain"}>{archived ? "ARCHIVED" : scheduledFor ? "DELETES SCHEDULED" : "ACTIVE"}</Badge>
-        </div>
-        <p className="t-body c-muted" style={{ maxWidth: 820, margin: 0 }}>
-          Shutting it down properly means one last verified backup, no keys left alive, and nothing quietly billing you.
-          {props.savingsCents > 0 && <> Saves about <b style={{ color: "var(--ink)" }}>{savings} a month</b>.</>} {!archived && `${props.idle}.`}
+        <h1 className="t-title">Shut down {name}</h1>
+        <p className="t-body" style={{ margin: 0 }}>
+          {archived ? <Badge tone="ok">Archived</Badge> : scheduledFor ? <Badge tone="warn">Deletes scheduled</Badge> : `${props.idle}.`}
+          {props.savingsCents > 0 && <> Shutting it down saves about <b>{savings} a month</b>.</>}
         </p>
       </div>
 
+      {error && <Alert tone="danger" title="That didn't work" body={error} />}
+
+      <div className="dt-with-steps">
       <Steps
         label="Shut down steps"
         current={archived ? STEPS.length : current - 1}
-        steps={STEPS.map((s, i) => ({
-          ...s,
-          action: <Badge tone={i + 1 < current || archived ? "ok" : i + 1 === current ? "vault" : "plain"}>{i + 1 < current || archived ? "DONE" : i + 1 === current ? "NOW" : "NEXT"}</Badge>,
-        }))}
+        steps={STEPS.map((s, i) => ({ ...s, action: i + 1 < current || archived ? <Badge tone="ok">Done</Badge> : undefined }))}
       />
 
-      {error && <Alert tone="danger" title="That didn't work" body={error} />}
-
-      <section className="dt-panel ui-col" style={{ padding: 24, gap: 16 }}>
+      <section className="ui-col" style={{ gap: 16, minWidth: 0 }}>
         {current === 1 && (
           <>
             <h2 className="t-heading">What {name} uses</h2>
             <p className="t-sm c-muted" style={{ margin: 0 }}>Pick what happens to each piece. Anything shared with another project is kept, always.</p>
-            <div className="ui-col" style={{ gap: 0 }}>
-              {items.length === 0 && <span className="t-sm c-muted">The scan found no hosting, databases or repo for this project.</span>}
+            {items.length === 0 && <span className="t-body c-muted">The scan found no hosting, databases or repo for this project.</span>}
+            <StripList label="Resources" columns="minmax(0, 1fr) auto" narrow="minmax(0, 1fr)">
               {items.map((i) => (
-                <div key={i.id} className="ui-row ui-wrap" style={{ gap: 12, padding: "12px 0", borderBottom: "1px solid var(--line)" }}>
-                  <span className="ui-col" style={{ gap: 2, flex: 1, minWidth: 260 }}>
-                    <span className="t-sub"><span style={{ fontFamily: "var(--font-mono)" }}>{i.name}</span> <span className="t-sm c-muted">· {i.kind}</span></span>
+                <Strip key={i.id}>
+                  <span className="ui-col" style={{ gap: 2 }}>
+                    <span className="strip-name">{i.name} <span className="t-sm c-muted" style={{ fontWeight: 400 }}>{i.kind}</span></span>
                     <span className={i.shared ? "t-sm c-warn" : "t-sm c-muted"}>{i.note}</span>
                   </span>
                   <div className="ui-row" role="radiogroup" aria-label={i.name} style={{ gap: 4 }}>
@@ -139,19 +134,19 @@ export function ShutDown(props: Props) {
                         role="radio"
                         aria-checked={choices[i.id] === o}
                         disabled={!!i.shared}
-                        className={`dt-btn dt-btn-sm ${choices[i.id] === o ? (o === "DELETE" ? "dt-btn-danger" : "dt-btn-primary") : ""}`}
+                        className={choices[i.id] === o ? `ui-chip is-on${o === "DELETE" ? " c-danger" : ""}` : "ui-chip"}
                         onClick={() => setChoices({ ...choices, [i.id]: o })}
                       >
                         {LABEL[o]}
                       </button>
                     ))}
                   </div>
-                </div>
+                </Strip>
               ))}
-            </div>
+            </StripList>
             <div className="ui-row">
               <Button variant="primary" loading={busy === "review"} onClick={() => send({ action: "review", choices }, "review")}>Continue</Button>
-              <span className="t-sm c-muted">{dels.length} to delete or archive · {items.length - dels.length} kept</span>
+              <span className="t-sm c-muted">{dels.length} to delete or archive, {items.length - dels.length} kept</span>
             </div>
           </>
         )}
@@ -187,7 +182,7 @@ export function ShutDown(props: Props) {
                 <span className="t-sub" id="keep-l">Keep the final backup for</span>
                 <div className="ui-row" role="radiogroup" aria-labelledby="keep-l" style={{ gap: 6 }}>
                   {KEEP_FOR.map((k) => (
-                    <button key={k} type="button" role="radio" aria-checked={keepFor === k} className={`dt-btn dt-btn-sm ${keepFor === k ? "dt-btn-primary" : ""}`} onClick={() => setKeepFor(k)} disabled={running || backupOk}>
+                    <button key={k} type="button" role="radio" aria-checked={keepFor === k} className={keepFor === k ? "ui-chip is-on" : "ui-chip"} onClick={() => setKeepFor(k)} disabled={running || backupOk}>
                       {k}
                     </button>
                   ))}
@@ -212,22 +207,27 @@ export function ShutDown(props: Props) {
           <>
             <h2 className="t-heading">Leave no key alive</h2>
             <p className="t-sm c-muted" style={{ margin: 0 }}>Provider keys must be revoked on the provider&apos;s site; tick each one when it&apos;s done.</p>
-            <div className="ui-col" style={{ gap: 0 }}>
-              {keys.length === 0 && <span className="t-sm c-muted">No secrets are stored for {name}.</span>}
+            {keys.length === 0 && <span className="t-body c-muted">No secrets are stored for {name}.</span>}
+            <StripList label="Keys to revoke" columns="minmax(0, 1fr) auto" narrow="minmax(0, 1fr)">
               {keys.map((k) => (
-                <label key={k.key} className="ui-row" style={{ gap: 10, padding: "10px 0", borderBottom: "1px solid var(--line)" }}>
+                <Strip key={k.key}>
+                <label className="ui-row" style={{ gap: 10 }}>
                   <input
                     type="checkbox"
                     checked={!k.keptWith && ticked.includes(k.key)}
                     disabled={!!k.keptWith}
                     onChange={() => setTicked(ticked.includes(k.key) ? ticked.filter((x) => x !== k.key) : [...ticked, k.key])}
                   />
-                  <span className="t-code" style={{ flex: 1 }}>{k.key}</span>
-                  <span className="t-sm c-muted">{k.keptWith ? `Kept with ${k.keptWith}` : k.console?.name ?? "Where it was issued"}</span>
-                  {!k.keptWith && k.console && <a className="t-sm" href={k.console.url} target="_blank" rel="noreferrer" style={{ color: "var(--ink-muted)" }}>Open {k.console.name} ↗</a>}
+                  <span className="t-code" style={{ overflowWrap: "anywhere" }}>{k.key}</span>
                 </label>
+                {!k.keptWith && k.console ? (
+                  <a className="t-sm" href={k.console.url} target="_blank" rel="noreferrer">Open {k.console.name}</a>
+                ) : (
+                  <span className="t-sm c-muted">{k.keptWith ? `Kept with ${k.keptWith}` : "Where it was issued"}</span>
+                )}
+                </Strip>
               ))}
-            </div>
+            </StripList>
             <div className="ui-row">
               {back(2)}
               <Button variant="primary" disabled={alive.length > 0} loading={busy === "keys"} onClick={() => send({ action: "keys", revoked: ticked }, "keys")}>Continue</Button>
@@ -239,15 +239,15 @@ export function ShutDown(props: Props) {
         {current === 4 && (
           <>
             <h2 className="t-heading">Delete at the providers</h2>
-            <div className="ui-sunken ui-col" style={{ padding: 14, gap: 6 }}>
-              {dels.length === 0 && <span className="t-sm">Nothing to delete at a provider: everything is kept.</span>}
+            {dels.length === 0 && <p className="t-body" style={{ margin: 0 }}>Nothing to delete at a provider: everything is kept.</p>}
+            <StripList label="To delete at the providers" columns="minmax(0, 1fr) auto">
               {dels.map((i) => (
-                <span key={i.id} className="ui-row t-sm">
-                  • {LABEL[choices[i.id]!]} {i.kind} <code className="dt-code">{i.name}</code>
-                  {i.console && <a href={i.console.url} target="_blank" rel="noreferrer" style={{ marginLeft: "auto" }}>Open {i.console.name} ↗</a>}
-                </span>
+                <Strip key={i.id}>
+                  <span className="strip-name">{i.name} <span className="t-sm c-muted" style={{ fontWeight: 400 }}>{LABEL[choices[i.id]!]} this {i.kind}</span></span>
+                  {i.console && <a className="t-sm" href={i.console.url} target="_blank" rel="noreferrer">Open {i.console.name}</a>}
+                </Strip>
               ))}
-            </div>
+            </StripList>
             {scheduledFor ? (
               <>
                 <Alert
@@ -284,7 +284,7 @@ export function ShutDown(props: Props) {
               body={`Archived ${archived}. Its stored secrets were erased; ${finalRuns.length ? `the final backup is kept for ${props.keepFor} and the Recovery Kit still opens it.` : "it had no database, so there was no final backup."}`}
             />
             <div className="dt-report-print ui-col" style={{ gap: 12 }}>
-              <h2 className="t-heading">Shutdown report · {name}</h2>
+              <h2 className="t-heading">Shutdown report for {name}</h2>
               <span className="t-sm">Archived {archived}</span>
               <table className="ui-table">
                 <tbody>
@@ -292,14 +292,14 @@ export function ShutDown(props: Props) {
                     <tr key={i.id}>
                       <td className="t-code">{i.name}</td>
                       <td className="t-sm">{i.kind}</td>
-                      <td><Badge tone="plain">{LABEL[i.choice].toUpperCase()}</Badge></td>
+                      <td>{LABEL[i.choice]}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               {finalRuns.map((r) => (
                 <span key={r.id} className="t-sm">
-                  Final backup #{r.number} of {r.database}: {r.dump} · restore-tested, {r.drill?.rows?.toLocaleString("en-US")} rows matched · kept for {props.keepFor}
+                  Final backup #{r.number} of {r.database}: {r.dump}, restore-tested, {r.drill?.rows?.toLocaleString("en-US")} rows matched, kept for {props.keepFor}
                 </span>
               ))}
               <span className="t-sm">Keys revoked at providers: {props.revoked.length ? props.revoked.join(", ") : "none"}</span>
@@ -311,6 +311,7 @@ export function ShutDown(props: Props) {
           </>
         )}
       </section>
+      </div>
 
       <StepUpDialog
         open={verifying !== null}

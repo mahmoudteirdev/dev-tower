@@ -1,18 +1,20 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Alert, Badge } from "@/components/ui";
+import { Issues, issuesByProject } from "@/components/project-issues";
+import { stripTone } from "@/components/project-status";
+import { Alert, Badge, Strip, StripList } from "@/components/ui";
 import { requireWorkspace } from "@/lib/access";
 import prisma from "@/lib/db";
 import { atLeast, loadMemberships, readOnlyReason } from "@/lib/members";
-import { formatWhen, loadWorkspace } from "@/lib/workspace";
+import { formatWhen, loadWorkspace, projectRow } from "@/lib/workspace";
 import { MoveProject } from "./MoveProject";
 import { ProjectWorkspace } from "./ProjectWorkspace";
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const { user, workspace } = await requireWorkspace();
-  const { projects } = await loadWorkspace(workspace.id);
-  const project = projects.find((p) => p.slug === slug);
+  const ws = await loadWorkspace(workspace.id);
+  const project = ws.projects.find((p) => p.slug === slug);
   if (!project) {
     // An archived project's page is its shutdown report.
     const archived = await prisma.project.findFirst({ where: { slug, workspaceId: workspace.id, archivedAt: { not: null } }, select: { id: true } });
@@ -33,21 +35,25 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     .map((m) => ({ id: m.workspaceId, name: m.workspace.name }));
   // Counts only for client viewers: the names stay on the server.
   const shown = viewer ? { ...project, env: project.env.map((r) => ({ ...r, key: "" })), driftKeys: project.driftKeys.map(() => "") } : project;
-  const chain = [project.hosting === "—" ? null : project.hosting, project.databases.join(", "), project.services.join(", ")]
-    .filter(Boolean)
-    .join(" → ");
+  const runsOn = [project.hosting, ...project.databases, ...project.services].filter((x) => x !== "—").join(", ");
+  // The env matrix is the tab below, so drift needs no link; backups is a tab on this page.
+  const issues = issuesByProject(ws, viewer)[slug]?.map((x) => ({
+    ...x,
+    href: x.href === `/projects/${slug}#env` ? undefined : x.href?.replace(`/projects/${slug}#`, "#"),
+  }));
 
   return (
     <>
       <div className="ui-row ui-wrap" style={{ justifyContent: "space-between", gap: 16 }}>
         <div className="ui-col" style={{ gap: 2, minWidth: 0 }}>
-          <h1 className="t-title ui-truncate" style={{ fontFamily: "var(--font-mono)" }} title={project.name}>
+          <h1 className="t-title ui-truncate" title={project.name}>
             {project.name}
           </h1>
-          <span className="t-sm c-muted">{chain || "No hosting or databases found yet"}</span>
+          <span className="t-sm c-muted">
+            {runsOn ? `Runs on ${runsOn}` : "No hosting or databases found yet"}. {!issues && <Badge tone="ok">Healthy</Badge>}
+          </span>
         </div>
         <div className="ui-row">
-          <Badge tone={project.tone}>{project.status}</Badge>
           {atLeast(workspace.role, "ADMIN") && (
             <MoveProject projectId={project.id} name={project.name} targets={targets} />
           )}
@@ -56,6 +62,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           )}
         </div>
       </div>
+      {issues && (
+        <StripList label="What this project needs" narrow="minmax(0, 1fr)">
+          <Strip tone={stripTone(projectRow(project))}>
+            <Issues project={project.name} issues={issues} />
+          </Strip>
+        </StripList>
+      )}
       {readOnly && <Alert tone="warn" title="Read-only" body={`${readOnly} Nothing is deleted; new backups and scans stop.`} />}
       <ProjectWorkspace
         viewer={viewer}

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Badge, Button } from "@/components/ui";
+import { Issues, type ProjectIssue } from "./project-issues";
 import { needsYou, STATUS_WORD, stripTone } from "./project-status";
 
 export interface ProjectRowData {
@@ -16,13 +17,6 @@ export interface ProjectRowData {
   lastBackup: { when: string; failed: boolean } | null;
   status: string;
   tone: "danger" | "warn" | "ok";
-}
-
-/** One thing a project needs, and where to deal with it. */
-export interface ProjectIssue {
-  text: ReactNode;
-  action: string;
-  href?: string;
 }
 
 type Filter = { label: string; test: (r: ProjectRowData) => boolean };
@@ -39,23 +33,6 @@ const ALL_FILTERS: Filter[] = [
   { label: "Healthy", test: (r) => !needsYou(r) },
   { label: "Backup stale", test: (r) => r.status === "STALE" || !!r.lastBackup?.failed },
 ];
-
-function Issues({ project, issues }: { project: string; issues: ProjectIssue[] }) {
-  const [first] = issues;
-  return (
-    <div className="strip-why">
-      <ul>
-        {issues.map((x, i) => <li key={i}>{i > 0 && x.href ? <Link href={x.href}>{x.text}</Link> : x.text}</li>)}
-      </ul>
-      {first?.href && (
-        <Link className="dt-btn dt-btn-sm" href={first.href}>
-          {first.action}
-          <span className="ui-sr-only"> for {project}</span>
-        </Link>
-      )}
-    </div>
-  );
-}
 
 /**
  * Projects as strips, with filter chips and a name filter. `overview` is the

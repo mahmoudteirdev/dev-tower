@@ -6,11 +6,15 @@ import { Strip, StripList } from "@/components/ui";
 import Link from "next/link";
 import { requireWorkspace } from "@/lib/access";
 import prisma from "@/lib/db";
+import { atLeast } from "@/lib/members";
+import { scanCommand } from "@/lib/scan-command";
 import { loadWorkspace, projectRow } from "@/lib/workspace";
 
 export default async function ProjectsPage() {
   const { workspace } = await requireWorkspace();
   const ws = await loadWorkspace(workspace.id);
+  const viewer = !atLeast(workspace.role, "DEVELOPER");
+  const scan = scanCommand(workspace);
   const archived = await prisma.project.findMany({
     where: { workspaceId: workspace.id, archivedAt: { not: null } },
     orderBy: { archivedAt: "desc" },
@@ -22,9 +26,9 @@ export default async function ProjectsPage() {
       <PageHeader
         title="Projects"
         subtitle={ws.lastScan ? `Last scan ${ws.lastScan}` : "No scans yet"}
-        actions={ws.projects.length > 0 && <CopyCommand command="dt scan ~/code" label="dt scan" />}
+        actions={!viewer && ws.projects.length > 0 && <CopyCommand command={scan} label="dt scan" />}
       />
-      {ws.projects.length ? <ProjectsTable rows={ws.projects.map(projectRow)} variant="all" /> : <NoProjects />}
+      {ws.projects.length ? <ProjectsTable rows={ws.projects.map(projectRow)} variant="all" /> : <NoProjects scan={scan} viewer={viewer} />}
       {archived.length > 0 && (
         <section className="ui-col" style={{ gap: 8 }}>
           <h2 className="t-heading">Archived</h2>

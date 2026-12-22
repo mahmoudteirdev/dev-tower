@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
-import { Alert, Badge, Button, Panel, TabPanel, Tabs } from "@/components/ui";
+import { plural } from "@/components/project-issues";
+import { Badge, Button, Strip, StripList, TabPanel, Tabs } from "@/components/ui";
 import { formatBytes } from "@/lib/format";
 import type { WorkspaceProject } from "@/lib/workspace";
 import { EnvMatrix } from "./EnvMatrix";
@@ -67,86 +68,57 @@ export function ProjectWorkspace({ project: p, history, viewer = false }: { proj
       <Tabs idPrefix="project" label="Project sections" items={tabs} active={tab} onChange={(id) => window.location.replace(`#${id}`)} />
 
       <TabPanel idPrefix="project" id="overview" active={tab}>
-        <div className="ui-kpis">
-          <div className="ui-kpi">
-            <span className="t-label c-muted">Hosting</span>
-            <span className="t-sub">{p.hosting}</span>
-            <span className="t-sm c-muted">{p.productionUrl ?? "No production URL"}</span>
-          </div>
-          <div className="ui-kpi">
-            <span className="t-label c-muted">Databases</span>
-            <span className="t-sub">{p.databases.join(", ") || "None"}</span>
-            {p.dataHosts.length > 0 && (
-              <span className={unreachable ? "t-sm c-warn" : "t-sm c-muted"}>
-                {unreachable ? `${unreachable} not healthy` : "All healthy at last check"}
-              </span>
-            )}
-          </div>
-          <div className="ui-kpi">
-            <span className="t-label c-muted">Env keys</span>
-            <span className="t-metric">{p.env.length}</span>
-            <span className="t-sm c-muted">
-              {p.driftKeys.length ? `${p.driftKeys.length} not the same everywhere` : "Same in every environment"}
-            </span>
-          </div>
-        </div>
+        <dl className="ui-dl t-body">
+          <dt>Hosting</dt>
+          <dd>{p.hosting}, {p.productionUrl ?? "no production URL"}</dd>
+          <dt>Databases</dt>
+          <dd>
+            {p.databases.join(", ") || "None"}
+            {p.dataHosts.length > 0 && (unreachable ? <span className="c-warn">, {unreachable} not healthy</span> : ", all healthy at last check")}
+          </dd>
+          <dt>Env keys</dt>
+          <dd>{plural(p.env.length, "key")}, {p.driftKeys.length ? `${p.driftKeys.length} not the same everywhere` : "the same in every environment"}</dd>
+        </dl>
       </TabPanel>
 
       <TabPanel idPrefix="project" id="env" active={tab}>
         <div className="ui-col" style={{ gap: "var(--space-4)" }}>
-          {p.leak ? (
-            <Alert
-              tone="danger"
-              title="Leak · .gitignore"
-              body={<><code className="dt-code">.env</code> is not in <code className="dt-code">.gitignore</code>. If it was pushed, treat the keys in it as public.</>}
-              action={<Link className="dt-btn dt-btn-sm dt-btn-primary" href={`/projects/${p.slug}/leak-response`}>Start leak response</Link>}
-            />
-          ) : (
-            <Alert tone="ok" title=".gitignore covers every .env file" body={`Checked at the last scan, ${p.scannedAt}`} />
-          )}
           <EnvMatrix projectId={p.id} rows={p.env} scanned={p.scanned} />
+          {!p.leak && (
+            <p className="t-sm c-muted" style={{ margin: 0 }}>
+              <code className="dt-code">.gitignore</code> covers every .env file, checked at the last scan ({p.scannedAt}).
+            </p>
+          )}
         </div>
       </TabPanel>
 
       <TabPanel idPrefix="project" id="backups" active={tab}>
         <div className="ui-col" style={{ gap: "var(--space-4)" }}>
-          <Panel>
-            {p.backups.runs.length === 0 ? (
-              <p className="t-sm c-muted" style={{ margin: 0, padding: "12px 16px" }}>
-                Backups of this project&apos;s databases appear here after the first run.
-              </p>
-            ) : (
-              p.backups.runs.map((run) => {
-                const failed = run.targets.filter((t) => t.status === "FAILED").length;
-                const state = !failed ? "VERIFIED" : failed === run.targets.length ? "FAILED" : "PARTIAL";
+          {p.backups.runs.length === 0 ? (
+            <p className="t-body c-muted" style={{ margin: 0 }}>Backups of this project&apos;s databases appear here after the first run.</p>
+          ) : (
+            <StripList label="Latest backup of each database" columns="minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr)" narrow="repeat(2, minmax(0, 1fr))">
+              {p.backups.runs.map((run) => {
+                const bad = run.targets.filter((t) => t.status === "FAILED").map((t) => t.target);
+                const good = run.targets.filter((t) => t.status !== "FAILED").map((t) => t.target);
+                // No destination at all means it stopped before the upload.
+                const state = !good.length ? "Failed" : bad.length ? "Partial" : "Verified";
                 return (
-                  <div className="dt-run" key={run.id}>
-                    <div className="dt-run-title">Backup · {run.resource}</div>
-                    <Badge tone={state === "VERIFIED" ? "ok" : "danger"}>{state}</Badge>
-                    <div className="dt-pipeline">
-                      {["dump", "gzip", "AES-256-GCM", "SHA-256"].map((step) => (
-                        <span key={step} className="ui-row" style={{ gap: "var(--space-1)" }}>
-                          <span className="dt-pipe is-done">{step}</span>
-                          <span className="dt-pipe-sep" aria-hidden>→</span>
-                        </span>
-                      ))}
-                      {run.targets.map((t) => (
-                        <span key={t.target} className={t.status === "FAILED" ? "dt-pipe is-failed" : "dt-pipe is-done"}>
-                          {t.target}
-                          {t.status === "FAILED" && <span className="ui-sr-only"> failed</span>}
-                        </span>
-                      ))}
-                    </div>
-                    <div className="dt-run-meta">
-                      <span>sha256:{run.sha}</span>
-                      <span>{formatBytes(run.bytes)}</span>
-                      <span>{run.at}</span>
-                    </div>
-                  </div>
+                  <Strip key={run.id} tone={state === "Failed" ? "danger-soft" : state === "Partial" ? "warn" : undefined}>
+                    <span className="strip-name">{run.resource}</span>
+                    <span className="c-muted">{run.at}</span>
+                    <span className="c-muted">{run.bytes ? formatBytes(run.bytes) : "No file"}</span>
+                    <span className="t-codesm c-muted" title="SHA-256 fingerprint">{run.sha}</span>
+                    <span>
+                      <Badge tone={state === "Verified" ? "ok" : state === "Partial" ? "warn" : "danger"}>{state}</Badge>
+                      {good.length > 0 && ` on ${good.join(", ")}`}
+                      {bad.length > 0 && `, ${bad.join(", ")} failed`}
+                    </span>
+                  </Strip>
                 );
-              })
-            )}
-          </Panel>
+              })}
+            </StripList>
+          )}
           <span>
             <Link href="/backups">Open Backup &amp; Recovery</Link>
           </span>
@@ -154,18 +126,14 @@ export function ProjectWorkspace({ project: p, history, viewer = false }: { proj
       </TabPanel>
 
       <TabPanel idPrefix="project" id="runbooks" active={tab}>
-        <Panel title="Runbooks">
-          <p className="t-sm c-muted" style={{ margin: 0, padding: "12px 16px" }}>
-            Runbooks for this project, such as rotating a key or restoring a backup, will appear here.
-          </p>
-        </Panel>
+        <p className="t-body c-muted" style={{ margin: 0 }}>
+          Runbooks for this project, such as rotating a key or restoring a backup, will appear here.
+        </p>
       </TabPanel>
 
       <TabPanel idPrefix="project" id="history" active={tab}>
-        <Panel
-          title="History"
-          actions={
-            <>
+        <div className="ui-col" style={{ gap: 12 }}>
+          <div className="ui-row ui-wrap" style={{ gap: "8px 16px" }}>
               <div className="ui-row ui-wrap" role="group" aria-label="Filter history">
                 {HISTORY_FILTERS.map((f) => (
                   <button
@@ -182,57 +150,40 @@ export function ProjectWorkspace({ project: p, history, viewer = false }: { proj
               <Button size="sm" disabled={shownHistory.length === 0} onClick={() => downloadCsv(p.slug, shownHistory)}>
                 Export CSV
               </Button>
-            </>
-          }
-        >
+          </div>
           {shownHistory.length === 0 ? (
-            <p className="t-sm c-muted" style={{ margin: 0, padding: "12px 16px" }}>
+            <p className="t-body c-muted" style={{ margin: 0 }}>
               {history.length === 0
                 ? "Changes to this project's env values, backups and reveals will appear here."
                 : "Nothing of this kind yet."}
             </p>
           ) : (
             <div className="ui-scroll">
-              <table className="ui-table">
-                <thead>
-                  <tr>
-                    <th>When</th>
-                    <th>Who</th>
-                    <th>What</th>
-                    <th>Environment</th>
-                    <th>Fingerprint</th>
+              <table className="ui-table is-strips" role="table" aria-label="History">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    {["What", "When", "Who", "Environment", "Fingerprint"].map((h) => <th key={h} role="columnheader">{h}</th>)}
                   </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                   {shownHistory.map((h) => (
-                    <tr key={h.id}>
-                      <td className="t-codesm c-muted" style={{ whiteSpace: "nowrap" }}>{h.when}</td>
-                      <td>
-                        <span className="ui-col" style={{ gap: 0 }}>
-                          <span className="t-sm">{h.who}</span>
-                          <span className="t-codesm c-subtle">{h.via}</span>
-                        </span>
-                      </td>
-                      <td className="t-sm">{h.what}</td>
-                      <td>
-                        {h.env === "local" || h.env === "preview" || h.env === "production" ? (
-                          <Badge env={h.env} />
-                        ) : (
-                          <span className="c-muted">{h.env ?? "—"}</span>
-                        )}
-                      </td>
-                      <td className="t-codesm c-muted" dir="ltr">{h.fingerprint ?? "—"}</td>
+                    <tr key={h.id} role="row">
+                      <td role="cell">{h.what}</td>
+                      <td role="cell" className="c-muted">{h.when}</td>
+                      <td role="cell" className="c-muted">{h.who}, {h.via}</td>
+                      <td role="cell" data-label="Environment">{h.env ?? "—"}</td>
+                      <td role="cell" data-label="Fingerprint" className="t-codesm c-muted" dir="ltr">{h.fingerprint ?? "—"}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           )}
-          <p className="t-sm c-muted" style={{ margin: 0, padding: "12px 16px" }}>
+          <p className="t-sm c-muted" style={{ margin: 0 }}>
             Values are never stored here: a fingerprint is the first and last 4 characters of the value&apos;s SHA-256, enough
             to tell versions apart.
           </p>
-        </Panel>
+        </div>
       </TabPanel>
     </>
   );

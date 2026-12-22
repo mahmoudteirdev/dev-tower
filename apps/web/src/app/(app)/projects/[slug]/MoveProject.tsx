@@ -40,7 +40,7 @@ export function MoveProject({ projectId, name, targets }: { projectId: string; n
                 role="radio"
                 aria-checked={t.id === to}
                 className="dt-btn"
-                style={{ justifyContent: "flex-start", borderColor: t.id === to ? "var(--beacon)" : undefined, background: t.id === to ? "var(--beacon-soft)" : undefined }}
+                style={{ justifyContent: "flex-start", borderColor: t.id === to ? "var(--accent)" : undefined, background: t.id === to ? "var(--accent-soft)" : undefined }}
                 onClick={() => setTo(t.id)}
               >
                 {t.name}

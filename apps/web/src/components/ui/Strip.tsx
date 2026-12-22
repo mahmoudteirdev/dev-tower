@@ -1,9 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 
-/** Strips under one set of columns (a `grid-template-columns` value), so cells line up down the board. */
-export function StripList({ label, columns, children }: { label: string; columns?: string; children: ReactNode }) {
+/**
+ * Strips under one set of columns (a `grid-template-columns` value), so cells line up down the board.
+ * `narrow` is the set for small screens; the name takes a row of its own there.
+ */
+export function StripList({ label, columns, narrow, children }: { label: string; columns?: string; narrow?: string; children: ReactNode }) {
   return (
-    <ul className="strips" aria-label={label} style={columns ? ({ "--cols": columns } as CSSProperties) : undefined}>
+    <ul className="strips" aria-label={label} style={{ "--cols": columns, "--cols-narrow": narrow } as CSSProperties}>
       {children}
     </ul>
   );

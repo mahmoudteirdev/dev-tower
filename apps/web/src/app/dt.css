@@ -56,15 +56,14 @@ body { margin: 0; font-family: var(--font-sans); font-size: 14px; line-height: 2
 .dt-secret-value.is-revealed { color: var(--ink); letter-spacing: 0; }
 .dt-secret-timer { margin-left: auto; font-size: 13px; letter-spacing: 0; color: var(--ink-muted); white-space: nowrap; }
 .dt-secret-actions { display: flex; gap: var(--space-1); }
-.dt-diff { width: 100%; border-collapse: collapse; font-size: 13px; }
-.dt-diff th { text-align: left; font-size: 13px; font-weight: 500; color: var(--ink-muted); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); background: var(--surface); }
-.dt-diff td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); font-family: var(--font-mono); white-space: nowrap; }
-.dt-diff td.dt-diff-key { color: var(--ink); }
+/* Env matrix: strips whose key and value cells are code. */
+.dt-diff td { font-family: var(--font-mono); font-size: 13px; }
+.dt-diff td:nth-last-child(-n + 2) { font-family: var(--font-sans); }
+.dt-diff td.dt-diff-key { color: var(--ink); overflow-wrap: break-word; }
 .dt-diff .is-same { color: var(--ink-muted); }
 .dt-diff .is-diff { color: var(--warn); }
 .dt-diff .is-missing { color: var(--danger); }
-.dt-diff tr.is-row-diff td { background: var(--warn-soft); }
-.dt-diff tr.is-row-missing td { background: var(--danger-soft); }
+.dt-diff-action { text-align: right; white-space: nowrap; }
 .dt-gate { padding: var(--space-6); max-width: 440px; }
 .dt-gate-level { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); }
 .dt-steps { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
@@ -286,7 +285,8 @@ dialog.ui-cmdk[open] { display: flex; }
 .ui-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-cell-link { display: inline-block; max-width: 28ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; color: var(--ink); text-decoration: none; }
 .ui-cell-link:hover, .ui-cell-link:focus-visible { text-decoration: underline; }
-.dt-diff-value { display: inline-block; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; color: var(--ink); }
+/* Wraps rather than widening its column; the whole value is in the cell's title. */
+.dt-diff-value { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 24ch; overflow: hidden; white-space: normal; overflow-wrap: anywhere; color: var(--ink); }
 
 /* Recovery Kit: 24 words in a 4-column grid; the print sheet replaces the page when printing. */
 .dt-kit-words { list-style: none; margin: 0; padding: var(--space-4); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); font-family: var(--font-mono); font-size: 15px; line-height: 24px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); }
@@ -324,11 +324,14 @@ a.dt-node:hover, button.dt-node:hover { border-color: var(--ink-muted); }
 .dt-alert-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; }
 @media (max-width: 720px) { .dt-alert-row { grid-template-columns: 64px minmax(0, 1fr); } .dt-alert-row > :last-child { grid-column: 1 / -1; } }
 
-/* Leak response: steps beside the panels (board Web-LeakResponse); one key per row. */
-.dt-leak-grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--space-6); align-items: start; }
-.dt-leak-grid > .dt-steps { margin: 0; }
-.dt-leak-key { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); gap: var(--space-3); padding: 14px var(--space-4); border-bottom: 1px solid var(--line); align-items: center; }
-@media (max-width: 960px) { .dt-leak-grid, .dt-leak-key { grid-template-columns: minmax(0, 1fr); } }
+/* Steps beside what they lead through; above it, names only, when there's no room. */
+.dt-with-steps { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+.dt-with-steps > .dt-steps { margin: 0; }
+@media (max-width: 960px) {
+  .dt-with-steps { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+  .dt-with-steps .dt-step { padding-block: var(--space-2); }
+  .dt-with-steps .dt-step-help { display: none; }
+}
 
 /* ---------- Site pages (Site-*): centred 1200px wrapper ---------- */
 .s-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; width: 100%; }
@@ -390,6 +393,7 @@ a.dt-node:hover, button.dt-node:hover { border-color: var(--ink-muted); }
 
 /* Facts about one thing: label column, value column. */
 .ui-dl { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px 12px; margin: 0; font-size: 13px; line-height: 20px; }
+.ui-dl.t-body { font-size: 14px; line-height: 22px; gap: 4px 12px; }
 .ui-dl dt { color: var(--ink-muted); }
 .ui-dl dd { margin: 0; overflow-wrap: anywhere; }
 
@@ -399,6 +403,7 @@ a.dt-node:hover, button.dt-node:hover { border-color: var(--ink-muted); }
 .strips { --cols: minmax(0, 1fr); list-style: none; margin: 0; padding: 0 0 0 16px; display: flex; flex-direction: column; gap: 4px; }
 .strip { display: grid; grid-template-columns: var(--cols); align-items: center; gap: var(--space-2) var(--space-4); min-height: 48px; box-sizing: border-box; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); text-decoration: none; transition: transform 160ms ease-out, background-color 160ms ease-out; }
 .strip > * { min-width: 0; }
+.strip:has(.t-label) { align-items: start; }
 .strip-name { font-size: 16px; line-height: 24px; font-weight: 600; overflow-wrap: anywhere; }
 .strip[class*=" is-"] { transform: translateX(-16px); }
 .strip.is-warn { background: var(--warn-soft); }
@@ -424,8 +429,8 @@ a.dt-node:hover, button.dt-node:hover { border-color: var(--ink-muted); }
 .ui-table.is-strips tr.is-danger td { background: var(--danger); }
 
 /* What a project needs: the worst in bold with its button, the rest as links under it. */
-.strip-why { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.strip-why ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.strip-why { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.strip-why ul { flex: 1 1 240px; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .strip-why li { font-size: 13px; line-height: 20px; }
 .strip-why li:first-child { font-size: 14px; font-weight: 600; }
 .strip-why li a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
@@ -434,7 +439,7 @@ a.dt-node:hover, button.dt-node:hover { border-color: var(--ink-muted); }
 
 @media (max-width: 899px) {
   .strips { padding-left: 12px; }
-  .strip { grid-template-columns: minmax(0, 1fr) auto; }
+  .strip { grid-template-columns: var(--cols-narrow, minmax(0, 1fr) auto); }
   .strip-name { grid-column: 1 / -1; }
   .strip[class*=" is-"], .ui-table.is-strips tr[class] { transform: translateX(-12px); }
   .ui-scroll:has(> .is-strips) { padding-left: 12px; }
@@ -452,7 +457,6 @@ a.dt-node:hover, button.dt-node:hover { border-color: var(--ink-muted); }
   .ui-table.is-strips tbody tr td, .ui-table.is-strips tbody tr:not([class]):hover td { height: auto; padding: 0; background: none; font-size: 13px; }
   .ui-table.is-strips td:is(:first-child, :last-child) { grid-column: 1 / -1; }
   .ui-table.is-strips td[data-label]::before { content: attr(data-label) ": "; }
-  .strip-why { flex-wrap: wrap; }
 }
 @media (max-width: 719px) {
   .dt-alert { grid-template-columns: 16px minmax(0, 1fr); }

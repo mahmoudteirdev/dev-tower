@@ -53,7 +53,7 @@ export default function LandingPage() {
         <div className="s-wrap">
           <div className="s-shot" role="img" aria-label="The Dev Tower Command Center with six example projects: a leak, a shared database host, drift and a failed backup.">
             <div className="s-shot-inner ui-content" inert>
-              <CommandCenterView ws={DEMO_COMMAND_CENTER} viewer={false} />
+              <CommandCenterView ws={DEMO_COMMAND_CENTER} viewer={false} scan="dt scan ~/code" />
             </div>
           </div>
         </div>
