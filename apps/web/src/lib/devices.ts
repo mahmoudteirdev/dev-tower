@@ -2,7 +2,9 @@ import "server-only";
 
 import { randomBytes } from "node:crypto";
 import { sha256Hex } from "@dev-tower/core";
+import { after } from "next/server";
 import prisma from "./db";
+import { sendEmail } from "./email";
 
 /** A pairing QR lives 120 s, so a photo of one can't be reused. */
 export const PAIR_SECONDS = 120;
@@ -11,11 +13,11 @@ export const MOBILE_TOKEN_DAYS = 90;
 export const MOBILE_SCOPES = ["pulse", "alerts", "vault.unlock", "backups"];
 
 /**
- * Dev mail: there's no email provider yet, so security notices go to the
- * server log, like the other dev-only emails.
+ * Tells someone about a change to their account. Sent after the response, and a
+ * failure only reaches the server log: the change itself already happened.
  */
-export function securityEmail(email: string, text: string) {
-  console.info(`[dev-tower] Security email to ${email}: ${text} (dev only)`);
+export function securityEmail(to: string, subject: string, text: string) {
+  after(() => sendEmail({ to, subject, paragraphs: [text] }).catch(() => undefined));
 }
 
 /** Records a security change in the audit trail (same table as step-up). */

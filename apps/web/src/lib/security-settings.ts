@@ -74,7 +74,7 @@ export async function confirmTotpReplace(user: { id: string; email: string }, se
     prisma.verification.delete({ where: { id: pending.id } }),
   ]);
   await securityEvent(user.id, sessionId, "TOTP_REPLACED", "totp.replace");
-  securityEmail(user.email, "your authenticator app was replaced; codes from the old one stopped working");
+  securityEmail(user.email, "Your 2FA app was replaced", "A new authenticator app was set up for your Dev Tower account. Codes from the old one stopped working. If that wasn't you, sign in and check Settings › Security.");
 }
 
 // ---------------------------------------------------------------- pairing
@@ -153,6 +153,6 @@ export async function claimPairCode(input: unknown, device: string, publicKey: s
   });
   await prisma.pairCode.update({ where: { id: row.id }, data: { tokenId: token.id } });
   await securityEvent(row.userId, null, "DEVICE_PAIRED", "device.pair");
-  securityEmail(row.user.email, `${device} was paired with your account. If this wasn't you, revoke it in Settings › Security`);
+  securityEmail(row.user.email, "A phone was paired", `${device} was paired with your Dev Tower account. If that wasn't you, sign in and revoke it in Settings › Security.`);
   return { token: minted.token, expiresAt, user: { name: row.user.name, email: row.user.email } };
 }

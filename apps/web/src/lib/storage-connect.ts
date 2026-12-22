@@ -20,7 +20,7 @@ const NAME: Record<StorageKind, string> = { s3: "S3", google_drive: "Google Driv
 async function changed(who: Actor, ws: { name: string; owner: { email: string } }, kind: StorageKind, what: "connected" | "changed" | "disconnected") {
   await securityEvent(who.user.id, who.session.id, `STORAGE_${what.toUpperCase()}`, `storage.${kind}`);
   for (const email of new Set([who.user.email, ws.owner.email])) {
-    securityEmail(email, `${NAME[kind]} backup storage was ${what} for ${ws.name} by ${who.user.email}. If that's not right, check Settings › Storage.`);
+    securityEmail(email, `${NAME[kind]} backup storage was ${what}`, `${who.user.email} did this in the workspace ${ws.name}. If that's not right, check Settings › Storage.`);
   }
 }
 

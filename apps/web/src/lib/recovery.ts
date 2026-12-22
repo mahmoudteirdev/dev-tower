@@ -3,8 +3,10 @@ import "server-only";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { sha256Hex } from "@dev-tower/core";
 import { symmetricDecrypt, symmetricEncrypt } from "better-auth/crypto";
+import { after } from "next/server";
 import prisma from "./db";
 import { securityEmail, securityEvent } from "./devices";
+import { sendEmail } from "./email";
 
 /** Wrong recovery codes allowed for one email before /recover locks. */
 export const RECOVER_ATTEMPTS = 5;
@@ -36,7 +38,7 @@ async function recordFailure(email: string, userEmail: string | null) {
     data: { id: randomBytes(12).toString("hex"), identifier: attemptsId(email), value: String(next), expiresAt: new Date(Date.now() + LOCK_MS) },
   });
   if (next === RECOVER_ATTEMPTS && userEmail) {
-    securityEmail(userEmail, `${RECOVER_ATTEMPTS} wrong recovery codes were entered for your account. Recovery is locked for 15 minutes. If this wasn't you, your account is still safe: nobody got in.`);
+    securityEmail(userEmail, "Account recovery is locked for 15 minutes", `${RECOVER_ATTEMPTS} wrong recovery codes were entered for your Dev Tower account. If this wasn't you, your account is still safe: nobody got in.`);
   }
   return RECOVER_ATTEMPTS - next;
 }
@@ -101,7 +103,7 @@ export async function lockOutOldAccess(userId: string, email: string, codesLeft:
     prisma.session.deleteMany({ where: { userId } }),
   ]);
   await securityEvent(userId, null, "RECOVERY_CODE_USED", "account.recover");
-  securityEmail(email, `A recovery code was used to get into your account. Your Passkeys were removed and every other session was signed out. ${codesLeft} recovery codes are left. If this wasn't you, use another recovery code now and replace your 2FA app.`);
+  securityEmail(email, "A recovery code was used", `Someone got into your Dev Tower account with a recovery code. Your Passkeys were removed and every other session was signed out. ${codesLeft} recovery codes are left. If this wasn't you, use another recovery code now and replace your 2FA app.`);
 }
 
 /* ---------- Recovery without codes: confirm, wait 72 hours, set up again ---------- */
@@ -110,7 +112,7 @@ const token = () => randomBytes(24).toString("base64url");
 
 /**
  * Starts a recovery for an email. Says nothing about whether the account exists:
- * the links go only to that inbox (the dev log until an email provider exists).
+ * the links go only to that inbox, and a failed send isn't reported.
  */
 export async function startEmailRecovery(emailInput: unknown, origin: string) {
   const email = normalizeEmail(emailInput);
@@ -120,11 +122,27 @@ export async function startEmailRecovery(emailInput: unknown, origin: string) {
   if (recent) return;
   const confirm = token();
   const cancel = token();
-  await prisma.accountRecovery.create({ data: { userId: user.id, confirmTokenHash: sha256Hex(confirm), cancelTokenHash: sha256Hex(cancel) } });
-  console.info(
-    `[dev-tower] Recovery email to ${user.email}: someone asked to recover your account without a Passkey or recovery code. ` +
-      `To start the 72-hour wait: ${origin}/recover/email?t=${confirm} · Didn't ask for this? Cancel: ${origin}/recover/email/cancel?t=${cancel} (dev only)`,
-  );
+  const { id } = await prisma.accountRecovery.create({ data: { userId: user.id, confirmTokenHash: sha256Hex(confirm), cancelTokenHash: sha256Hex(cancel) } });
+  // After the response, so its timing doesn't tell whether the account exists.
+  after(async () => {
+    try {
+      await sendEmail({
+        to: user.email,
+        subject: "Recover your Dev Tower account",
+        paragraphs: [
+          "Someone asked to get into your account without a Passkey or a recovery code.",
+          "If it was you, start the 72-hour wait. Keep this email: you open the same link again when the wait is over. If it wasn't you, cancel it.",
+        ],
+        links: [
+          { label: "Start the 72-hour wait", url: `${origin}/recover/email?t=${confirm}` },
+          { label: "Cancel the recovery", url: `${origin}/recover/email/cancel?t=${cancel}` },
+        ],
+      });
+    } catch {
+      // Nobody has these links, so don't make the owner wait 10 minutes to ask again.
+      await prisma.accountRecovery.delete({ where: { id } });
+    }
+  });
 }
 
 export type RecoveryView =
@@ -163,7 +181,7 @@ export async function viewEmailRecovery(t: unknown): Promise<RecoveryView> {
     await securityEvent(r.userId, null, "RECOVERY_COMPLETED", "account.recover.email");
     // Any other open request must not wipe the new setup 72 hours from now.
     await cancelPendingRecoveries(r.userId);
-    securityEmail(r.user.email, "Your account was recovered after the 72-hour wait. Every Passkey, 2FA app, session and token was removed. Sign in with an email code to set up security again.");
+    securityEmail(r.user.email, "Your account was recovered", "The 72-hour wait is over. Every Passkey, 2FA app, session and token was removed. Sign in with an email code to set up security again.");
   }
   return { state: "DONE" };
 }
@@ -179,7 +197,7 @@ export async function confirmEmailRecovery(t: string) {
   });
   if (!count) return null;
   await securityEvent(r.userId, null, "RECOVERY_STARTED", "account.recover.email");
-  securityEmail(r.user.email, "The 72-hour account recovery has started. If this wasn't you, sign in normally or use the cancel link from the first email.");
+  securityEmail(r.user.email, "The 72-hour recovery has started", "In 72 hours, whoever has the link from the first email can set up your Dev Tower account again. If this wasn't you, sign in normally or use the cancel link from the first email.");
   return r.userId;
 }
 
@@ -208,7 +226,7 @@ export async function cancelEmailRecovery(t: unknown) {
   const r = await prisma.accountRecovery.findUnique({ where: { cancelTokenHash: sha256Hex(t) }, include: { user: { select: { email: true } } } });
   if (!r || r.completedAt) return false;
   if (await cancelPendingRecoveries(r.userId)) {
-    securityEmail(r.user.email, "The account recovery request was cancelled. Nothing changed.");
+    securityEmail(r.user.email, "Account recovery was cancelled", "Nothing changed on your Dev Tower account.");
   }
   return true;
 }

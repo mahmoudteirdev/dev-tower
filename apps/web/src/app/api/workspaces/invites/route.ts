@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/db";
+import { emailMode, linkOrigin, sendEmail } from "@/lib/email";
 import { requireWorkspaceRole, ROLE_NAMES, seatsUsed } from "@/lib/members";
 import { billingState } from "@/lib/plans";
 import { requireEnforcedSecurity, SecurityGateError, securityErrorResponse } from "@/lib/security-gate";
@@ -26,10 +27,7 @@ export async function POST(request: Request) {
     const body = Body.parse(await request.json());
     const { user } = await requireEnforcedSecurity(request.headers);
     const ws = await requireWorkspaceRole(user.id, "ADMIN", { write: true });
-    if (process.env.NODE_ENV === "production") {
-      // No email provider yet, and invite links must never go to a production log.
-      refuse("Email delivery isn't set up, so invites can't be sent yet.", 503);
-    }
+    if (emailMode() === "off") refuse("Email delivery isn't set up, so invites can't be sent yet.", 503);
     if (await prisma.workspaceMember.findFirst({ where: { workspaceId: ws.id, user: { email: { equals: body.email, mode: "insensitive" } } } })) {
       refuse(`${body.email} is already in ${ws.name}.`);
     }
@@ -46,7 +44,7 @@ export async function POST(request: Request) {
     await requireStepUp(request.headers, "workspace.invite", body.stepUp);
 
     const token = randomBytes(32).toString("base64url");
-    await prisma.workspaceInvite.create({
+    const invite = await prisma.workspaceInvite.create({
       data: {
         workspaceId: ws.id,
         email: body.email,
@@ -56,9 +54,22 @@ export async function POST(request: Request) {
         expiresAt: new Date(Date.now() + INVITE_DAYS * 24 * 3600_000),
       },
     });
-    const link = `${new URL(request.url).origin}/invite/${token}`;
-    console.info(`[dev-tower] Invite for ${body.email} to ${ws.name} as ${ROLE_NAMES[body.role]}: ${link} (dev only; add an email provider before deploying)`);
-    return NextResponse.json({ invited: body.email });
+    try {
+      await sendEmail({
+        to: body.email,
+        subject: `Join ${ws.name} on Dev Tower`,
+        paragraphs: [
+          `${user.name} (${user.email}) invited you to the workspace ${ws.name} as ${ROLE_NAMES[body.role]}.`,
+          `Sign in or create an account with this email address, ${body.email}. The link works once, for ${INVITE_DAYS} days.`,
+        ],
+        links: [{ label: "Open the invite", url: `${linkOrigin(request)}/invite/${token}` }],
+      });
+    } catch {
+      // Nobody has this link; left in place it would block inviting them again.
+      await prisma.workspaceInvite.delete({ where: { id: invite.id } });
+      refuse("The invite email couldn't be sent, so nobody was invited. Try again in a minute.", 502);
+    }
+    return NextResponse.json({ invited: body.email, logged: emailMode() === "log" });
   } catch (err) {
     return securityErrorResponse(err);
   }

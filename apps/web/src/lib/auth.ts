@@ -6,6 +6,8 @@ import { setSessionCookie } from "better-auth/cookies";
 import { emailOTP, twoFactor } from "better-auth/plugins";
 import { z } from "zod";
 import prisma from "./db";
+import { securityEmail } from "./devices";
+import { emailMode, sendEmail } from "./email";
 import { cancelPendingRecoveries, lockOutOldAccess, redeemRecoveryCode } from "./recovery";
 
 export function getTrustedOrigins(): string[] {
@@ -71,6 +73,9 @@ const recoverWithCode = {
   },
 } satisfies BetterAuthPlugin;
 
+/** Better Auth answers "sent" even when sending throws, so the hook below looks here. */
+const unsentCodes = new WeakSet<Request>();
+
 export const auth = betterAuth({
   baseURL:
     process.env.BETTER_AUTH_URL ||
@@ -123,6 +128,9 @@ export const auth = betterAuth({
       if (ctx.path !== "/email-otp/send-verification-otp" && ctx.path !== "/sign-in/email-otp") {
         return;
       }
+      if (ctx.path === "/email-otp/send-verification-otp" && emailMode() === "off") {
+        throw new APIError("SERVICE_UNAVAILABLE", { message: "New accounts can’t be created yet: this server can’t send email.", code: "EMAIL_OFF" });
+      }
       const email = typeof ctx.body?.email === "string" ? ctx.body.email.trim().toLowerCase() : "";
       if (!email) return;
       const passkeys = await prisma.passkey.count({ where: { user: { email } } });
@@ -135,6 +143,9 @@ export const auth = betterAuth({
     }),
     after: createAuthMiddleware(async (ctx) => {
       if (isAPIError(ctx.context.returned)) return;
+      if (ctx.request && unsentCodes.has(ctx.request)) {
+        throw new APIError("BAD_GATEWAY", { message: "The code couldn’t be sent. Try again in a minute.", code: "EMAIL_FAILED" });
+      }
       // Signing out on purpose isn't "your session ended" (the flag is the proxy's).
       if (ctx.path === "/sign-out") ctx.setCookie("dt-seen", "", { path: "/", maxAge: 0 });
       if (ctx.path === "/passkey/verify-authentication") {
@@ -147,7 +158,7 @@ export const auth = betterAuth({
         const user = await prisma.user.findUnique({ where: { id: added.userId }, select: { email: true, _count: { select: { passkeys: true } } } });
         await prisma.securityEvent.create({ data: { userId: added.userId, kind: "PASSKEY_ADDED", action: "passkey.add" } });
         if (user && user._count.passkeys > 1) {
-          console.info(`[dev-tower] Security email to ${user.email}: Passkey "${added.name || "Passkey"}" was added to your account (dev only)`);
+          securityEmail(user.email, "A Passkey was added", `The Passkey "${added.name || "Passkey"}" can now sign in to your Dev Tower account. If that wasn't you, sign in and check Settings › Security.`);
         }
       }
     }),
@@ -166,12 +177,17 @@ export const auth = betterAuth({
       otpLength: 6,
       expiresIn: 300,
       allowedAttempts: 3,
-      async sendVerificationOTP({ email, otp }) {
-        if (process.env.NODE_ENV === "production") {
-          // No email provider is wired up yet; never fall back to logging a code.
-          throw new Error("Email delivery is not configured.");
+      async sendVerificationOTP({ email, otp }, ctx) {
+        try {
+          await sendEmail({
+            to: email,
+            subject: "Your Dev Tower code",
+            paragraphs: ["Enter this code to create your account or finish setting it up. It works for 5 minutes.", "If you didn't ask for it, ignore this email."],
+            code: otp,
+          });
+        } catch {
+          if (ctx?.request) unsentCodes.add(ctx.request);
         }
-        console.info(`[dev-tower] Email code for ${email}: ${otp} (dev only; add an email provider before deploying)`);
       },
     }),
     twoFactor({

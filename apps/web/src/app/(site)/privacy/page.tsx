@@ -34,7 +34,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
     title: "Who else touches it",
     body: (
       <>
-        <p>[HOSTING PROVIDER]: runs our servers. [EMAIL PROVIDER]: sends alerts and security emails. [PAYMENT PROVIDER]: handles cards and invoices.</p>
+        <p>[HOSTING PROVIDER]: runs our servers. Resend: sends sign-up codes, invites, recovery links and security notices, so it handles your email address and what those emails say. [PAYMENT PROVIDER]: handles cards and invoices.</p>
         <p>Your own AI provider, only if you connect one, and only redacted text. We don’t sell data, show ads or train models on your content.</p>
       </>
     ),

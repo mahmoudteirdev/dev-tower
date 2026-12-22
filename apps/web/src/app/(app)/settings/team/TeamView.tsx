@@ -118,10 +118,10 @@ export function TeamView({
   }
 
   async function sendInvite(proof: StepUpProof) {
-    const res = await stepUpRequest("/api/workspaces/invites", { email: email.trim(), role }, proof);
+    const res = await stepUpRequest<{ logged: boolean }>("/api/workspaces/invites", { email: email.trim(), role }, proof);
     if ("error" in res) return res;
     setInvite("closed");
-    setAnnounce(`Invite sent to ${email.trim()}. No email provider yet: the link is in the dev server log.`);
+    setAnnounce(res.data.logged ? `${email.trim()} is invited. Development: no email is sent; the link is in the dev server log.` : `Invite sent to ${email.trim()}.`);
     router.refresh();
   }
 

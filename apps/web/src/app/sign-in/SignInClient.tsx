@@ -22,7 +22,7 @@ const TABS = [
  * Auth-SignIn: Passkey, then the 6-digit TOTP code. New accounts confirm their
  * email with a 6-digit code and go on to the security gate. No passwords.
  */
-export function SignInClient({ needTotp, email }: { needTotp: boolean; email?: string }) {
+export function SignInClient({ needTotp, email, emailLogged }: { needTotp: boolean; email?: string; emailLogged: boolean }) {
   const [tab, setTab] = useState("in");
   // Halfway through signing in there's nothing to switch to.
   if (needTotp) {
@@ -39,7 +39,7 @@ export function SignInClient({ needTotp, email }: { needTotp: boolean; email?: s
         <SignIn needTotp={false} />
       </TabPanel>
       <TabPanel idPrefix="auth" id="up" active={tab}>
-        <CreateAccount />
+        <CreateAccount emailLogged={emailLogged} />
       </TabPanel>
     </div>
   );
@@ -152,7 +152,7 @@ function SignIn({ needTotp, email }: { needTotp: boolean; email?: string }) {
   );
 }
 
-function CreateAccount() {
+function CreateAccount({ emailLogged }: { emailLogged: boolean }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -225,7 +225,7 @@ function CreateAccount() {
             Use a different email
           </Button>
         </div>
-        {process.env.NODE_ENV !== "production" && (
+        {emailLogged && (
           <p className="t-sm c-muted">Development: no email is sent; the code is printed in the dev server log.</p>
         )}
       </form>

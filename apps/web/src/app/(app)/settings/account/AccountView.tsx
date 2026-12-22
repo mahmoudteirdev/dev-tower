@@ -104,7 +104,7 @@ export function AccountView({
 
       <div className="ui-col" style={{ gap: 16, maxWidth: 480 }}>
         <Field label="Name" value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={80} />
-        <Field label="Email" value={email} readOnly help="Changing your email needs email delivery, which isn't connected yet." />
+        <Field label="Email" value={email} readOnly help="You can't change your email yet." />
         <span>
           <Button variant="primary" loading={saving} disabled={!newName.trim() || newName.trim() === name} onClick={rename}>Save name</Button>
         </span>

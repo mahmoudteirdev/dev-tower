@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/db";
+import { securityEmail } from "@/lib/devices";
 import { requireWorkspaceRole } from "@/lib/members";
 import { requireEnforcedSecurity, securityErrorResponse } from "@/lib/security-gate";
 
@@ -13,10 +14,7 @@ export async function DELETE(request: Request) {
     if (!member) return NextResponse.json({ error: "Member not found" }, { status: 404 });
     if (member.role === "OWNER") return NextResponse.json({ error: "The owner can't be removed." }, { status: 409 });
     await prisma.workspaceMember.delete({ where: { id: member.id } });
-    // No email provider yet: the notice they'd get goes to the dev log.
-    if (process.env.NODE_ENV !== "production") {
-      console.info(`[dev-tower] Email to ${member.user.email}: you were removed from ${ws.name} by ${user.name} (dev only)`);
-    }
+    securityEmail(member.user.email, `You were removed from ${ws.name}`, `${user.name} removed you from the workspace ${ws.name} on Dev Tower. You can't open its projects any more. Your account and your own workspaces didn't change.`);
     return NextResponse.json({ removed: true });
   } catch (err) {
     return securityErrorResponse(err);

@@ -1,21 +1,14 @@
 import Link from "next/link";
-import { cancelEmailRecovery } from "@/lib/recovery";
+import { CancelRecovery } from "./CancelRecovery";
 
 export const metadata = { title: "Cancel recovery · Dev Tower", referrer: "no-referrer" as const };
-export const dynamic = "force-dynamic";
 
-/** The cancel link from the recovery email. Opening it is enough: stopping a recovery is always safe. */
+/** The cancel link from the recovery email. */
 export default async function CancelRecoveryPage({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
   const { t } = await searchParams;
-  const cancelled = await cancelEmailRecovery(t);
   return (
     <div className="ui-narrow">
-      <h1 className="t-title">{cancelled ? "Recovery cancelled" : "Nothing to cancel"}</h1>
-      <p>
-        {cancelled
-          ? "Nothing changed on your account. Anyone who knows your email can ask for a recovery, so a request alone doesn’t mean someone got in."
-          : "This link isn’t valid, or the recovery already finished."}
-      </p>
+      <CancelRecovery token={t ?? ""} />
       <Link href="/sign-in" className="t-sm">Back to sign in</Link>
     </div>
   );

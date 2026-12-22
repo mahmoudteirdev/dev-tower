@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     if (mine.length === 1) throw new SecurityGateError("That's your last Passkey. Add another before removing it.", 409, "LAST_PASSKEY");
     await prisma.passkey.delete({ where: { id: target.id } });
     await securityEvent(user.id, session.id, "PASSKEY_REMOVED", "passkey.remove");
-    securityEmail(user.email, `Passkey "${target.name ?? "Passkey"}" was removed from your account`);
+    securityEmail(user.email, "A Passkey was removed", `The Passkey "${target.name || "Passkey"}" was removed from your Dev Tower account and no longer works. If that wasn't you, sign in and check Settings › Security.`);
     return NextResponse.json({ removed: true });
   } catch (err) {
     return securityErrorResponse(err);

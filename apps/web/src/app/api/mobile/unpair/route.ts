@@ -10,7 +10,7 @@ export async function POST(request: Request) {
     const { token, user } = await requireMobile(request);
     await prisma.deviceToken.update({ where: { id: token.id }, data: { revokedAt: new Date(), pushToken: null } });
     await securityEvent(user.id, null, "DEVICE_REVOKED", "device.unpair");
-    securityEmail(user.email, `${token.label} was unpaired from your account. If that wasn't you, check Settings › Security`);
+    securityEmail(user.email, "A phone was unpaired", `${token.label} was unpaired from your Dev Tower account. If that wasn't you, sign in and check Settings › Security.`);
     return NextResponse.json({ unpaired: true });
   } catch (err) {
     return securityErrorResponse(err);

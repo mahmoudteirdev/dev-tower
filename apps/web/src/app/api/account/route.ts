@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { DELETE_GRACE_DAYS, deletePhrase } from "@/lib/account";
 import prisma from "@/lib/db";
+import { securityEmail } from "@/lib/devices";
 import { requireEnforcedSecurity, SecurityGateError, securityErrorResponse } from "@/lib/security-gate";
 import { requireStepUp } from "@/lib/step-up";
 
@@ -36,9 +37,7 @@ export async function POST(request: Request) {
           prisma.session.deleteMany({ where: { userId: user.id, id: { not: session.id } } }),
           prisma.deviceToken.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: now } }),
         ]);
-        if (process.env.NODE_ENV !== "production") {
-          console.info(`[dev-tower] Email to ${user.email}: your account will be erased on ${deleteAt.toISOString().slice(0, 10)}; sign in to cancel (dev only)`);
-        }
+        securityEmail(user.email, `Your account will be erased on ${deleteAt.toISOString().slice(0, 10)}`, "You asked to delete your Dev Tower account. To keep it, sign in before that day and cancel in Settings › Account.");
         return NextResponse.json({ deleteAt });
       }
       case "cancel-delete":

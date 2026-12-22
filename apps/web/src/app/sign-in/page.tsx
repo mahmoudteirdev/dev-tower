@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { PlainFrame } from "@/components/StatusPage";
 import { getAccess } from "@/lib/access";
+import { emailMode } from "@/lib/email";
 import { safeNext } from "@/lib/safe-next";
 import { SignInClient } from "./SignInClient";
 
@@ -17,6 +18,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         // Passkey done, TOTP still due: the session exists but is below AAL2.
         needTotp={access?.gate.code === "STEP_UP_REQUIRED"}
         email={access?.user.email}
+        emailLogged={emailMode() === "log"}
       />
     </PlainFrame>
   );

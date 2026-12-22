@@ -31,7 +31,7 @@ export async function POST(request: Request) {
       name = target.kind === "CLI" ? `dt CLI · ${target.label}` : target.label;
     }
     await securityEvent(user.id, session.id, "DEVICE_REVOKED", `device.revoke.${body.kind}`);
-    securityEmail(user.email, `${name} was signed out of your account. If that wasn't you, check Settings › Security`);
+    securityEmail(user.email, "A device was signed out", `${name} was signed out of your Dev Tower account. If that wasn't you, sign in and check Settings › Security.`);
     return NextResponse.json({ revoked: true });
   } catch (err) {
     return securityErrorResponse(err);
