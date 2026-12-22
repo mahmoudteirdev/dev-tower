@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/PageHeader";
+import { plural } from "@/components/project-issues";
 import { requireAccess } from "@/lib/access";
 import prisma from "@/lib/db";
 import { seatsUsed } from "@/lib/members";
@@ -27,32 +28,40 @@ export default async function BillingPage() {
   ]);
   const passed = drills.filter((d) => d.status === "PASSED").length;
 
+  const daysLeft = b.trialEndsAt ? Math.max(1, Math.ceil((b.trialEndsAt.getTime() - now.getTime()) / DAY_MS)) : 0;
+  const renews = b.renewsAt ? day(b.renewsAt) : null;
+  const monthly = (PLANS[b.plan].priceCents + b.extraSeats * SEAT_CENTS) / 100;
+  const title = b.status === "TRIAL" ? `Your ${b.name} trial ends in ${plural(daysLeft, "day")}`
+    : b.pendingPlan ? `You move to ${PLANS[b.pendingPlan].name} on ${renews}`
+    : b.plan === "HOBBY" ? "You’re on Hobby, free"
+    : `You’re on ${b.name}, $${monthly} a month`;
+  const subtitle = b.status === "TRIAL" ? `On ${day(b.trialEndsAt!)} you move to Hobby: nothing is deleted, and projects over the limit become read-only. Cards can’t be added until a payment provider is connected.`
+    : b.pendingPlan ? "Nothing is deleted. Projects over the new limit become read-only."
+    : b.plan === "HOBBY" ? undefined
+    : `Renews ${renews}. Nothing is charged: no payment provider is connected yet.${b.extraSeats ? ` Includes ${plural(b.extraSeats, "extra seat")}.` : ""}`;
+
   return (
     <>
-      <PageHeader title="Settings" subtitle="Your plan, what you use, and every invoice. Security features are on every plan." />
       <SettingsTabs active="billing" />
+      <PageHeader title={title} subtitle={subtitle} />
       <BillingView
         plan={{
           id: b.plan,
           name: b.name,
           status: b.status,
-          trialDaysLeft: b.trialEndsAt ? Math.max(1, Math.ceil((b.trialEndsAt.getTime() - now.getTime()) / DAY_MS)) : null,
-          trialEnds: b.trialEndsAt ? day(b.trialEndsAt) : null,
           trialUsed: b.trialUsed,
-          renews: b.renewsAt ? day(b.renewsAt) : null,
-          pending: b.pendingPlan ? PLANS[b.pendingPlan].name : null,
-          extraSeats: b.extraSeats,
+          renews,
+          pending: !!b.pendingPlan,
         }}
         plans={PLAN_ORDER.map((id) => ({
           id,
           name: PLANS[id].name,
           price: PLANS[id].priceCents / 100,
-          lines: [
+          includes: [
             PLANS[id].projects ? `${PLANS[id].projects} projects` : "Unlimited projects",
-            PLANS[id].clientWorkspaces ? "A workspace per client" : "Personal workspace only",
-            `${PLANS[id].seats} ${PLANS[id].seats === 1 ? "seat" : "seats"}${id === "STUDIO" ? ` · $${SEAT_CENTS / 100} per extra seat` : ""}`,
-            PLANS[id].drills === "none" ? "Restore drills when you run them" : `${PLANS[id].drills[0]!.toUpperCase()}${PLANS[id].drills.slice(1)} restore drills`,
-          ],
+            PLANS[id].clientWorkspaces ? "a workspace per client" : "personal workspace only",
+            `${plural(PLANS[id].seats, "seat")}${id === "STUDIO" ? `, then $${SEAT_CENTS / 100} per extra seat` : ""}`,
+          ].join(", "),
         }))}
         usage={{
           seats: { used: seats, total: b.seats },

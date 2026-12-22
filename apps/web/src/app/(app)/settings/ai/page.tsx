@@ -21,10 +21,11 @@ export default async function AiProvidersPage() {
     loadAiProviders(user.id),
     prisma.aiRequest.aggregate({ where: { userId: user.id, createdAt: { gte: since } }, _count: true, _sum: { redacted: true } }),
   ]);
+  const inUse = providers.find((p) => p.isDefault);
   return (
     <>
-      <PageHeader title="Settings" subtitle="Bring your own model keys. Every request passes the Secret Redactor first." />
       <SettingsTabs active="ai" />
+      <PageHeader title={inUse ? `Copilot uses ${inUse.name}` : "Copilot needs a model key"} subtitle="Keys are encrypted in your vault and never shown again." />
       <AiProvidersView
         providers={providers}
         requests={stats._count}

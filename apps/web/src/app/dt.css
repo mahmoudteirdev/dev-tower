@@ -396,15 +396,19 @@ dialog.ui-cmdk[open] { display: flex; }
 .strip.is-warn { background: var(--warn-soft); }
 .strip.is-danger-soft { background: var(--danger-soft); }
 .strip.is-danger { background: var(--danger); }
-.is-strips tr.is-danger, :is(.strip, .is-strips tr).is-danger :is(a, .dt-badge, .c-muted, .c-danger, .c-warn, .t-code, .t-codesm), .strip.is-danger { color: var(--on-danger); }
+.is-strips tr.is-danger, :is(.strip, .is-strips tr).is-danger :is(a, .dt-badge, .c-muted, .c-danger, .c-warn, .t-code, .t-codesm, .ui-dl dt), .strip.is-danger { color: var(--on-danger); }
 :is(.strip, .is-strips) .dt-code { background: transparent; color: inherit; padding: 0; overflow-wrap: anywhere; }
 :is(.strip, .is-strips tr).is-danger .dt-btn { border-color: currentColor; color: inherit; background: transparent; }
 :is(.strip, .is-strips tr).is-danger :focus-visible { outline-color: var(--on-danger); }
 .strip-end { justify-self: end; }
+/* A form or a question opened inside a strip, under its cells. */
+.strip-full { grid-column: 1 / -1; }
 
 /* A table laid out as strips: same look, still a real table. */
 .ui-table.is-strips { border-collapse: separate; border-spacing: 0 4px; font-size: 14px; }
 .ui-table.is-strips th { padding: 0 var(--space-4) var(--space-1); }
+.ui-table.is-strips tbody th { padding: var(--space-2) var(--space-4); font-size: 14px; color: var(--ink); background: var(--surface); border-radius: var(--radius-sm) 0 0 var(--radius-sm); white-space: normal; }
+.ui-cell-end { justify-content: flex-end; }
 .ui-table.is-strips td { border: 0; height: 48px; box-sizing: border-box; padding: var(--space-2) var(--space-4); background: var(--surface); }
 .ui-table.is-strips td:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); } .ui-table.is-strips td:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 .ui-table.is-strips tbody tr { background: none; }
@@ -429,6 +433,8 @@ dialog.ui-cmdk[open] { display: flex; }
   .strip { grid-template-columns: var(--cols-narrow, minmax(0, 1fr) auto); }
   .strip-name { grid-column: 1 / -1; }
   .strip-end { justify-self: start; }
+  /* A borderless button lines up with the text above it. */
+  .strip:not(.is-danger) > .strip-end > .dt-btn-ghost:first-child { margin-left: calc(-1 * var(--space-3)); }
   .strip[class*=" is-"], .ui-table.is-strips tr[class] { transform: translateX(-12px); }
   .ui-scroll:has(> .is-strips) { padding-left: 12px; }
 }
@@ -449,7 +455,10 @@ dialog.ui-cmdk[open] { display: flex; }
   .ui-table.is-strips tbody tr.is-danger-soft { background: var(--danger-soft); }
   .ui-table.is-strips tbody tr.is-danger { background: var(--danger); }
   .ui-table.is-strips tbody tr td, .ui-table.is-strips tbody tr:not([class]):hover td { height: auto; padding: 0; background: none; font-size: 13px; }
-  .ui-table.is-strips td:is(:first-child, :last-child) { grid-column: 1 / -1; }
+  .ui-table.is-strips td:is(:first-child, :last-child), .ui-table.is-strips tbody th { grid-column: 1 / -1; }
+  .ui-table.is-strips tbody th ~ td:last-child { grid-column: auto; }
+  .ui-table.is-strips tbody th { padding: 0; background: none; font-weight: 600; }
+  .ui-cell-end { justify-content: flex-start; }
   .ui-table.is-strips .ui-cell-link { max-width: 100%; }
   .ui-table.is-strips td[data-label]::before { content: attr(data-label) ": "; }
 }

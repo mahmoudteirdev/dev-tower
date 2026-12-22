@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/PageHeader";
+import { plural } from "@/components/project-issues";
 import { requireWorkspace } from "@/lib/access";
 import prisma from "@/lib/db";
 import { atLeast, loadMemberships, ROLE_NAMES, seatsUsed, type Role } from "@/lib/members";
@@ -40,8 +41,8 @@ export default async function TeamPage() {
     return {
       id: m.workspaceId,
       name: m.workspace.name,
-      meta: `${c?.projects ?? 0} ${c?.projects === 1 ? "project" : "projects"} · ${people === 1 ? "just you" : `${people} people`}`,
-      kind: m.workspace.ownerId === user.id ? (m.workspace.kind === "PERSONAL" ? "YOURS" : "CLIENT") : ROLE_NAMES[m.role as Role].toUpperCase(),
+      meta: `${plural(c?.projects ?? 0, "project")}, ${people === 1 ? "just you" : `${people} people`}`,
+      role: ROLE_NAMES[m.role as Role],
       selected: m.workspaceId === workspace.id,
     };
   });
@@ -55,7 +56,6 @@ export default async function TeamPage() {
         name: m.userId === user.id ? `${m.user.name} (you)` : m.user.name,
         email: m.user.email,
         role: m.role as Role,
-        security: "Passkey + 2FA",
         seen: m.userId === user.id ? "now" : seen ? formatWhen(seen, now) : "—",
         pending: false,
       };
@@ -68,8 +68,7 @@ export default async function TeamPage() {
         name: i.email,
         email: `Invited ${formatWhen(i.createdAt, now)}`,
         role: i.role as Role,
-        security: `Invite pending · ${days} ${days === 1 ? "day" : "days"} left`,
-        seen: "—",
+        seen: `Not joined, ${plural(days, "day")} left`,
         pending: true,
       };
     }),
@@ -78,8 +77,11 @@ export default async function TeamPage() {
   const ownerPlan = billingState(workspace.owner);
   return (
     <>
-      <PageHeader title="Settings" subtitle="Workspaces keep each client's projects, vault and backups apart. Members see only the workspaces you add them to." />
       <SettingsTabs active="team" />
+      <PageHeader
+        title={`${plural(members.length, "person", "people")} in ${workspace.name}`}
+        subtitle={invites.length > 0 ? `${plural(invites.length, "invite")} waiting` : undefined}
+      />
       <TeamView
         workspaces={workspaces}
         current={{ name: workspace.name, readOnly: workspace.readOnly }}

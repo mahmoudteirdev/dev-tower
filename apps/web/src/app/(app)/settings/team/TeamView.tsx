@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { StepUpDialog, stepUpRequest, type StepUpProof } from "@/components/StepUpDialog";
-import { Alert, Badge, Button, Dialog, Field, Panel, type BadgeTone } from "@/components/ui";
+import { Alert, Button, Dialog, Field, Strip, StripList } from "@/components/ui";
 
 type Role = "OWNER" | "ADMIN" | "DEVELOPER" | "VIEWER";
 
@@ -12,7 +12,7 @@ export interface WorkspaceCard {
   id: string;
   name: string;
   meta: string;
-  kind: string;
+  role: string;
   selected: boolean;
 }
 
@@ -22,19 +22,18 @@ export interface MemberRow {
   name: string;
   email: string;
   role: Role;
-  security: string;
   seen: string;
   pending: boolean;
 }
 
 const ROLE_NAMES: Record<Role, string> = { OWNER: "Owner", ADMIN: "Admin", DEVELOPER: "Developer", VIEWER: "Client viewer" };
-const ROLE_TONE: Record<Role, BadgeTone> = { OWNER: "beacon", ADMIN: "vault", DEVELOPER: "neutral", VIEWER: "plain" };
 const INVITE_ROLES: { id: Exclude<Role, "OWNER">; help: string }[] = [
   { id: "ADMIN", help: "Everything except billing and deleting the workspace." },
-  { id: "DEVELOPER", help: "Works on projects. Reveals and restores need their own step-up." },
+  { id: "DEVELOPER", help: "Works on projects. Verifies before each reveal or restore." },
   { id: "VIEWER", help: "Sees status and proof reports. Never sees key names or values. No seat used." },
 ];
 
+const ROLES: Role[] = ["OWNER", "ADMIN", "DEVELOPER", "VIEWER"];
 type Can = "yes" | "no" | "step-up";
 const MATRIX: [string, Can[]][] = [
   ["See status, map and alerts", ["yes", "yes", "yes", "yes"]],
@@ -47,8 +46,11 @@ const MATRIX: [string, Can[]][] = [
   ["Billing", ["yes", "no", "no", "no"]],
 ];
 
-const initials = (s: string) =>
-  s.replace(/\(you\)/, "").trim().split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
+const CAN: Record<Can, { className?: string; label: string }> = {
+  yes: { label: "Yes" },
+  "step-up": { label: "Verifies first" },
+  no: { className: "c-muted", label: "No" },
+};
 const validEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
 
 export function TeamView({
@@ -126,149 +128,123 @@ export function TeamView({
   return (
     <>
       {error && <Alert tone="danger" title={error} />}
-      <div aria-live="polite">{announce && <Alert tone="ok" title={announce} />}</div>
-
-      <Panel
-        title="Workspaces"
-        actions={
-          canCreateClient ? (
-            <Button size="sm" onClick={() => setCreating(true)}>New client workspace</Button>
-          ) : (
-            <Link className="dt-btn dt-btn-sm" href="/settings/billing" title="Client workspaces come with Studio">New client workspace · Studio</Link>
-          )
-        }
-      >
-        <div className="ui-row ui-wrap" style={{ gap: 12, padding: 16 }}>
-          {workspaces.map((w) => (
-            <button
-              key={w.id}
-              type="button"
-              aria-pressed={w.selected}
-              onClick={() => !w.selected && pick(w.id)}
-              className="ui-row"
-              style={{
-                gap: 12,
-                padding: "12px 14px",
-                minWidth: 220,
-                textAlign: "left",
-                borderRadius: 8,
-                border: `1px solid ${w.selected ? "var(--beacon)" : "var(--line)"}`,
-                background: w.selected ? "var(--beacon-soft)" : "transparent",
-                color: "inherit",
-                cursor: w.selected ? "default" : "pointer",
-              }}
-            >
-              <span className="ui-switcher-mark" aria-hidden>{w.name.charAt(0).toUpperCase()}</span>
-              <span className="ui-col" style={{ gap: 2, flex: 1 }}>
-                <span className="t-sub">{w.name}</span>
-                <span className="t-sm c-muted">{w.meta}</span>
-              </span>
-              <Badge tone="plain">{w.kind}</Badge>
-            </button>
-          ))}
-        </div>
-        <p className="t-sm c-muted" style={{ margin: 0, padding: "0 16px 16px" }}>
-          Picking a workspace shows its projects everywhere in Dev Tower. Moving a project between workspaces needs step-up.
-        </p>
-      </Panel>
+      <div aria-live="polite" style={{ display: "contents" }}>{announce && <Alert tone="ok" title={announce} />}</div>
 
       {current.readOnly && <Alert tone="warn" title="This workspace is read-only" body={current.readOnly} />}
-      {/* A one-seat plan is always "full"; that's normal, not worth a warning. */}
-      {canManage && full && seats.total > 1 && (
-        <Alert
-          tone="warn"
-          title={`All ${seats.total} seats are in use`}
-          body="Add a seat for $8 a month, or remove someone first. Client viewers don't use a seat."
-          action={seats.ownerIsMe && seats.ownerOnStudio ? <Button size="sm" onClick={addSeat}>Add a seat</Button> : undefined}
-        />
-      )}
 
-      <Panel
-        title={`Members · ${current.name}`}
-        actions={
-          <span className="ui-row" style={{ gap: 12 }}>
-            <span className="t-codesm c-muted">{seats.used} of {seats.total} {seats.total === 1 ? "seat" : "seats"}</span>
-            {canManage && (
-              <Button size="sm" variant={full ? "default" : "primary"} onClick={openInvite}>
-                {full ? "Invite client viewer" : "Invite"}
-              </Button>
-            )}
-          </span>
-        }
-      >
-        <table className="ui-table">
-          <thead>
-            <tr>
-              <th>Person</th>
-              <th>Role</th>
-              <th>Security</th>
-              <th>Last active</th>
-              <th><span className="ui-sr-only">Actions</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {members.map((m) => (
-              <tr key={m.id}>
-                <td>
-                  <span className="ui-row" style={{ gap: 10 }}>
-                    <span className="ui-avatar" aria-hidden>{initials(m.name)}</span>
-                    <span className="ui-col" style={{ gap: 0 }}>
-                      <span className="t-sub">{m.name}</span>
+      <section className="ui-col" style={{ gap: 12 }}>
+        <div className="ui-row ui-wrap" style={{ gap: "8px 16px" }}>
+          <h2 className="t-heading">Members</h2>
+          <span className="c-muted" style={{ marginRight: "auto" }}>{seats.used} of {seats.total} {seats.total === 1 ? "seat" : "seats"} used</span>
+          {canManage && full && seats.ownerIsMe && seats.ownerOnStudio && <Button size="sm" onClick={addSeat}>Add a seat for $8 a month</Button>}
+          {canManage && (
+            <Button size="sm" variant="primary" onClick={openInvite}>
+              {full ? "Invite client viewer" : "Invite"}
+            </Button>
+          )}
+        </div>
+        {/* A one-seat plan is always "full"; that's normal, not worth a warning. */}
+        {canManage && full && seats.total > 1 && (
+          <p className="c-warn" style={{ margin: 0 }}>Every seat is taken. {seats.ownerOnStudio ? "Add one or remove" : "Remove"} someone to invite an admin or developer. Client viewers don&apos;t use a seat.</p>
+        )}
+        <div className="ui-scroll">
+          <table className="ui-table is-strips" role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader">Person</th>
+                <th role="columnheader">Role</th>
+                <th role="columnheader">Last active</th>
+                <th role="columnheader"><span className="ui-sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {members.map((m) => (
+                <tr role="row" key={m.id}>
+                  <td role="cell">
+                    <span className="ui-col" style={{ gap: 0, overflowWrap: "anywhere" }}>
+                      <span className="strip-name">{m.name}</span>
                       <span className="t-sm c-muted">{m.email}</span>
                     </span>
-                  </span>
-                </td>
-                <td><Badge tone={ROLE_TONE[m.role]}>{ROLE_NAMES[m.role]}</Badge></td>
-                <td className={m.pending ? "t-sm c-warn" : "t-sm c-muted"}>{m.security}</td>
-                <td className="t-codesm c-muted">{m.seen}</td>
-                <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
-                  {canManage && m.role !== "OWNER" && (
-                    confirming === m.id ? (
-                      <span className="ui-row" style={{ justifyContent: "flex-end" }}>
-                        <Button size="sm" variant="ghost" onClick={() => setConfirming(null)}>Keep</Button>
-                        <Button size="sm" variant="danger" onClick={() => remove(m)}>{m.kind === "invite" ? "Cancel invite" : "Remove"}</Button>
-                      </span>
-                    ) : (
-                      <Button size="sm" variant="ghost" onClick={() => setConfirming(m.id)} aria-label={`${m.kind === "invite" ? "Cancel invite for" : "Remove"} ${m.name}`}>
-                        {m.kind === "invite" ? "Cancel invite" : "Remove"}
-                      </Button>
-                    )
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="t-sm c-muted" style={{ margin: 0, padding: "12px 16px" }}>
-          Removing someone signs them out of this workspace now. Nothing to verify: taking access away is always one click.
-        </p>
-      </Panel>
-
-      <Panel title="What each role can do">
-        <table className="ui-table">
-          <thead>
-            <tr>
-              <th>Can</th>
-              {(["OWNER", "ADMIN", "DEVELOPER", "VIEWER"] as Role[]).map((r) => <th key={r}>{ROLE_NAMES[r]}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {MATRIX.map(([what, cells]) => (
-              <tr key={what}>
-                <td className="t-sm">{what}</td>
-                {cells.map((c, i) => (
-                  <td key={i} className={c === "yes" ? "t-sm c-ok" : c === "no" ? "t-sm c-subtle" : "t-codesm c-vault"}>
-                    {c === "yes" ? <><span aria-hidden>✓</span><span className="ui-sr-only">Yes</span></> : c === "no" ? <><span aria-hidden>—</span><span className="ui-sr-only">No</span></> : <>step-up<span className="ui-sr-only">: yes, with step-up</span></>}
                   </td>
-                ))}
+                  <td role="cell" data-label="Role">{ROLE_NAMES[m.role]}</td>
+                  {confirming === m.id ? (
+                    <td role="cell">{m.kind === "invite" ? "The link stops working." : "They lose this workspace now."}</td>
+                  ) : (
+                    <td role="cell" className={m.pending ? "c-warn" : undefined} data-label={m.pending ? "Invite" : "Last active"}>{m.seen}</td>
+                  )}
+                  <td role="cell">
+                    {canManage && m.role !== "OWNER" && (
+                      <span className="ui-row ui-wrap ui-cell-end">
+                        {confirming === m.id ? (
+                          <>
+                            <Button size="sm" onClick={() => setConfirming(null)}>Keep</Button>
+                            <Button size="sm" variant="danger" onClick={() => remove(m)}>{m.kind === "invite" ? "Cancel invite" : "Remove"}</Button>
+                          </>
+                        ) : (
+                          <Button size="sm" variant="ghost" onClick={() => setConfirming(m.id)} aria-label={`${m.kind === "invite" ? "Cancel invite for" : "Remove"} ${m.name}`}>
+                            {m.kind === "invite" ? "Cancel invite" : "Remove"}
+                          </Button>
+                        )}
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="ui-col" style={{ gap: 12 }}>
+        <div className="ui-row ui-wrap" style={{ justifyContent: "space-between" }}>
+          <h2 className="t-heading">Your workspaces</h2>
+          {canCreateClient ? (
+            <Button size="sm" onClick={() => setCreating(true)}>New client workspace</Button>
+          ) : (
+            <Link className="dt-btn dt-btn-sm" href="/settings/billing">Client workspaces need Studio</Link>
+          )}
+        </div>
+        <p style={{ margin: 0 }}>Each keeps its own projects, vault and backups. Members see only the workspaces you add them to.</p>
+        <StripList label="Your workspaces" columns="minmax(0, 1fr) minmax(0, 1fr) 120px 120px" narrow="minmax(0, 1fr) auto">
+          {workspaces.map((w) => (
+            <Strip key={w.id}>
+              <span className="strip-name">{w.name}</span>
+              <span>{w.meta}</span>
+              <span>{w.role}</span>
+              <span className="strip-end">
+                {w.selected ? <span className="c-ok">Open now</span> : <Button size="sm" onClick={() => pick(w.id)} aria-label={`Open ${w.name}`}>Open</Button>}
+              </span>
+            </Strip>
+          ))}
+        </StripList>
+      </section>
+
+      <section className="ui-col" style={{ gap: 12 }}>
+        <h2 className="t-heading">What each role can do</h2>
+        <div className="ui-scroll">
+          <table className="ui-table is-strips" role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader"><span className="ui-sr-only">Action</span></th>
+                {ROLES.map((r) => <th role="columnheader" key={r}>{ROLE_NAMES[r]}</th>)}
               </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="t-sm c-muted" style={{ margin: 0, padding: "12px 16px" }}>
-          &ldquo;Step-up&rdquo; means that person proves it&apos;s them with their own Passkey or 2FA each time. Everyone needs both before they see anything.
+            </thead>
+            <tbody role="rowgroup">
+              {MATRIX.map(([what, cells]) => (
+                <tr role="row" key={what}>
+                  <th role="rowheader" scope="row">{what}</th>
+                  {cells.map((c, i) => (
+                    <td role="cell" key={ROLES[i]} className={CAN[c].className} data-label={ROLE_NAMES[ROLES[i]!]}>{CAN[c].label}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="t-sm c-muted" style={{ margin: 0 }}>
+          &ldquo;Verifies first&rdquo; means they prove it&apos;s them with their own Passkey or 6-digit code each time.
         </p>
-      </Panel>
+      </section>
 
       <Dialog
         open={creating}
@@ -290,8 +266,8 @@ export function TeamView({
       >
         <div className="ui-col" style={{ gap: 12 }}>
           <Field label="Email" type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <span className="t-sm c-muted" id="invite-role">Role</span>
-          <div role="radiogroup" aria-labelledby="invite-role" className="ui-row ui-wrap" style={{ gap: 6 }}>
+          <span className="t-label" id="invite-role">Role</span>
+          <div role="radiogroup" aria-labelledby="invite-role" className="ui-col" style={{ gap: 4 }}>
             {INVITE_ROLES.map((r) => {
               const blocked = full && r.id !== "VIEWER";
               return (
@@ -301,19 +277,17 @@ export function TeamView({
                   role="radio"
                   aria-checked={role === r.id}
                   disabled={blocked}
-                  title={blocked ? "No seat free" : undefined}
-                  className="dt-btn dt-btn-sm"
-                  style={role === r.id ? { borderColor: "var(--beacon)", background: "var(--beacon-soft)" } : undefined}
+                  className={role === r.id ? "ui-option is-on" : "ui-option"}
                   onClick={() => setRole(r.id)}
                 >
-                  {ROLE_NAMES[r.id]}
+                  <span className="t-sub">{ROLE_NAMES[r.id]}</span>
+                  <span className="t-sm c-muted">{blocked ? "No seat free." : r.help}</span>
                 </button>
               );
             })}
           </div>
-          <p className="t-sm c-muted" style={{ margin: 0 }}>{INVITE_ROLES.find((r) => r.id === role)!.help}</p>
           <p className="t-sm c-muted" style={{ margin: 0 }}>
-            They set up a Passkey and 2FA before they can open anything. Adding access asks for your step-up. The invite link works for 7 days.
+            They set up a Passkey and 2FA before they can open anything. The invite link works for 7 days.
           </p>
         </div>
       </Dialog>

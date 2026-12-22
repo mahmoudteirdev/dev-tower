@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/PageHeader";
-import { Alert, Panel } from "@/components/ui";
+import { plural } from "@/components/project-issues";
+import { Alert } from "@/components/ui";
 import { requireWorkspace } from "@/lib/access";
 import prisma from "@/lib/db";
 import { formatBytes } from "@/lib/format";
@@ -40,27 +41,30 @@ export default async function StoragePage({ searchParams }: { searchParams: Prom
   ]);
   const passed = drills.filter((d) => d.status === "PASSED").length;
   const result = google ? GOOGLE[google] : undefined;
-  const { expiredAt } = view.drive;
   const card = (c: typeof view.s3) => ({
     state: c.state, bucket: c.bucket, region: c.region, endpoint: c.endpoint, accessKey: c.accessKey, email: c.email, testError: c.testError,
-    stored: `${c.snapshots} ${c.snapshots === 1 ? "snapshot" : "snapshots"} · ${formatBytes(c.bytes)}`,
+    stored: `${plural(c.snapshots, "snapshot")}, ${formatBytes(c.bytes)}`,
     tested: c.testedAt && formatWhen(c.testedAt, now),
+    ended: c.expiredAt && formatWhen(c.expiredAt, now),
   });
-  const others = view.s3.state === "CONNECTED";
+  const mine = [
+    view.s3.state === "CONNECTED" && (view.s3.endpoint ? "S3-compatible bucket" : "S3 bucket"),
+    view.drive.state === "CONNECTED" && "Google Drive",
+  ].filter(Boolean);
+  const onServer = view.server.map((name) => (name === "Local folder" ? "local folder" : name));
+  const server = !view.own && onServer.length > 0;
+  const title = mine.length ? `Backups go to your ${mine.join(" and ")}` : server ? `Backups go to this server’s ${onServer.join(" and ")}` : "Backups have nowhere to go";
+  const subtitle = server ? "Whoever runs this server controls it. Connect your own and new backups go only there."
+    : mine.length ? undefined
+    : view.own ? "Reconnect Google Drive or connect S3." : "Connect S3 or Google Drive.";
 
   return (
     <>
-      <PageHeader title="Settings" />
       <SettingsTabs active="storage" />
-      {result && <Alert tone={result.tone} title={result.title} body={result.body} />}
-      {expiredAt && (
-        <Alert
-          tone="danger"
-          title={`Google Drive access ended ${formatWhen(expiredAt, now)}`}
-          body={`New backups don’t reach it until you reconnect.${others ? " S3 keeps working." : " There’s no other storage connected."}`}
-        />
-      )}
-      {!kit?.confirmedAt && (
+      <PageHeader title={title} subtitle={subtitle} />
+      {result ? (
+        <Alert tone={result.tone} title={result.title} body={result.body} />
+      ) : !kit?.confirmedAt && (
         <Alert
           tone="vault"
           title="Save your Recovery Kit"
@@ -72,26 +76,26 @@ export default async function StoragePage({ searchParams }: { searchParams: Prom
       <StorageCards
         hasKit={!!kit?.confirmedAt}
         canEdit={atLeast(workspace.role, "ADMIN")}
-        own={view.own}
-        server={view.server}
+        server={onServer}
         googleReady={view.googleReady}
         s3={card(view.s3)}
         drive={card(view.drive)}
       />
 
-      <Panel title="Schedule and retention">
-        <dl className="ui-dl" style={{ padding: 16 }}>
+      <section className="ui-col" style={{ gap: 12 }}>
+        <h2 className="t-heading">Schedule and retention</h2>
+        <dl className="ui-dl t-body">
           <dt>Schedule</dt>
           <dd>None. Backups run when you start them.</dd>
           <dt>Keep</dt>
           <dd>Everything. Dev Tower never deletes old backups.</dd>
           <dt>Restore drills</dt>
           <dd>
-            When you start them
-            {drills.length > 0 && <> · <span className={passed === drills.length ? "c-ok" : "c-danger"}>{passed} / {drills.length} passed</span> in 30 days</>}
+            They run when you start them.
+            {drills.length > 0 && <> <span className={passed === drills.length ? "c-ok" : "c-danger"}>{passed} of {drills.length} passed</span> in the last 30 days.</>}
           </dd>
         </dl>
-      </Panel>
+      </section>
     </>
   );
 }

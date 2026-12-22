@@ -16,8 +16,8 @@ export default async function AccountPage() {
   ]);
   return (
     <>
-      <PageHeader title="Settings" subtitle="Your account, your data, and how to leave with all of it." />
       <SettingsTabs active="account" />
+      <PageHeader title={`Signed in as ${me.name}`} />
       <AccountView
         name={me.name}
         email={me.email}
