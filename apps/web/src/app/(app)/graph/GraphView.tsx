@@ -1,10 +1,11 @@
 "use client";
 
-import { AppWindow, Database, Globe, X } from "@phosphor-icons/react/dist/ssr";
+import { X } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Badge, Button, IconButton } from "@/components/ui";
+import { PageHeader } from "@/components/PageHeader";
+import { Alert, Button, IconButton } from "@/components/ui";
 
 export interface GraphRow {
   name: string;
@@ -20,7 +21,6 @@ export interface GraphRow {
 export interface GraphDb {
   host: string;
   name: string;
-  kind: string;
   provider: string;
   projects: { name: string; slug: string }[];
   keys: string[];
@@ -31,7 +31,7 @@ export interface GraphDb {
 
 const FILTERS = ["All", "Issues only"] as const;
 
-/** Project → hosting → databases → services; click a database to trace it. */
+/** One strip per project, wired project → hosting → databases → services; click a database to trace it. */
 export function GraphView({ rows, dbs, initial }: { rows: GraphRow[]; dbs: Record<string, GraphDb>; initial: string | null }) {
   const router = useRouter();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
@@ -64,7 +64,7 @@ export function GraphView({ rows, dbs, initial }: { rows: GraphRow[]; dbs: Recor
     setSel(null);
     // The opener may have been re-rendered (e.g. after Mark intentional); fall back to the node.
     if (opener.current?.isConnected) opener.current.focus();
-    else document.querySelector<HTMLElement>(`button.dt-node[data-host="${CSS.escape(host ?? "")}"]`)?.focus();
+    else document.querySelector<HTMLElement>(`button[data-host="${CSS.escape(host ?? "")}"]`)?.focus();
   }
 
   async function mark(intentional: boolean) {
@@ -82,87 +82,79 @@ export function GraphView({ rows, dbs, initial }: { rows: GraphRow[]; dbs: Recor
 
   return (
     <>
-      <div className="ui-row ui-wrap" style={{ justifyContent: "space-between", gap: 16 }}>
-        <div className="ui-col" style={{ gap: 2 }}>
-          <h1 className="t-title">Dependency graph</h1>
-          <span className="t-sm c-muted">Project → Hosting → Database → Service · click a database to trace it</span>
-        </div>
-        <div className="ui-row" role="group" aria-label="Filter graph">
-          {FILTERS.map((f) => (
-            <button key={f} type="button" className={filter === f ? "ui-chip is-on" : "ui-chip"} aria-pressed={filter === f} onClick={() => setFilter(f)}>
-              {f}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {shared.map((d) => (
-        <Alert
-          key={d.host}
-          tone="danger"
-          title={<>Shared host · <code className="dt-code">{d.host}</code></>}
-          body={`${d.projects.length} projects use the same database. A migration in one can break the others.`}
-          action={<Button size="sm" onClick={(e) => pick(d.host, e.currentTarget)}>Trace</Button>}
-        />
-      ))}
+      <PageHeader
+        title={
+          !rows.length ? "Nothing mapped yet"
+          : shared.length === 1 ? `${shared[0]!.projects.length} projects share one database`
+          : shared.length ? `${shared.length} databases are used by more than one project`
+          : "No database is shared by accident"
+        }
+        subtitle={
+          rows.length > 0 && <>{shared.length > 0 && "A migration in one project can break the others. "}Pick a database to trace who uses it.</>
+        }
+        actions={rows.length > 0 &&
+          <div className="ui-row" role="group" aria-label="Filter graph">
+            {FILTERS.map((f) => (
+              <button key={f} type="button" className={filter === f ? "ui-chip is-on" : "ui-chip"} aria-pressed={filter === f} onClick={() => setFilter(f)}>
+                {f}
+              </button>
+            ))}
+          </div>
+        }
+      />
 
       {rows.length === 0 ? (
-        <p className="t-sm c-muted">No projects yet. Run dt scan in a project folder to map its hosting, databases and services.</p>
+        <p className="t-body" style={{ margin: 0 }}>Run <code className="dt-code">dt scan</code> in a project folder to map its hosting, databases and services.</p>
       ) : shown.length === 0 ? (
-        <p className="t-sm c-muted">No issues: no leaks and no shared hosts.</p>
+        <p className="t-body" style={{ margin: 0 }}>No issues: no leaks and no shared hosts.</p>
       ) : (
-        <section className="ui-sunken ui-scroll" style={{ padding: 16 }} aria-label="Dependency graph">
-          <div className="dt-graph-row" aria-hidden>
-            <span className="t-label c-muted">PROJECT</span>
-            <span />
-            <span className="t-label c-muted">HOSTING</span>
-            <span />
-            <span className="t-label c-muted">DATABASES</span>
-            <span />
-            <span className="t-label c-muted">SERVICES</span>
+        <section aria-label="Dependency graph">
+          <div className="dt-wires-head c-muted t-sm" aria-hidden>
+            <span>Project</span>
+            <span>Hosting</span>
+            <span>Databases</span>
+            <span>Services</span>
           </div>
-          <ul className="ui-col" style={{ listStyle: "none", margin: 0, padding: 0, gap: 16 }}>
+          <ul className="strips">
             {shown.map((r) => {
               const dim = sel && !r.dbs.includes(sel);
+              const sharedHere = r.dbs.some((h) => dbs[h]?.shared);
+              const tone = r.leak ? " is-danger" : sharedHere ? " is-danger-soft" : "";
               return (
-                <li key={r.slug} className="dt-graph-row" style={{ opacity: dim ? 0.4 : 1 }}>
-                  <Link href={`/projects/${r.slug}`} className="dt-node" style={{ textDecoration: "none" }}>
-                    <span className="dt-node-kind"><AppWindow className="dt-icon" aria-hidden />APP{r.leak && <Badge tone="danger">LEAK</Badge>}</span>
-                    <span className="dt-node-name" title={r.name}>{r.name}</span>
-                  </Link>
-                  <span className="dt-edge" />
-                  <div className="dt-node">
-                    <span className="dt-node-kind"><Globe className="dt-icon" aria-hidden />{r.hostKind}</span>
-                    <span className="dt-node-name" title={r.host ?? "Not known yet: deploy info wasn't found in the scan"}>{r.host ?? "—"}</span>
+                <li key={r.slug} className={`strip dt-wires${tone}`} style={{ opacity: dim ? 0.4 : 1 }}>
+                  <div>
+                    <Link href={`/projects/${r.slug}`} className="strip-name ui-cell-link" title={r.name}>{r.name}</Link>
+                    {r.leak && <div className="t-sm"><code className="dt-code">.env</code> isn&apos;t in <code className="dt-code">.gitignore</code></div>}
                   </div>
-                  <span className={r.dbs.some((h) => dbs[h]?.shared) ? "dt-edge is-shared" : "dt-edge"} />
-                  <div className="dt-col">
-                    {r.dbs.length === 0 && <span className="t-sm c-muted">None</span>}
+                  <span className="dt-edge" aria-hidden />
+                  <div>
+                    {r.hostKind}
+                    <div className="t-sm c-muted ui-truncate" title={r.host ?? "Not known yet: deploy info wasn't found in the scan"}>{r.host ?? "Address unknown"}</div>
+                  </div>
+                  <span className={sharedHere ? "dt-edge is-shared" : "dt-edge"} aria-hidden />
+                  <div className="ui-col" style={{ gap: 4 }}>
+                    {r.dbs.length === 0 && <span className="c-muted">No database</span>}
                     {r.dbs.map((h) => {
                       const d = dbs[h]!;
+                      const others = d.projects.filter((x) => x.slug !== r.slug).map((x) => x.name).join(", ");
                       return (
                         <button
                           key={h}
                           type="button"
-                          className={["dt-node", sel === h && "is-selected", d.shared && "is-shared"].filter(Boolean).join(" ")}
+                          className={sel === h ? "dt-wire-db is-on" : "dt-wire-db"}
                           aria-pressed={sel === h}
                           data-host={h}
-                          aria-label={`${d.name}, ${d.provider}${d.shared ? `, shared by ${d.projects.length} projects` : ""}`}
                           onClick={(e) => pick(h, e.currentTarget)}
                         >
-                          <span className="dt-node-kind"><Database className="dt-icon" aria-hidden />{d.kind}</span>
-                          <span className="dt-node-name" title={h}>{d.name}</span>
-                          {d.shared && <Badge tone="danger">SHARED · {d.projects.length}</Badge>}
+                          <span>{d.provider}</span>
+                          <span className="t-codesm c-muted ui-truncate" title={h}>{d.name}</span>
+                          {others && <span className="t-sm">{d.shared ? "Shared with" : "Shared on purpose with"} {others}</span>}
                         </button>
                       );
                     })}
                   </div>
-                  <span className="dt-edge" />
-                  <div className="ui-row ui-wrap">
-                    {(r.services.length ? r.services : ["None"]).map((s) => (
-                      <Badge key={s} tone="plain">{s}</Badge>
-                    ))}
-                  </div>
+                  <span className="dt-edge" aria-hidden />
+                  <div className={r.services.length ? undefined : "c-muted"}>{r.services.join(", ") || "No services"}</div>
                 </li>
               );
             })}
@@ -173,7 +165,6 @@ export function GraphView({ rows, dbs, initial }: { rows: GraphRow[]; dbs: Recor
       {db && (
         <aside ref={drawerRef} className="ui-drawer" aria-label="Database details" onKeyDown={(e) => e.key === "Escape" && close()}>
           <div className="dt-panel-head">
-            <Database className="dt-icon" aria-hidden />
             <h2 className="dt-panel-title ui-truncate" title={db.name}>{db.name}</h2>
             <span style={{ marginLeft: "auto" }}>
               <IconButton label="Close details" icon={<X className="dt-icon" aria-hidden />} onClick={close} />
@@ -191,30 +182,23 @@ export function GraphView({ rows, dbs, initial }: { rows: GraphRow[]; dbs: Recor
               <Alert tone="ok" title="Shared on purpose" body="You marked this as intentional. A project that starts using it later brings the alert back." />
             )}
             {error && <Alert tone="danger" title="Couldn't save" body={error} />}
-            <dl className="dt-dl t-sm">
-              <dt className="c-muted">Provider</dt>
+            <dl className="ui-dl">
+              <dt>Provider</dt>
               <dd>{db.provider}</dd>
-              <dt className="c-muted">Host</dt>
+              <dt>Host</dt>
               <dd><code className="dt-code" style={{ wordBreak: "break-all" }}>{db.host}</code></dd>
-              <dt className="c-muted">Region</dt>
-              <dd title="Dev Tower doesn't read regions from providers yet">—</dd>
-              <dt className="c-muted">Size</dt>
-              <dd title="Dev Tower doesn't read database sizes from providers yet">—</dd>
-              <dt className="c-muted">Last backup</dt>
+              <dt>Last backup</dt>
               <dd>{db.backup ?? "None yet"}</dd>
             </dl>
             <div className="ui-col" style={{ gap: 8 }}>
-              <span className="t-label c-muted">Connected projects</span>
+              <h3 className="t-sub" style={{ margin: 0 }}>Connected projects</h3>
               {db.projects.map((p) => (
-                <Link key={p.slug} href={`/projects/${p.slug}#env`} className="ui-card ui-row" style={{ padding: "8px 12px" }}>
-                  <code className="t-code">{p.name}</code>
-                  <span className="t-sm c-muted" style={{ marginLeft: "auto" }}>Env →</span>
-                </Link>
+                <Link key={p.slug} href={`/projects/${p.slug}#env`}>{p.name}</Link>
               ))}
             </div>
             {db.keys.length > 0 && (
               <div className="ui-col" style={{ gap: 8 }}>
-                <span className="t-label c-muted">Referenced by env keys</span>
+                <h3 className="t-sub" style={{ margin: 0 }}>Env keys that point here</h3>
                 <div className="ui-row ui-wrap">
                   {db.keys.map((k) => (
                     <code key={k} className="dt-code">{k}</code>

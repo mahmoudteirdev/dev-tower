@@ -84,26 +84,12 @@ body { margin: 0; font-family: var(--font-sans); font-size: 14px; line-height: 2
 .dt-otp input { width: 40px; height: 44px; box-sizing: border-box; text-align: center; font: inherit; font-size: 22px; font-weight: 500; color: var(--ink); background: var(--surface); border: 1px solid var(--line-control); border-radius: var(--radius-md); font-variant-numeric: tabular-nums; }
 .dt-divider { display: flex; align-items: center; gap: var(--space-3); font-size: 13px; color: var(--ink-muted); }
 .dt-divider::before, .dt-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.dt-graph { display: flex; align-items: center; gap: 0; padding: var(--space-6); background: var(--bg); }
-.dt-node { width: 168px; box-sizing: border-box; padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--line-control); display: flex; flex-direction: column; gap: var(--space-1); font: inherit; color: inherit; text-align: left; }
-button.dt-node { cursor: pointer; }
-.dt-node-kind { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; color: var(--ink-muted); }
-.dt-node-name { font-family: var(--font-mono); font-size: 13px; line-height: 20px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dt-node.is-selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.dt-node.is-shared { border-color: var(--danger); }
-.dt-node.is-dim { opacity: .45; }
 .dt-edge { flex: 1; min-width: 24px; height: 1px; background: var(--line-control); }
 .dt-edge.is-shared { background: var(--danger); height: 2px; }
-.dt-col { display: flex; flex-direction: column; gap: var(--space-3); }
-.dt-run { display: grid; grid-template-columns: 1fr auto; gap: var(--space-3) var(--space-4); padding: var(--space-4); border-bottom: 1px solid var(--line); }
-.dt-run:last-child { border-bottom: 0; }
-.dt-run-title { display: flex; align-items: center; gap: var(--space-2); font-weight: 600; }
 .dt-pipeline { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; font-size: 13px; color: var(--ink-muted); }
 .dt-pipe { display: inline-flex; align-items: center; gap: 4px; padding: 2px var(--space-2); border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--ink-muted); }
 .dt-pipe.is-done { color: var(--ok); }
 .dt-pipe.is-failed { color: var(--danger); background: var(--danger-soft); }
-.dt-pipe-sep { color: var(--ink-subtle); }
-.dt-run-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 13px; line-height: 20px; color: var(--ink-muted); }
 .dt-chat { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
 .dt-msg { padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); font-size: 14px; line-height: 22px; }
 .dt-msg-user { align-self: flex-end; max-width: 80%; background: var(--accent-soft); }
@@ -154,7 +140,7 @@ button.dt-node { cursor: pointer; }
 .ui-search { display: flex; align-items: center; gap: var(--space-2); height: 36px; box-sizing: border-box; padding: 0 var(--space-3); border: 1px solid var(--line-control); border-radius: var(--radius-md); color: var(--ink-muted); background: transparent; min-width: 240px; font: inherit; cursor: pointer; }
 .ui-kpis { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-12); }
 .ui-kpi { display: flex; flex-direction: column; gap: 0; }
-.ui-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: var(--space-6); align-items: start; }
+.ui-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: var(--space-6); align-items: start; }
 .ui-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 20px; }
 .ui-table th { text-align: left; font-size: 13px; font-weight: 500; color: var(--ink-muted); padding: var(--space-2) var(--space-3); white-space: nowrap; }
 .ui-table td { padding: var(--space-2) var(--space-3); border-top: 1px solid var(--line); vertical-align: middle; }
@@ -183,7 +169,7 @@ button.dt-node { cursor: pointer; }
 .ui-drawer { animation: dt-drawer 180ms ease-out both; }
 .ui-scrim { animation: dt-fade 120ms ease-out both; }
 .ui-scrim > .dt-dialog { animation: dt-pop 160ms ease-out both; }
-.dt-btn, .dt-iconbtn, .ui-nav, .ui-tab, .ui-chip, .dt-node, .ui-table tbody tr { transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out, filter 120ms ease-out, opacity 160ms ease-out; }
+.dt-btn, .dt-iconbtn, .ui-nav, .ui-tab, .ui-chip, .dt-wire-db, .ui-option, .ui-table tbody tr { transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out, filter 120ms ease-out, opacity 160ms ease-out; }
 .dt-secret-value, .dt-secret-value * { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
@@ -301,14 +287,19 @@ dialog.ui-cmdk[open] { display: flex; }
   .dt-report-print { position: absolute; inset: 0; padding: 32px; }
 }
 
-/* Dependency graph: one row per project, columns line up across rows. */
-.dt-graph-row { display: grid; grid-template-columns: 168px 32px 168px 32px 168px 32px minmax(120px, 1fr); align-items: center; }
-.dt-graph-row + .dt-graph-row, .dt-graph-row + ul { margin-top: var(--space-3); }
-.dt-graph-row .dt-edge { min-width: 0; }
-a.dt-node:hover, button.dt-node:hover { border-color: var(--ink-muted); }
-/* Label / value pairs in drawers. */
-.dt-dl { display: grid; grid-template-columns: 96px 1fr; gap: var(--space-2) var(--space-3); margin: 0; }
-.dt-dl dd { margin: 0; min-width: 0; }
+/* Dependency graph: one strip per project, wired left to right; headings share its columns. */
+.strip.dt-wires, .dt-wires-head { display: grid; grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr) 32px minmax(0, 1.5fr) 32px minmax(0, 1fr); column-gap: var(--space-3); }
+.dt-wires-head { padding: 0 var(--space-4) var(--space-1) 32px; }
+.dt-wires-head > :not(:first-child) { grid-column-end: span 2; padding-left: calc(32px + var(--space-3)); }
+.dt-wires .dt-edge { min-width: 0; }
+.dt-wires.is-danger .dt-edge { background: currentColor; }
+.dt-wire-db { display: flex; flex-direction: column; min-width: 0; padding: var(--space-1) var(--space-2); margin-left: calc(-1 * var(--space-2)); border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.dt-wire-db > :first-child { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.dt-wire-db:hover, .dt-wire-db.is-on { border-color: currentColor; }
+@media (max-width: 899px) {
+  .dt-wires-head, .dt-wires .dt-edge { display: none; }
+  .strip.dt-wires { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* Costs: monthly bars, projected month hatched, dashed budget line across all tracks. */
 .dt-bars { display: flex; height: 200px; padding: var(--space-6) var(--space-4) var(--space-4); }
@@ -319,10 +310,6 @@ a.dt-node:hover, button.dt-node:hover { border-color: var(--ink-muted); }
 .dt-bars-value { position: absolute; left: 0; right: 0; margin-bottom: 2px; }
 .dt-bars-budget { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--warn); pointer-events: none; }
 .dt-bars-budget span { position: absolute; left: 0; bottom: 2px; white-space: nowrap; }
-
-/* Alerts list: when · what · actions (board Web-Alerts). */
-.dt-alert-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; }
-@media (max-width: 720px) { .dt-alert-row { grid-template-columns: 64px minmax(0, 1fr); } .dt-alert-row > :last-child { grid-column: 1 / -1; } }
 
 /* Steps beside what they lead through; above it, names only, when there's no room. */
 .dt-with-steps { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--space-8); align-items: start; }
@@ -441,8 +428,15 @@ a.dt-node:hover, button.dt-node:hover { border-color: var(--ink-muted); }
   .strips { padding-left: 12px; }
   .strip { grid-template-columns: var(--cols-narrow, minmax(0, 1fr) auto); }
   .strip-name { grid-column: 1 / -1; }
+  .strip-end { justify-self: start; }
   .strip[class*=" is-"], .ui-table.is-strips tr[class] { transform: translateX(-12px); }
   .ui-scroll:has(> .is-strips) { padding-left: 12px; }
+}
+
+/* Little room for columns: tighter cells, shorter names. */
+@container strips (max-width: 959px) {
+  .ui-table.is-strips :is(th, td) { padding-inline: 10px; }
+  .ui-table.is-strips .ui-cell-link { max-width: 20cqw; }
 }
 
 /* No room for columns: each row becomes a strip with its name on top, and a cell
@@ -456,6 +450,7 @@ a.dt-node:hover, button.dt-node:hover { border-color: var(--ink-muted); }
   .ui-table.is-strips tbody tr.is-danger { background: var(--danger); }
   .ui-table.is-strips tbody tr td, .ui-table.is-strips tbody tr:not([class]):hover td { height: auto; padding: 0; background: none; font-size: 13px; }
   .ui-table.is-strips td:is(:first-child, :last-child) { grid-column: 1 / -1; }
+  .ui-table.is-strips .ui-cell-link { max-width: 100%; }
   .ui-table.is-strips td[data-label]::before { content: attr(data-label) ": "; }
 }
 @media (max-width: 719px) {
@@ -468,3 +463,8 @@ a.dt-node:hover, button.dt-node:hover { border-color: var(--ink-muted); }
 .ui-choice legend { padding: 0 0 var(--space-1); font-size: 13px; line-height: 20px; font-weight: 500; }
 .ui-choice label { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 28px; cursor: pointer; }
 .ui-choice input, input[type="checkbox"] { accent-color: var(--accent); }
+
+/* One of a few ways to do something, with what each means under its name. */
+.ui-option { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: var(--space-3); border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ui-option:hover { border-color: var(--line-control); }
+.ui-option.is-on { background: var(--accent-soft); border-color: var(--accent); }

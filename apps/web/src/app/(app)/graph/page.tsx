@@ -33,8 +33,7 @@ export default async function GraphPage({ searchParams }: { searchParams: Promis
         {
           host: r.host,
           name: r.databaseName ? `${r.host.split(".")[0]} / ${r.databaseName}` : r.host.split(".")[0]!,
-          kind: providerName(r.provider).toUpperCase(),
-          provider: providerName(r.provider),
+                    provider: providerName(r.provider),
           projects: [],
           keys: [],
           shared: false,
@@ -55,7 +54,7 @@ export default async function GraphPage({ searchParams }: { searchParams: Promis
     db.shared = multi && !db.intentional;
     const run = runs.find((x) => x.job.resource.host === db.host);
     db.backup = run
-      ? `${formatWhen(run.startedAt, now)} · ${run.status === "FAILED" ? "failed" : run.drills.length ? "verified" : "not drilled"}`
+      ? `${formatWhen(run.startedAt, now)}, ${run.status === "FAILED" ? "failed" : run.drills.length ? "verified" : "not drilled"}`
       : null;
   }
 
@@ -65,7 +64,7 @@ export default async function GraphPage({ searchParams }: { searchParams: Promis
     return {
       name: p.name,
       slug: p.slug,
-      hostKind: p.hostingPlatform === "unknown" ? "HOSTING" : providerName(p.hostingPlatform).toUpperCase(),
+      hostKind: p.hostingPlatform === "unknown" ? "Hosting" : providerName(p.hostingPlatform),
       host: hosting?.host ?? (p.productionUrl ? new URL(p.productionUrl).host : null),
       dbs: dataHosts,
       services: [

@@ -4,8 +4,22 @@ import { Copy } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { plural } from "@/components/project-issues";
 import { StepUpDialog, stepUpRequest, type StepUpProof } from "@/components/StepUpDialog";
 import { Alert, Badge, Button, Dialog, IconButton, type BadgeTone } from "@/components/ui";
+
+export type Integrity = "running" | "failed" | "drilling" | "verified" | "drill-failed" | "partial" | "not-drilled";
+
+/** "Verified" only ever means a restore drill passed. */
+const INTEGRITY: Record<Integrity, { label: string; tone: BadgeTone; row?: string }> = {
+  running: { label: "Running", tone: "plain" },
+  failed: { label: "Failed", tone: "danger", row: "is-danger-soft" },
+  drilling: { label: "Drilling", tone: "plain" },
+  verified: { label: "Verified", tone: "ok" },
+  "drill-failed": { label: "Drill failed", tone: "danger", row: "is-danger-soft" },
+  partial: { label: "Partial", tone: "warn", row: "is-warn" },
+  "not-drilled": { label: "Not drilled", tone: "plain" },
+};
 
 export interface SnapshotRow {
   runId: string;
@@ -18,7 +32,7 @@ export interface SnapshotRow {
   shaFull: string | null;
   /** Upload result per destination column; null = not sent there. */
   targets: Record<string, { ok: boolean; error: string | null } | null>;
-  integrity: { label: string; tone: BadgeTone };
+  integrity: Integrity;
   attention: boolean;
   failed: boolean;
   running: boolean;
@@ -84,10 +98,10 @@ export function SnapshotsTable({ rows, columns }: { rows: SnapshotRow[]; columns
   const shown = rows.filter(FILTERS.find((f) => f.label === filter)!.test);
 
   return (
-    <section className="dt-panel">
-      <div className="dt-panel-head" style={{ flexWrap: "wrap" }}>
-        <h2 className="dt-panel-title">Snapshots</h2>
-        <div className="ui-row ui-wrap" role="group" aria-label="Filter snapshots">
+    <section className="ui-col" style={{ gap: 12 }}>
+      <div className="ui-row ui-wrap" style={{ gap: "8px 16px" }}>
+        <h2 className="t-heading">Snapshots</h2>
+        {rows.length > 0 && <div className="ui-row ui-wrap" role="group" aria-label="Filter snapshots">
           {FILTERS.map((f) => (
             <button
               key={f.label}
@@ -99,63 +113,54 @@ export function SnapshotsTable({ rows, columns }: { rows: SnapshotRow[]; columns
               {f.label}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
       {shown.length === 0 ? (
-        <div className="ui-col" style={{ alignItems: "center", padding: 40, textAlign: "center" }}>
-          <span className="t-sub">{rows.length === 0 ? "No backups yet" : filter === "Failed" ? "No failed backups" : "Nothing needs attention"}</span>
+        <div className="ui-col" style={{ gap: 2 }}>
+          <span className="t-sub">{rows.length === 0 ? "Nothing here yet" : filter === "Failed" ? "No failed backups" : "Nothing needs attention"}</span>
           <span className="t-sm c-muted">
             {rows.length === 0
               ? "Run a backup to make the first encrypted copy of each linked Postgres database."
-              : "Every backup in this list has passed a restore drill."}
+              : filter === "Failed" ? "No run or restore drill in this list failed." : "Every backup in this list has passed a restore drill."}
           </span>
         </div>
       ) : (
         <div className="ui-scroll">
-          <table className="ui-table">
-            <thead>
-              <tr>
-                <th>Project</th>
-                <th>Taken</th>
-                <th>Size</th>
-                {columns.map((c) => (
-                  <th key={c.target}>{c.label}</th>
-                ))}
-                <th>SHA-256</th>
-                <th>Integrity</th>
-                <th>
+          <table className="ui-table is-strips" role="table" aria-label="Snapshots">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader">Project</th>
+                <th role="columnheader">Taken</th>
+                <th role="columnheader">Size</th>
+                <th role="columnheader">Copies</th>
+                <th role="columnheader">SHA-256</th>
+                <th role="columnheader">Integrity</th>
+                <th role="columnheader">
                   <span className="ui-sr-only">Actions</span>
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {shown.map((r) => (
-                <tr key={r.runId}>
-                  <td>
-                    <Link href={`/backups/runs/${r.runId}`} className="t-code ui-cell-link" title={`${r.project} · ${r.database} · run #${r.number}`}>
+                <tr key={r.runId} role="row" className={INTEGRITY[r.integrity].row}>
+                  <td role="cell">
+                    <Link href={`/backups/runs/${r.runId}`} className="strip-name ui-cell-link" title={`${r.project}, ${r.database}, run #${r.number}`}>
                       {r.project}
                     </Link>
                   </td>
-                  <td className="t-codesm c-muted" style={{ whiteSpace: "nowrap" }}>{r.at}</td>
-                  <td className="t-codesm">{r.size}</td>
-                  {columns.map((c) => {
-                    const t = r.targets[c.target];
-                    return (
-                      <td key={c.target}>
-                        {t ? (
-                          <span title={t.error ?? undefined}>
-                            <Badge tone={t.ok ? "ok" : "danger"}>{t.ok ? "UPLOADED" : "FAILED"}</Badge>
-                          </span>
-                        ) : (
-                          <span className="c-muted" title={r.running ? "Still running" : "Not sent here"}>—</span>
-                        )}
-                      </td>
-                    );
-                  })}
-                  <td>
+                  <td role="cell" className="c-muted">
+                    {/* May break between the day and the time, nowhere else. */}
+                    <span style={{ whiteSpace: "nowrap" }}>{r.at.split(" ")[0]}</span>{" "}
+                    <span style={{ whiteSpace: "nowrap" }}>{r.at.split(" ").slice(1).join(" ")}</span>
+                  </td>
+                  <td role="cell" data-label="Size" style={{ whiteSpace: "nowrap" }}>{r.size}</td>
+                  <td role="cell" data-label="Copies">
+                    <Copies row={r} columns={columns} />
+                  </td>
+                  <td role="cell" data-label="SHA-256">
                     {r.sha ? (
-                      <span className="ui-row" style={{ gap: 4 }}>
-                        <code className="t-codesm">sha256:{r.sha}</code>
+                      <span className="ui-row" style={{ gap: 4, display: "inline-flex" }}>
+                        <code className="t-codesm" style={{ whiteSpace: "nowrap" }}>{r.sha}</code>
                         <IconButton
                           label={`Copy SHA-256 of run #${r.number}`}
                           icon={<Copy className="dt-icon" aria-hidden />}
@@ -166,10 +171,10 @@ export function SnapshotsTable({ rows, columns }: { rows: SnapshotRow[]; columns
                       <span className="c-muted">—</span>
                     )}
                   </td>
-                  <td>
-                    <Badge tone={r.integrity.tone}>{r.integrity.label}</Badge>
+                  <td role="cell">
+                    <Badge tone={INTEGRITY[r.integrity].tone}>{INTEGRITY[r.integrity].label}</Badge>
                   </td>
-                  <td style={{ textAlign: "right" }}>
+                  <td role="cell" style={{ textAlign: "right" }}>
                     {r.drillable && (
                       <Button size="sm" onClick={() => setDrillRun(r)} aria-label={`Restore drill of ${r.project} run #${r.number}`}>
                         Drill
@@ -184,6 +189,22 @@ export function SnapshotsTable({ rows, columns }: { rows: SnapshotRow[]; columns
       )}
       <DrillFlow run={drillRun} onClose={() => setDrillRun(null)} />
     </section>
+  );
+}
+
+/** The destinations a run reached, then the ones that refused it. */
+function Copies({ row, columns }: { row: SnapshotRow; columns: { target: string; label: string }[] }) {
+  const sent = columns.filter((c) => row.targets[c.target]);
+  const reached = sent.filter((c) => row.targets[c.target]!.ok);
+  const refused = sent.filter((c) => !row.targets[c.target]!.ok);
+  if (!sent.length) return <span className="c-muted">{row.running ? "Still running" : "None"}</span>;
+  return (
+    <>
+      {reached.map((c) => c.label).join(", ")}
+      {refused.map((c) => (
+        <div key={c.target} className="c-danger" title={row.targets[c.target]!.error ?? undefined}>{c.label} failed</div>
+      ))}
+    </>
   );
 }
 
@@ -209,9 +230,6 @@ interface DrillResult {
   source: string | null;
   target: "scratch" | "production";
 }
-
-const PIPE = ["download", "SHA-256", "decrypt", "restore", "compare"];
-const PROD_PIPE = ["safety backup", "download", "restore", "compare"];
 
 /**
  * Restore: pick scratch (a drill) or production → confirm → step-up → running
@@ -278,13 +296,6 @@ function DrillFlow({ run, onClose }: { run: SnapshotRow | null; onClose: () => v
 
   const done = result && result.status !== "RUNNING";
   const passed = result?.status === "PASSED";
-  // Mark steps done only once the result is known; a count mismatch fails "compare".
-  const pipeClass = (step: string) =>
-    !done ? "dt-pipe"
-    : passed ? "dt-pipe is-done"
-    : result.mismatches?.length ? (step === "compare" ? "dt-pipe is-failed" : "dt-pipe is-done")
-    : "dt-pipe";
-
   return (
     <>
       {/* Step-up opens on top of this dialog; closing this one would end the flow. */}
@@ -292,7 +303,7 @@ function DrillFlow({ run, onClose }: { run: SnapshotRow | null; onClose: () => v
         open
         onClose={close}
         tone="plain"
-        title={<>{prod ? "Restore" : "Restore drill"} · <code className="t-code">{run.project}</code></>}
+        title={prod ? `Restore ${run.project}` : `Restore drill of ${run.project}`}
         primary={
           phase !== "running"
             ? prod
@@ -305,18 +316,18 @@ function DrillFlow({ run, onClose }: { run: SnapshotRow | null; onClose: () => v
       >
         {phase !== "running" ? (
           <>
-            <div className="ui-card ui-col" style={{ gap: 4 }}>
-              <code className="t-code">
-                Run #{run.number} · {run.at} · {run.size}
-              </code>
-              <span className="t-codesm c-muted">
-                sha256:{run.sha} · {run.database}
-                {run.source ? ` · from ${run.source}` : ""}
-              </span>
-            </div>
-            <div className="ui-col" role="radiogroup" aria-label="Restore into" style={{ gap: 8 }}>
+            <dl className="ui-dl">
+              <dt>Backup</dt>
+              <dd>Run #{run.number}, {run.at}, {run.size}</dd>
+              <dt>Database</dt>
+              <dd>{run.database}</dd>
+              {run.source && <><dt>Read from</dt><dd>{run.source}</dd></>}
+              <dt>SHA-256</dt>
+              <dd><code className="t-codesm">{run.sha}</code></dd>
+            </dl>
+            <div className="ui-col" role="radiogroup" aria-label="Restore into" style={{ gap: 4 }}>
               {([
-                ["scratch", "Scratch database (drill)", "A temporary copy, deleted afterwards. Production is untouched."],
+                ["scratch", "Scratch database (drill)", "A temporary copy: row counts are compared with the backup, then it's deleted. Production is untouched."],
                 ["production", "Production database", "Replaces live data. Use only for a real incident."],
               ] as const).map(([id, label, help]) => (
                 <button
@@ -324,8 +335,7 @@ function DrillFlow({ run, onClose }: { run: SnapshotRow | null; onClose: () => v
                   type="button"
                   role="radio"
                   aria-checked={target === id}
-                  className="ui-card ui-col"
-                  style={{ gap: 2, textAlign: "left", font: "inherit", color: "inherit", cursor: "pointer", borderColor: target === id ? (id === "production" ? "var(--danger)" : "var(--beacon)") : "var(--line)" }}
+                  className={target === id ? "ui-option is-on" : "ui-option"}
                   onClick={() => setTarget(id)}
                 >
                   <span className="t-sub">{label}</span>
@@ -333,7 +343,7 @@ function DrillFlow({ run, onClose }: { run: SnapshotRow | null; onClose: () => v
                 </button>
               ))}
             </div>
-            {prod ? (
+            {prod && (
               <>
                 <Alert
                   tone="danger"
@@ -345,26 +355,9 @@ function DrillFlow({ run, onClose }: { run: SnapshotRow | null; onClose: () => v
                   <input id="restore-confirm" className="dt-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
                 </div>
               </>
-            ) : (
-              <Alert
-                tone="warn"
-                title="Drill into a scratch database"
-                body={`Restores ${run.project} from this backup into a temporary database, compares row counts with the backup, then deletes it. Production is untouched.`}
-              />
             )}
           </>
         ) : (
-          <>
-            <div className="dt-pipeline" aria-hidden>
-              {(prod ? PROD_PIPE : PIPE).map((step, i, all) => (
-                <span key={step} className="ui-row" style={{ gap: "var(--space-1)" }}>
-                  <span className={pipeClass(step)}>
-                    {step}
-                  </span>
-                  {i < all.length - 1 && <span className="dt-pipe-sep">→</span>}
-                </span>
-              ))}
-            </div>
             <div aria-live="polite" ref={resultRef} tabIndex={-1} style={{ outline: "none" }}>
               {!done ? (
                 <p className="t-sm c-muted" style={{ margin: 0 }}>
@@ -377,8 +370,8 @@ function DrillFlow({ run, onClose }: { run: SnapshotRow | null; onClose: () => v
                   title={prod ? "Production restored" : "Drill passed"}
                   body={
                     prod
-                      ? `${result.tables} tables · ${result.rows?.toLocaleString("en-US")} rows · row counts match backup #${run.number}. The data from before is in the newest backup.`
-                      : `${result.tables} tables · ${result.rows?.toLocaleString("en-US")} rows · row counts match. The scratch database was deleted.`
+                      ? `${result.tables} tables, ${result.rows?.toLocaleString("en-US")} rows; row counts match backup #${run.number}. The data from before is in the newest backup.`
+                      : `${result.tables} tables, ${result.rows?.toLocaleString("en-US")} rows; row counts match. The scratch database was deleted.`
                   }
                 />
               ) : (
@@ -387,13 +380,12 @@ function DrillFlow({ run, onClose }: { run: SnapshotRow | null; onClose: () => v
                   title={prod ? "Restore didn't finish" : "Drill failed"}
                   body={
                     result?.mismatches?.length
-                      ? `${result.mismatches.length} tables differ, e.g. ${result.mismatches[0]!.table}: expected ${result.mismatches[0]!.expected}, restored ${result.mismatches[0]!.restored ?? "none"}.`
+                      ? `${plural(result.mismatches.length, "table differs", "tables differ")}, e.g. ${result.mismatches[0]!.table}: expected ${result.mismatches[0]!.expected}, restored ${result.mismatches[0]!.restored ?? "none"}.`
                       : result?.error
                   }
                 />
               )}
             </div>
-          </>
         )}
       </Dialog>
       <StepUpDialog

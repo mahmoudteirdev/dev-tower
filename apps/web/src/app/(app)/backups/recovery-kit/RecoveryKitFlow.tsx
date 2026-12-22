@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CopyCommand } from "@/components/CopyCommand";
 import { StepUpDialog, stepUpRequest, type StepUpProof } from "@/components/StepUpDialog";
-import { Alert, Badge, Button, Field, Panel, Steps } from "@/components/ui";
+import { Alert, Badge, Button, Field, Steps } from "@/components/ui";
 
 const SHOW_SECONDS = 120;
 
@@ -117,32 +117,32 @@ export function RecoveryKitFlow({ email, kit }: Props) {
 
   return (
     <>
-      <div className="ui-row">
-        <h1 className="t-title">Backup Recovery Kit</h1>
-        <Badge tone={confirmed ? "ok" : "warn"}>{confirmed ? "CONFIRMED" : "NOT SAVED"}</Badge>
+      <div className="ui-col" style={{ gap: 4 }}>
+        <h1 className="t-title">Recovery Kit</h1>
+        <Badge tone={confirmed ? "ok" : "warn"}>{confirmed ? "Confirmed" : "Not saved yet"}</Badge>
+        <p className="t-body" style={{ margin: 0, maxWidth: "68ch" }}>
+          Every backup is locked twice: with this server&apos;s key, and with your kit. The kit is 24 words that open your
+          backups on your own machine, even if you lose your account or this server. Dev Tower keeps only its public half.
+        </p>
       </div>
-      <p className="t-body c-muted" style={{ margin: 0, maxWidth: "70ch" }}>
-        Every backup is locked twice: with this server&apos;s key, and with your kit. The kit is 24 words that open your
-        backups on your own machine, even if you lose your account or this server. Dev Tower keeps only its public half.
-      </p>
 
-      <Panel>
-        <div style={{ padding: 16 }}>
+      <div className="dt-with-steps">
           <Steps
             label="Recovery Kit steps"
             current={step}
             steps={[
-              { name: "Create", help: "Step-up, then 24 words appear once." },
-              { name: "Save offline", help: "Print it or store it in your password manager." },
-              { name: "Confirm", help: "Type two words back so we know it's readable." },
+              { name: "Create", help: "24 words appear once" },
+              { name: "Save offline", help: "On paper or in a password manager" },
+              { name: "Confirm", help: "Type two words back" },
             ]}
           />
 
+        <section style={{ minWidth: 0 }}>
           {step === 0 && (
             <div className="ui-col" style={{ gap: 12, alignItems: "flex-start" }}>
-              <span className="t-sub">{kit ? "Make a new kit" : "Create your kit"}</span>
+              <h2 className="t-heading">{kit ? "Make a new kit" : "Create your kit"}</h2>
               <span className="t-sm c-muted">
-                We show 24 words once, after step-up. They&apos;re made in this browser and never sent to Dev Tower.
+                We show the words once, after you verify. They&apos;re made in this browser and never sent to Dev Tower.
               </span>
               {kit && !kit.confirmedAt && (
                 <Alert
@@ -160,9 +160,9 @@ export function RecoveryKitFlow({ email, kit }: Props) {
           {step === 1 && (
             <div className="ui-col" style={{ gap: 12 }}>
               <div className="ui-row">
-                <span className="t-sub">Save it somewhere offline</span>
+                <h2 className="t-heading">Save it somewhere offline</h2>
                 <span className="t-sm c-muted" style={{ marginLeft: "auto" }}>
-                  {shown ? `shown once · hides in ${secs} s` : "hidden"}
+                  {shown ? `Shown once, hides in ${secs} s` : "Hidden"}
                 </span>
               </div>
               {shown ? (
@@ -204,7 +204,7 @@ export function RecoveryKitFlow({ email, kit }: Props) {
 
           {step === 2 && (
             <form className="ui-col" style={{ gap: 12, maxWidth: 480 }} onSubmit={confirm}>
-              <span className="t-sub">Prove you can read it</span>
+              <h2 className="t-heading">Prove you can read it</h2>
               <span className="t-sm c-muted">
                 Type two words from your kit. This catches a smudged print or a half-saved note before you need it.
               </span>
@@ -234,10 +234,12 @@ export function RecoveryKitFlow({ email, kit }: Props) {
               <Alert
                 tone="ok"
                 title="Recovery Kit confirmed"
-                body={`Kit ${kitId}${kit?.confirmedAt && !check ? ` · confirmed ${kit.confirmedAt}` : " · confirmed just now"}. New backups are locked to it.`}
+                body={`Kit ${kitId}, confirmed ${kit?.confirmedAt && !check ? kit.confirmedAt : "just now"}. New backups are locked to it.`}
               />
-              <span className="t-sub">Restores without an account</span>
-              <CopyCommand command="dt restore --kit" label="dt restore --kit" />
+              <h2 className="t-heading">Restore without an account</h2>
+              <div>
+                <CopyCommand command="dt restore --kit" label="dt restore --kit" />
+              </div>
               <span className="t-sm c-muted">
                 Lost the kit? Make a new one. New backups use the new kit; older ones stay locked to the old kit and
                 this server&apos;s key.
@@ -247,8 +249,8 @@ export function RecoveryKitFlow({ email, kit }: Props) {
               </div>
             </div>
           )}
-        </div>
-      </Panel>
+        </section>
+      </div>
 
       {shown && (
         <section className="dt-kit-print" aria-hidden>

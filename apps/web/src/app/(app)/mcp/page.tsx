@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { PageHeader } from "@/components/PageHeader";
-import { Badge } from "@/components/ui";
+import { plural } from "@/components/project-issues";
 import { requireAccess } from "@/lib/access";
 import prisma from "@/lib/db";
 import { MCP_AUDIT_DAYS, MCP_SCOPES } from "@/lib/mcp";
@@ -11,11 +11,11 @@ export const metadata = { title: "MCP hub · Dev Tower" };
 
 const DAY = 24 * 3600_000;
 const RESULT: Record<string, { label: string; tone: "ok" | "warn" | "danger" }> = {
-  OK: { label: "OK", tone: "ok" },
-  DENIED_SCOPE: { label: "DENIED · SCOPE", tone: "danger" },
-  EXPIRED: { label: "DENIED · EXPIRED", tone: "danger" },
-  NOT_FOUND: { label: "NOT FOUND", tone: "warn" },
-  ERROR: { label: "ERROR", tone: "danger" },
+  OK: { label: "Allowed", tone: "ok" },
+  DENIED_SCOPE: { label: "Denied, no scope", tone: "danger" },
+  EXPIRED: { label: "Denied, expired", tone: "danger" },
+  NOT_FOUND: { label: "Not found", tone: "warn" },
+  ERROR: { label: "Error", tone: "danger" },
 };
 
 /** `project=shop-api host=neon` from the stored args, or a dash. */
@@ -66,6 +66,9 @@ export default async function McpPage() {
     result: RESULT[a.result] ?? { label: a.result, tone: "warn" },
   }));
 
+  const expired = tokenRows.filter((t) => t.expired).length;
+  const live = tokenRows.length - expired;
+
   const origin = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
   // The package isn't on npm yet, so in development the config runs it from this checkout.
   const server =
@@ -76,9 +79,12 @@ export default async function McpPage() {
   return (
     <>
       <PageHeader
-        title="MCP server hub"
-        subtitle="Let Claude, Antigravity and Cursor read your topology safely"
-        actions={<Badge tone="vault">SECRETS REDACTED · VALUES NEVER RETURNED</Badge>}
+        title={
+          expired ? `${plural(expired, "agent token")} ${expired === 1 ? "has" : "have"} expired`
+          : live ? `${plural(live, "agent token")} can read your projects`
+          : "No agent can read your projects yet"
+        }
+        subtitle="MCP lets Claude, Antigravity and Cursor see how your projects fit together. It never returns secret values."
       />
       <McpView scopes={[...MCP_SCOPES]} tokens={tokenRows} audit={auditRows} server={server} origin={origin} />
     </>

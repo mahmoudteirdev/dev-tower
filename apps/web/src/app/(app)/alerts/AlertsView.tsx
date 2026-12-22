@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Alert, Badge, Button } from "@/components/ui";
+import { PageHeader } from "@/components/PageHeader";
+import { plural } from "@/components/project-issues";
+import { Alert, Button, Strip, StripList } from "@/components/ui";
 
 export type Tab = "Upcoming" | "Active" | "Resolved" | "Rules";
 
@@ -29,18 +31,23 @@ interface Props {
   resolved: AlertItem[];
 }
 
-// Only what Dev Tower checks today. Phone and email aren't set up yet.
+// Only what Dev Tower checks today: what, when, and where it shows (lib/push.ts decides what reaches a phone).
 const RULES = [
-  ["Leaked .env files", "As soon as a scan finds one"],
-  ["Shared database hosts", "As soon as two projects share one"],
-  ["Backups", "A run fails, or 48 hours pass without one"],
-  ["Monthly budget", "When the projected month passes it"],
-  ["Certificates, domains and free tiers", "30 days before they expire or renew"],
-  ["Device tokens", "30 days before expiry"],
-  ["Recovery Kit check", "Every 90 days, 14 days ahead"],
+  ["Leaked .env files", "As soon as a scan finds one", "Web, paired phones"],
+  ["Shared database hosts", "As soon as two projects share one", "Web, paired phones"],
+  ["Failed backups", "As soon as a run fails or misses a destination", "Web, paired phones"],
+  ["Missing backups", "When 48 hours pass without one", "Web"],
+  ["Monthly budget", "When the projected month passes it", "Web"],
+  ["Certificates, domains and free tiers", "30 days before they expire or renew", "Web"],
+  ["Device tokens", "30 days before expiry", "Web"],
+  ["Recovery Kit check", "Every 90 days, 14 days ahead", "Web"],
 ];
 
-const COLOR = { danger: "var(--danger)", warn: "var(--warn)", ok: "var(--ok)", "": undefined };
+/** Filled red is for a leak or something already expired; the rest is tinted. */
+function stripTone(a: AlertItem) {
+  if (a.tone === "danger") return a.kind === "Leak" || (a.unit && a.when === "0") ? "danger" : "danger-soft";
+  return a.tone === "warn" ? "warn" : undefined;
+}
 
 export function AlertsView({ initialTab, checked, upcoming, active, snoozed, resolved }: Props) {
   const router = useRouter();
@@ -72,15 +79,15 @@ export function AlertsView({ initialTab, checked, upcoming, active, snoozed, res
 
   return (
     <>
-      <div className="ui-col" style={{ gap: 2 }}>
-        <h1 className="t-title">Alerts</h1>
-        <span className="t-sm c-muted">Warned before it breaks, not after. Checked each time you open Dev Tower · last check {checked} UTC.</span>
-      </div>
+      <PageHeader
+        title={active.length ? `${plural(active.length, "alert")} ${active.length === 1 ? "needs" : "need"} you` : "Nothing needs you right now"}
+        subtitle={`Checked each time you open Dev Tower, last at ${checked} UTC.`}
+      />
 
       <div className="ui-tabs" role="tablist" aria-label="Alerts">
         {(["Upcoming", "Active", "Resolved", "Rules"] as const).map((t) => (
           <button key={t} type="button" role="tab" className={tab === t ? "ui-tab is-active" : "ui-tab"} aria-selected={tab === t} onClick={() => pick(t)}>
-            {t} {t !== "Rules" && <span className="t-codesm c-muted">{lists[t].length}</span>}
+            {t} {t !== "Rules" && <span className="c-muted" style={{ marginLeft: 4 }}>{lists[t].length}</span>}
           </button>
         ))}
       </div>
@@ -89,74 +96,64 @@ export function AlertsView({ initialTab, checked, upcoming, active, snoozed, res
 
       {tab === "Rules" ? (
         <>
-          <section className="dt-panel">
-            <div className="ui-scroll">
-              <table className="ui-table">
-                <thead>
-                  <tr><th>Watch</th><th>Warn me</th><th>Web</th><th>Phone</th><th>Email</th></tr>
-                </thead>
-                <tbody>
-                  {RULES.map(([what, when]) => (
-                    <tr key={what}>
-                      <td className="t-sub">{what}</td>
-                      <td className="t-sm">{when}</td>
-                      <td><span className="c-ok" aria-label="On">●</span></td>
-                      <td title="Phone alerts arrive with the mobile app"><span aria-label="Not set up">—</span></td>
-                      <td title="Email alerts need an email provider"><span aria-label="Not set up">—</span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-          <span className="t-sm c-muted">Leaks and shared hosts always show; they can&apos;t be muted.</span>
+          <div className="ui-scroll">
+            <table className="ui-table is-strips" role="table" aria-label="Rules">
+              <thead role="rowgroup">
+                <tr role="row"><th role="columnheader">Watch</th><th role="columnheader">Warn me</th><th role="columnheader">Where</th></tr>
+              </thead>
+              <tbody role="rowgroup">
+                {RULES.map(([what, when, where]) => (
+                  <tr key={what} role="row">
+                    <td role="cell" className="strip-name">{what}</td>
+                    <td role="cell">{when}</td>
+                    <td role="cell" className="c-muted">{where}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <span className="t-sm c-muted">Leaks and shared hosts always show; they can&apos;t be muted. Email alerts aren&apos;t set up yet.</span>
         </>
       ) : (
-        <div className="ui-col" role="tabpanel" aria-label={tab} style={{ gap: 10 }}>
-          {items.map((a) => (
-            <div
-              key={a.key}
-              className="ui-card dt-alert-row"
-              style={{ borderColor: a.tone === "danger" ? "var(--danger)" : undefined }}
-            >
-              <div className="ui-col" style={{ gap: 2 }}>
-                <span className="t-metric" style={{ fontSize: 22, lineHeight: "26px", color: COLOR[a.tone] }}>{a.when}</span>
-                <span className="t-label c-muted">{a.unit}</span>
-              </div>
-              <div className="ui-col" style={{ gap: 4, minWidth: 0 }}>
-                <div className="ui-row ui-wrap">
-                  <Badge tone="plain">{a.kind}</Badge>
-                  {a.subject && <code className="dt-code">{a.subject}</code>}
-                  <span className="t-sub">{a.title}</span>
+        <div className="ui-col" role="tabpanel" aria-label={tab} style={{ gap: 12 }}>
+          <StripList
+            label={tab}
+            columns={tab === "Active" ? "minmax(0, 1fr) minmax(0, 2fr) 216px" : "88px minmax(0, 1fr) minmax(0, 2fr) 216px"}
+            narrow="minmax(0, 1fr)"
+          >
+            {items.map((a) => (
+              <Strip key={a.key} tone={stripTone(a)}>
+                {tab !== "Active" && <span className="strip-name">{a.when} {a.unit}</span>}
+                <div className="ui-col" style={{ gap: 0 }}>
+                  <span className={tab === "Active" ? "strip-name" : "t-sub"} style={{ overflowWrap: "anywhere" }}>{a.subject || a.kind}</span>
+                  {a.subject && <span className="t-sm c-muted">{a.kind}</span>}
                 </div>
-                <span className="t-sm c-muted">{a.why}</span>
-              </div>
-              <div className="ui-row">
+                <div className="ui-col" style={{ gap: 0 }}>
+                  <span className="t-sub">{a.title}</span>
+                  <span className="t-sm c-muted">{a.why}</span>
+                </div>
                 {tab === "Resolved" ? (
-                  <Badge tone="ok">RESOLVED</Badge>
+                  <span />
                 ) : menu === a.key ? (
-                  <span className="ui-row" role="group" aria-label={`Snooze ${a.title}`}>
+                  <span className="ui-row strip-end" role="group" aria-label={`Snooze ${a.title}`}>
                     <Button size="sm" onClick={() => snooze(a.key, 1)}>1 day</Button>
                     <Button size="sm" onClick={() => snooze(a.key, 7)}>7 days</Button>
                     <Button size="sm" variant="ghost" onClick={() => setMenu(null)}>Cancel</Button>
                   </span>
                 ) : (
-                  <>
+                  <span className="ui-row strip-end">
+                    {a.snoozable && <Button size="sm" variant="ghost" onClick={() => setMenu(a.key)}>Snooze</Button>}
                     {a.cta && <Link className="dt-btn dt-btn-sm" href={a.cta.href}>{a.cta.label}</Link>}
-                    {a.snoozable ? (
-                      <Button size="sm" variant="ghost" onClick={() => setMenu(a.key)}>Snooze</Button>
-                    ) : (
-                      <span className="t-sm c-muted" title="Leaks and shared hosts can't be muted">Can&apos;t snooze</span>
-                    )}
-                  </>
+                  </span>
                 )}
-              </div>
-            </div>
-          ))}
+              </Strip>
+            ))}
+          </StripList>
+          {tab !== "Resolved" && items.some((a) => !a.snoozable) && <span className="t-sm c-muted">Leaks and shared hosts can&apos;t be snoozed.</span>}
 
           {items.length === 0 && (
-            <div className="ui-col" style={{ alignItems: "center", padding: 40, textAlign: "center" }}>
-              <span className="t-sub">{tab === "Active" ? "Nothing needs you right now" : "Nothing here"}</span>
+            <div className="ui-col" style={{ gap: 2 }}>
+              <span className="t-sub">{tab === "Active" ? "No open alerts" : "Nothing here"}</span>
               <span className="t-sm c-muted">
                 {tab === "Upcoming" ? "You're clear for the next 30 days." : tab === "Active" ? `Last checked at ${checked} UTC.` : "Nothing was resolved in the last 30 days."}
               </span>
@@ -164,16 +161,18 @@ export function AlertsView({ initialTab, checked, upcoming, active, snoozed, res
           )}
 
           {sleeping.length > 0 && (
-            <section className="ui-col" style={{ gap: 8, marginTop: 8 }} aria-label="Snoozed">
-              <span className="t-label c-muted">SNOOZED</span>
-              {sleeping.map((a) => (
-                <div key={a.key} className="ui-row ui-card" style={{ padding: "8px 12px" }}>
-                  <Badge tone="plain">{a.kind}</Badge>
-                  <span className="t-sm ui-truncate" title={a.title}>{a.title}</span>
-                  <span className="t-codesm c-muted" style={{ marginLeft: "auto", whiteSpace: "nowrap" }}>until {a.until} UTC</span>
-                  <Button size="sm" variant="ghost" onClick={() => snooze(a.key, 0)}>Wake</Button>
-                </div>
-              ))}
+            <section className="ui-col" style={{ gap: 12, marginTop: 12 }}>
+              <h2 className="t-heading">Snoozed</h2>
+              <StripList label="Snoozed" columns="minmax(0, 1fr) minmax(0, 2fr) 208px 72px" narrow="minmax(0, 1fr)">
+                {sleeping.map((a) => (
+                  <Strip key={a.key}>
+                    <span className="strip-name">{a.subject || a.kind}</span>
+                    <span>{a.title}</span>
+                    <span className="c-muted">until {a.until} UTC</span>
+                    <span><Button size="sm" variant="ghost" onClick={() => snooze(a.key, 0)} aria-label={`Wake ${a.title}`}>Wake</Button></span>
+                  </Strip>
+                ))}
+              </StripList>
             </section>
           )}
         </div>

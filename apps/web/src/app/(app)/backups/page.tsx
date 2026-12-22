@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
-import { Alert, Badge, type BadgeTone } from "@/components/ui";
+import { plural } from "@/components/project-issues";
+import { Alert, Badge, Strip, StripList } from "@/components/ui";
 import { requireWorkspace } from "@/lib/access";
 import { drillDatabaseUrl, pgToolsVersion } from "@/lib/backups";
 import prisma from "@/lib/db";
 import { formatBytes } from "@/lib/format";
 import { destinationsFor } from "@/lib/storage";
 import { fingerprint, formatWhen, loadWorkspace } from "@/lib/workspace";
-import { RefreshWhileRunning, RunBackupButton, SnapshotsTable, StartDrillButton, type SnapshotRow } from "./BackupsClient";
+import { RefreshWhileRunning, RunBackupButton, SnapshotsTable, StartDrillButton, type Integrity, type SnapshotRow } from "./BackupsClient";
 
 const DAY_MS = 24 * 3600_000;
 
@@ -47,14 +48,14 @@ export default async function BackupsPage() {
 
   const rows: SnapshotRow[] = runs.map((r) => {
     const drill = r.drills[0];
-    const integrity: { label: string; tone: BadgeTone } =
-      r.status === "RUNNING" ? { label: "RUNNING", tone: "beacon" }
-      : r.status === "FAILED" ? { label: "FAILED", tone: "danger" }
-      : drill?.status === "RUNNING" ? { label: "DRILLING", tone: "vault" }
-      : drill?.status === "PASSED" ? { label: "VERIFIED", tone: "ok" }
-      : drill?.status === "FAILED" ? { label: "DRILL FAILED", tone: "danger" }
-      : r.status === "PARTIAL" ? { label: "PARTIAL", tone: "warn" }
-      : { label: "UNVERIFIED", tone: "plain" };
+    const integrity: Integrity =
+      r.status === "RUNNING" ? "running"
+      : r.status === "FAILED" ? "failed"
+      : drill?.status === "RUNNING" ? "drilling"
+      : drill?.status === "PASSED" ? "verified"
+      : drill?.status === "FAILED" ? "drill-failed"
+      : r.status === "PARTIAL" ? "partial"
+      : "not-drilled";
     const uploaded = r.snapshots.filter((s) => s.status === "UPLOADED");
     return {
       runId: r.id,
@@ -72,7 +73,7 @@ export default async function BackupsPage() {
         }),
       ),
       integrity,
-      attention: integrity.label !== "VERIFIED" && integrity.label !== "RUNNING" && integrity.label !== "DRILLING",
+      attention: integrity !== "verified" && integrity !== "running" && integrity !== "drilling",
       failed: r.status === "FAILED" || drill?.status === "FAILED",
       running: r.status === "RUNNING" || drill?.status === "RUNNING",
       drillable: uploaded.length > 0 && !!r.tables && drill?.status !== "RUNNING",
@@ -82,14 +83,34 @@ export default async function BackupsPage() {
 
   const passed = drills30.filter((d) => d.status === "PASSED").length;
   const stale = ws.projects.filter((p) => p.backups.stale);
+  const lastFailed = ws.projects.filter((p) => !p.backups.stale && p.backups.last?.failed);
+  const drillsFailed = drills30.length - passed;
   const anyRunning = rows.some((r) => r.running);
 
   return (
     <>
       <RefreshWhileRunning running={anyRunning} />
       <PageHeader
-        title="Backup & recovery"
-        subtitle="Encrypted locally with AES-256-GCM before upload · no schedule yet: runs start when you press Run backup now"
+        title={
+          !rows.length ? "No backups yet"
+          : stale.length ? `${plural(stale.length, "project")} ${stale.length === 1 ? "needs" : "need"} a backup`
+          : lastFailed.length === 1 ? `The last backup of ${lastFailed[0]!.name} had problems`
+          : lastFailed.length ? `The last backups of ${lastFailed.length} projects had problems`
+          : "Backups are up to date"
+        }
+        subtitle={
+          <>
+            Encrypted on this server with AES-256-GCM before upload. Nothing is scheduled yet: a backup starts when you press Run backup now.
+            <br />
+            {drills30.length === 0 ? (
+              drillDatabaseUrl() ? "No restore drills in the last 30 days." : <>To run restore drills, set <code className="dt-code">BACKUP_DRILL_DATABASE_URL</code>.</>
+            ) : drillsFailed ? (
+              <span className="c-danger">{drillsFailed} of {plural(drills30.length, "restore drill")} failed in the last 30 days.</span>
+            ) : (
+              `${drills30.length === 1 ? "The only restore drill" : `All ${drills30.length} restore drills`} in the last 30 days passed, the last ${formatWhen(drills30[0]!.startedAt, now)}.`
+            )}
+          </>
+        }
         actions={
           <>
             <StartDrillButton run={rows.find((r) => r.drillable) ?? null} />
@@ -98,14 +119,13 @@ export default async function BackupsPage() {
         }
       />
 
-      {!tools && (
+      {!tools ? (
         <Alert
           tone="danger"
           title="pg_dump isn't installed on this server"
           body={<>Backups and drills need the PostgreSQL 18 client tools. Install them, or set <code className="dt-code">PG_BIN_DIR</code> to their folder.</>}
         />
-      )}
-      {!kit?.confirmedAt && (
+      ) : !kit?.confirmedAt && (
         <Alert
           tone="vault"
           title="Save your Recovery Kit"
@@ -117,50 +137,46 @@ export default async function BackupsPage() {
           action={<Link className="dt-btn dt-btn-sm" href="/backups/recovery-kit">{kit ? "Confirm kit" : "Create kit"}</Link>}
         />
       )}
-      {stale.map((p) => (
-        <Alert
-          key={p.slug}
-          tone="danger"
-          title={p.backups.lastGood ? `${p.name} hasn't backed up since ${formatWhen(p.backups.lastGood, now)}` : `${p.name} has no successful backup yet`}
-          body={p.backups.last?.failed ? "Its last run failed." : "No backup reached a destination in the last 48 hours."}
-          action={p.backups.runs[0] && <Link className="dt-btn dt-btn-sm" href={`/backups/runs/${p.backups.runs[0].id}`}>View run</Link>}
-        />
-      ))}
-
-      <div className="ui-kpis">
-        {/* A folder is only ever the server's: with your own storage it isn't an option to show. */}
-        {dests.filter((d) => d.target !== "local" || d.driver).map((d) => {
-          const stats = uploads.find((u) => u.target === d.target);
-          return (
-            <div key={d.target} className="ui-kpi">
-              <div className="ui-row">
-                <span className="t-sub">{d.label}</span>
-                <span style={{ marginLeft: "auto" }}>
-                  <Badge tone={d.driver ? "ok" : "plain"}>{d.driver ? "CONNECTED" : "NOT SET UP"}</Badge>
-                </span>
-              </div>
-              <code className="t-codesm c-muted ui-truncate" title={d.location ?? undefined}>{d.location ?? "—"}</code>
-              <span className="t-sm c-muted">
-                {d.driver
-                  ? `${stats?._count ?? 0} ${stats?._count === 1 ? "snapshot" : "snapshots"} · ${formatBytes(stats?._sum.encryptedBytes ?? 0)}`
-                  : d.setup === "Connect it in Settings › Storage" ? <Link href="/settings/storage">Connect it in Settings › Storage</Link> : d.setup}
+      {stale.length > 0 && (
+        <StripList label="Projects that need a backup" columns="minmax(0, 1fr) minmax(0, 2fr) 104px" narrow="minmax(0, 1fr)">
+          {stale.map((p) => (
+            <Strip key={p.slug} tone="danger-soft">
+              <span className="strip-name">{p.name}</span>
+              <span>
+                {p.backups.lastGood ? `No backup since ${formatWhen(p.backups.lastGood, now)}.` : "No successful backup yet."}{" "}
+                {p.backups.last?.failed ? "Its last run failed." : "Nothing reached a destination in the last 48 hours."}
               </span>
-            </div>
-          );
-        })}
-        <div className="ui-kpi">
-          <span className="t-label c-muted">Restore drills · 30 d</span>
-          <span className="t-metric">{drills30.length ? `${passed} / ${drills30.length}` : "0"}</span>
-          <span className={drills30.length && passed < drills30.length ? "t-sm c-danger" : "t-sm c-muted"}>
-            {drills30.length === 0
-              ? drillDatabaseUrl() ? "No drills yet" : "Set BACKUP_DRILL_DATABASE_URL"
-              : passed === drills30.length ? `All passed · last ${formatWhen(drills30[0]!.startedAt, now)}`
-              : `${drills30.length - passed} failed`}
-          </span>
-        </div>
-      </div>
+              {p.backups.runs[0] ? <span><Link className="dt-btn dt-btn-sm" href={`/backups/runs/${p.backups.runs[0].id}`}>View run</Link></span> : <span />}
+            </Strip>
+          ))}
+        </StripList>
+      )}
 
       <SnapshotsTable rows={rows} columns={columns} />
+
+      <section className="ui-col" style={{ gap: 12 }}>
+        <h2 className="t-heading">Where backups go</h2>
+        <StripList label="Destinations" columns="minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr) 88px" narrow="minmax(0, 1fr)">
+          {/* A folder is only ever the server's: with your own storage it isn't an option to show. */}
+          {dests.filter((d) => d.target !== "local" || d.driver).map((d) => {
+            const stats = uploads.find((u) => u.target === d.target);
+            return (
+              <Strip key={d.target}>
+                <span className="strip-name">{d.label}</span>
+                {d.driver ? (
+                  <code className="t-codesm c-muted ui-truncate" title={d.location ?? undefined}>{d.location ?? "—"}</code>
+                ) : (
+                  <span className="c-muted">
+                    {d.setup === "Connect it in Settings › Storage" ? <Link href="/settings/storage">Connect it in Settings › Storage</Link> : d.setup}
+                  </span>
+                )}
+                <span className="c-muted">{d.driver && `${plural(stats?._count ?? 0, "snapshot")}, ${formatBytes(stats?._sum.encryptedBytes ?? 0)}`}</span>
+                <Badge tone={d.driver ? "ok" : "plain"}>{d.driver ? "Connected" : "Not set up"}</Badge>
+              </Strip>
+            );
+          })}
+        </StripList>
+      </section>
     </>
   );
 }

@@ -2,11 +2,11 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { ChatText, PaperPlaneRight, X } from "@phosphor-icons/react/dist/ssr";
+import { PaperPlaneRight, X } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { RedactedText } from "@/components/RedactedText";
-import { Alert, Badge, IconButton } from "@/components/ui";
+import { Alert, IconButton } from "@/components/ui";
 import type { CopilotMetadata } from "@/lib/ai-keys";
 
 export type CopilotProvider = { id: string; name: string };
@@ -58,8 +58,7 @@ export function CopilotDrawer({ id, open, onClose, providers }: { id: string; op
 
   return (
     <aside id={id} className="ui-drawer" aria-label="AI Copilot" hidden={!open} onKeyDown={onKeyDown}>
-      <div className="dt-panel-head" style={{ background: "var(--surface-raised)" }}>
-        <ChatText className="dt-icon" aria-hidden />
+      <div className="dt-panel-head">
         <h2 className="dt-panel-title">Copilot</h2>
         <IconButton label="Close Copilot" icon={<X className="dt-icon" aria-hidden />} onClick={onClose} />
       </div>
@@ -78,9 +77,6 @@ export function CopilotDrawer({ id, open, onClose, providers }: { id: string; op
             </button>
           ))}
         </div>
-        <span style={{ marginLeft: "auto" }}>
-          <Badge tone="vault">SECRETS REDACTED</Badge>
-        </span>
       </div>
 
       <div className="dt-chat" style={{ flex: 1, overflow: "auto" }} aria-live="polite">
@@ -112,7 +108,7 @@ export function CopilotDrawer({ id, open, onClose, providers }: { id: string; op
           const read = sourcesOf(m);
           return (
             <div key={m.id} className="dt-msg dt-msg-bot">
-              <div className="dt-msg-who">Copilot · {NAMES[meta?.provider ?? ""] ?? "AI"}</div>
+              <div className="dt-msg-who">{NAMES[meta?.provider ?? ""] ?? "Copilot"}</div>
               {m.parts.map((part, j) =>
                 part.type === "text" ? (
                   <p key={j} style={{ whiteSpace: "pre-wrap", margin: 0 }}>
@@ -124,7 +120,7 @@ export function CopilotDrawer({ id, open, onClose, providers }: { id: string; op
                 <div className="dt-msg-foot">
                   {meta.redacted === 0 ? "Nothing to redact" : `${meta.redacted} ${meta.redacted === 1 ? "value" : "values"} redacted`}
                   {meta.keys.length > 0 && ` (${meta.keys.join(", ")})`}
-                  {read.length > 0 && ` · Read: ${read.join(", ")}`}
+                  {read.length > 0 && `. Read ${read.join(", ")}`}
                 </div>
               )}
             </div>

@@ -47,7 +47,7 @@ export function CommandCenterView({ ws, viewer, scan }: { ws: CommandCenterData;
             <>
               {plural(rows.length, "project")} and <Link href="/graph">{plural(ws.databaseCount, "database")}</Link>, scanned {ws.lastScan}.{" "}
               <Link href="/backups" className={failed ? "c-danger" : undefined}>
-                {failed ? `${failed} of ${plural(total, "backup upload")} failed` : total ? `${plural(total, "backup")} verified` : "No backups"}
+                {failed ? `${failed} of ${plural(total, "backup upload")} failed` : total ? `${plural(total, "backup copy", "backup copies")} uploaded` : "No backups"}
               </Link>{" "}
               in 7 days.
             </>

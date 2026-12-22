@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { StepUpDialog, stepUpRequest, type StepUpFailure, type StepUpProof } from "@/components/StepUpDialog";
-import { Alert, Badge, Button, Field, Panel, Terminal } from "@/components/ui";
+import { Alert, Badge, Button, Field, Strip, StripList, Terminal } from "@/components/ui";
 
 export type McpTokenRow = {
   id: string;
@@ -56,7 +56,6 @@ export function McpView({
   const [client, setClient] = useState<(typeof CLIENTS)[number]["id"]>("Claude");
   const [revoking, setRevoking] = useState<string | null>(null);
 
-  const expired = tokens.filter((t) => t.expired);
   const file = CLIENTS.find((c) => c.id === client)!.file;
   const config = `// ${file}\n${JSON.stringify(
     { mcpServers: { "dev-tower": { ...server, env: { DT_MCP_TOKEN: "${DT_MCP_TOKEN}", DT_API_URL: origin } } } },
@@ -74,7 +73,7 @@ export function McpView({
     const res = await stepUpRequest<{ token: string }>("/api/tokens", { kind: "MCP", label: name.trim(), scopes: picked, expiresInDays: days }, proof);
     if ("error" in res) return res;
     setVerify(null);
-    setMinted({ token: res.data.token, label: name.trim(), detail: `${picked.length} ${picked.length === 1 ? "scope" : "scopes"} · ${days} days` });
+    setMinted({ token: res.data.token, label: name.trim(), detail: `${picked.length} ${picked.length === 1 ? "scope" : "scopes"}, ${days} days` });
     setName("");
     router.refresh();
   }
@@ -103,30 +102,52 @@ export function McpView({
     <>
       {error && <Alert tone="danger" title={error} />}
 
-      {expired.map((t) => (
-        <Alert
-          key={t.id}
-          tone="danger"
-          title={`Token ${t.label} ${t.expiry}`}
-          body={
-            <>
-              {t.refused > 0
-                ? `Its agent got this error ${t.refused} ${t.refused === 1 ? "time" : "times"}. Renew it, or revoke it if the agent is gone.`
-                : "Renew it, or revoke it if the agent is gone."}
-              <Terminal label={`Error the agent gets for ${t.label}`}>
-                {`{ "error": "token_expired",\n  "message": "This Dev Tower token expired on ${t.expiredOn}. Ask the account owner to renew it at ${origin}/mcp." }`}
-              </Terminal>
-            </>
-          }
-        />
-      ))}
+      {tokens.length > 0 && (
+        <StripList label="Tokens" columns="minmax(0, 1fr) minmax(0, 2fr) 240px" narrow="minmax(0, 1fr)">
+          {tokens.map((t) => (
+            <Strip key={t.id} tone={t.expired ? "danger" : undefined}>
+              <span className="strip-name">{t.label}</span>
+              <div className="ui-col" style={{ gap: 0 }}>
+                <span style={{ fontWeight: t.expired ? 600 : undefined }}>
+                  {t.expiry[0]!.toUpperCase() + t.expiry.slice(1)}, {t.lastUsed}
+                  {t.expired && t.refused > 0 && `. ${t.refused} ${t.refused === 1 ? "call" : "calls"} refused since`}
+                </span>
+                <span className="t-sm c-muted">Reads {t.scopes}</span>
+                {t.expired && (
+                  <details className="t-sm">
+                    <summary>The error its agent gets</summary>
+                    <pre style={{ margin: 0, whiteSpace: "pre-wrap", font: "13px/20px var(--font-mono)" }}>
+                      {`{ "error": "token_expired",\n  "message": "This Dev Tower token expired on ${t.expiredOn}. Ask the account owner to renew it at ${origin}/mcp." }`}
+                    </pre>
+                  </details>
+                )}
+              </div>
+              <span className="ui-row ui-wrap strip-end">
+                {revoking === t.id ? (
+                  <>
+                    <span className="t-sm">Revoke {t.label}? Its agent stops at once.</span>
+                    <Button size="sm" onClick={() => setRevoking(null)}>Keep</Button>
+                    <Button size="sm" variant="danger" onClick={() => revoke(t.id)}>Revoke</Button>
+                  </>
+                ) : (
+                  <>
+                    <Button size="sm" variant="ghost" onClick={() => setRevoking(t.id)} aria-label={`Revoke ${t.label}`}>Revoke</Button>
+                    {t.expired && <Button size="sm" variant="vault" onClick={() => setVerify({ kind: "renew", token: t })}>Verify and renew</Button>}
+                  </>
+                )}
+              </span>
+            </Strip>
+          ))}
+        </StripList>
+      )}
 
-      <div className="ui-row ui-wrap" style={{ gap: 16, alignItems: "stretch" }}>
-        <Panel title="Create a scoped token" className="ui-grow">
-          <div className="ui-col" style={{ gap: 14, padding: 16 }}>
-            <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="claude-desktop · MacBook" maxLength={60} />
+      <div className="ui-grid2" style={{ gap: "32px 48px" }}>
+        <section className="ui-col" style={{ gap: 16 }}>
+          <h2 className="t-heading">Create a token</h2>
+          <div className="ui-col" style={{ gap: 16 }}>
+            <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Claude on my MacBook" maxLength={60} />
             <fieldset className="ui-col" style={{ gap: 8, border: 0, margin: 0, padding: 0 }}>
-              <legend className="t-label" style={{ marginBottom: 6 }}>Scopes · read only</legend>
+              <legend className="t-label" style={{ marginBottom: 6 }}>What it can read</legend>
               {scopes.map((s) => (
                 <label key={s.id} className="ui-row" style={{ gap: 10, alignItems: "flex-start" }}>
                   <input
@@ -152,16 +173,15 @@ export function McpView({
                 ))}
               </span>
             </div>
-            <span className="ui-row" style={{ gap: 12 }}>
+            <span>
               <Button variant="vault" disabled={name.trim().length < 2 || picked.length === 0} onClick={() => setVerify({ kind: "mint" })}>
                 Verify and create token
               </Button>
-              <span className="t-sm c-muted">Needs step-up</span>
             </span>
             {minted && (
               <Alert
                 tone="vault"
-                title="Token created · copy it now"
+                title="Token created, copy it now"
                 body={
                   <>
                     It stays masked here and can&apos;t be shown again. Store it as <code className="t-codesm">DT_MCP_TOKEN</code>.
@@ -179,10 +199,11 @@ export function McpView({
               />
             )}
           </div>
-        </Panel>
+        </section>
 
-        <Panel title="Client config" className="ui-grow">
-          <div className="ui-col" style={{ gap: 12, padding: 16 }}>
+        <section className="ui-col" style={{ gap: 16 }}>
+          <h2 className="t-heading">Connect your agent</h2>
+          <div className="ui-col" style={{ gap: 12 }}>
             <span className="ui-row" role="group" aria-label="MCP client">
               {CLIENTS.map((c) => (
                 <button key={c.id} type="button" className={c.id === client ? "ui-chip is-on" : "ui-chip"} aria-pressed={c.id === client} onClick={() => setClient(c.id)}>
@@ -198,78 +219,45 @@ export function McpView({
               <span className="t-sm c-muted">The token is read from your environment, never pasted in.</span>
             </span>
           </div>
-        </Panel>
+        </section>
       </div>
 
-      <Panel title="Active tokens">
-        {tokens.length === 0 ? (
-          <p className="t-sm c-muted" style={{ margin: 0, padding: 16 }}>No MCP tokens yet. Create one above; it shows here with its scopes and expiry.</p>
-        ) : (
-          <ul className="ui-col" style={{ gap: 0, margin: 0, padding: 0, listStyle: "none" }}>
-            {tokens.map((t) => (
-              <li key={t.id} className="ui-row ui-wrap" style={{ gap: 12, padding: "12px 16px", borderTop: "1px solid var(--line)" }}>
-                <span className="ui-col" style={{ gap: 2 }}>
-                  <span className="ui-row" style={{ gap: 8 }}>
-                    <span className="t-sub">{t.label}</span>
-                    {t.expired && <Badge tone="danger">EXPIRED</Badge>}
-                  </span>
-                  <span className="t-sm c-muted">
-                    {t.scopes} · {t.expiry}
-                    {t.expired && t.refused > 0 && ` · ${t.refused} ${t.refused === 1 ? "call" : "calls"} refused`} · {t.lastUsed}
-                  </span>
-                </span>
-                <span className="ui-row" style={{ gap: 8, marginLeft: "auto" }}>
-                  {revoking === t.id ? (
-                    <>
-                      <span className="t-sm">Revoke {t.label}? Its agent stops at once.</span>
-                      <Button size="sm" onClick={() => setRevoking(null)}>Keep</Button>
-                      <Button size="sm" variant="danger" onClick={() => revoke(t.id)}>Revoke</Button>
-                    </>
-                  ) : (
-                    <>
-                      {t.expired && <Button size="sm" variant="vault" onClick={() => setVerify({ kind: "renew", token: t })}>Verify and renew</Button>}
-                      <Button size="sm" variant="ghost" onClick={() => setRevoking(t.id)}>Revoke</Button>
-                    </>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
-
-      <Panel title="Audit log" actions={<span className="t-sm c-muted">Every MCP call, kept 90 days</span>}>
+      <section className="ui-col" style={{ gap: 12 }}>
+        <h2 className="t-heading">What agents asked for</h2>
         {audit.length === 0 ? (
-          <p className="t-sm c-muted" style={{ margin: 0, padding: 16 }}>No MCP calls yet. Each call an agent makes shows here, allowed or refused.</p>
+          <p className="t-body c-muted" style={{ margin: 0 }}>No MCP calls yet. Each call an agent makes shows here for 90 days, allowed or refused.</p>
         ) : (
-          <div style={{ overflowX: "auto" }}>
-            <table className="ui-table">
-              <thead>
-                <tr>
-                  <th scope="col">Time</th>
-                  <th scope="col">Client</th>
-                  <th scope="col">Tool</th>
-                  <th scope="col">Arguments</th>
-                  <th scope="col">Returned</th>
-                  <th scope="col">Result</th>
-                </tr>
-              </thead>
-              <tbody>
-                {audit.map((a) => (
-                  <tr key={a.id}>
-                    <td className="t-codesm">{a.when}</td>
-                    <td>{a.client}</td>
-                    <td><code className="t-codesm">{a.tool}</code></td>
-                    <td className="t-codesm">{a.args}</td>
-                    <td className="t-sm">{a.returned}</td>
-                    <td><Badge tone={a.result.tone}>{a.result.label}</Badge></td>
+          <>
+            <div className="ui-scroll">
+              <table className="ui-table is-strips" role="table" aria-label="MCP calls">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th role="columnheader">Tool</th>
+                    <th role="columnheader">Time</th>
+                    <th role="columnheader">Client</th>
+                    <th role="columnheader">Arguments</th>
+                    <th role="columnheader">Returned</th>
+                    <th role="columnheader">Result</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody role="rowgroup">
+                  {audit.map((a) => (
+                    <tr key={a.id} role="row">
+                      <td role="cell"><code className="t-codesm">{a.tool}</code></td>
+                      <td role="cell" className="c-muted">{a.when}</td>
+                      <td role="cell">{a.client}</td>
+                      <td role="cell" data-label="Arguments"><code className="t-codesm" style={{ overflowWrap: "anywhere" }}>{a.args}</code></td>
+                      <td role="cell" data-label="Returned">{a.returned}</td>
+                      <td role="cell"><Badge tone={a.result.tone}>{a.result.label}</Badge></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <span className="t-sm c-muted">Every call is kept for 90 days.</span>
+          </>
         )}
-      </Panel>
+      </section>
 
       <StepUpDialog
         open={!!verify}

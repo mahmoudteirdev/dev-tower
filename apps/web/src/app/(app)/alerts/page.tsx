@@ -1,5 +1,6 @@
 import { requireWorkspace } from "@/lib/access";
 import { canSnooze, syncAlerts } from "@/lib/alerts";
+import { atLeast } from "@/lib/members";
 import { AlertsView, type AlertItem, type Tab } from "./AlertsView";
 
 const DAY_MS = 86_400_000;
@@ -10,6 +11,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
   const now = new Date();
   const { checkedAt, active, upcoming, snoozed, resolved } = await syncAlerts(user.id, workspace.id, now);
   const want = (await searchParams).tab?.toLowerCase();
+  const viewer = !atLeast(workspace.role, "DEVELOPER");
   const asked = TABS.find((t) => t.toLowerCase() === want);
 
   const tone = (s: string) => (s === "critical" ? "danger" : s === "warning" ? "warn" : "") as AlertItem["tone"];
@@ -23,7 +25,8 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
       subject: a.subject,
       title: a.title,
       why: a.why,
-      cta: a.cta ?? null,
+      // The leak response names keys, so client viewers can't open it.
+      cta: viewer && a.kind === "Leak" ? null : (a.cta ?? null),
       tone: tone(a.severity),
       snoozable: canSnooze(a),
     };

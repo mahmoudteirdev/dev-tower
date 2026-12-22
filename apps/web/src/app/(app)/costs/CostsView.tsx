@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Badge, Button, Dialog, Field } from "@/components/ui";
+import { PageHeader } from "@/components/PageHeader";
+import { plural } from "@/components/project-issues";
+import { Alert, Button, Dialog, Field, Strip, StripList } from "@/components/ui";
 import type { CostsSummary } from "@/lib/costs";
 
 function money(cents: number, exact = false) {
@@ -32,7 +34,7 @@ export function CostsView({ costs, projects, providers, tips }: Props) {
   const [removing, setRemoving] = useState<string | null>(null);
   const saved = useRef(budget);
 
-  // Budget updates the KPI and chart line as you type; it saves after a pause.
+  // Budget updates the header and chart line as you type; it saves after a pause.
   useEffect(() => {
     if (budget === saved.current) return;
     const t = setTimeout(async () => {
@@ -62,74 +64,44 @@ export function CostsView({ costs, projects, providers, tips }: Props) {
 
   return (
     <>
-      <div className="ui-row ui-wrap" style={{ justifyContent: "space-between", gap: 16 }}>
-        <div className="ui-col" style={{ gap: 2 }}>
-          <h1 className="t-title">Costs</h1>
-          <span className="t-sm c-muted">
-            From the monthly amounts you enter. Final amounts are on each provider&apos;s invoice.
-          </span>
-        </div>
-        <div className="ui-row">
-          <Badge tone="plain">{costs.monthLabel}</Badge>
-          <Button variant="primary" onClick={() => setAdding("")}>Add a cost</Button>
-        </div>
-      </div>
-
-      <section className="ui-kpis">
-        <div className="ui-kpi">
-          <span className="t-label c-muted">Month to date</span>
-          <span className="t-metric">{money(costs.monthToDate, true)}</span>
-          <span className="t-sm c-muted">
-            {costs.providerCount ? `across ${costs.providerCount} ${costs.providerCount === 1 ? "provider" : "providers"} · estimated` : "No costs entered yet"}
-          </span>
-        </div>
-        <div className="ui-kpi">
-          <span className="t-label c-muted">Projected {costs.monthName}</span>
-          <span className="t-metric">{money(costs.projected)}</span>
-          {costs.hasLastMonth ? (
-            <span className={delta > 0 ? "t-sm c-warn" : "t-sm c-muted"}>
-              {delta === 0 ? "Same as last month" : `${delta > 0 ? "+" : "−"}${money(Math.abs(delta))} vs last month`}
-            </span>
-          ) : (
-            <span className="t-sm c-muted">No earlier months entered</span>
-          )}
-        </div>
-        <div className="ui-kpi">
-          <span className="t-label c-muted">Paying for idle things</span>
-          <span className="t-metric" title="Dev Tower can't see traffic yet, so it can't tell what's idle">—</span>
-          <span className="t-sm c-muted">Needs traffic data, not connected yet</span>
-        </div>
-        <div className="ui-kpi">
-          <span className="t-label c-muted">Budget alert</span>
-          <span className="t-metric">{b ? money(b) : "Off"}</span>
-          <span className={b && costs.projected > b ? "t-sm c-danger" : "t-sm c-muted"}>
-            {!b ? "Set one below" : costs.projected > b ? "Projected is over budget" : `${money(b - costs.projected)} of headroom left`}
-          </span>
-        </div>
-      </section>
+      <PageHeader
+        title={empty ? "No costs entered yet" : `${costs.monthName} will cost about ${money(costs.projected)}`}
+        subtitle={
+          <>
+            {!empty && (
+              <>
+                {money(costs.monthToDate, true)} so far
+                {costs.hasLastMonth && (delta === 0 ? ", the same as last month" : <>, <span className={delta > 0 ? "c-warn" : undefined}>{money(Math.abs(delta))} {delta > 0 ? "more" : "less"} than last month</span></>)}
+                {b ? (
+                  <>, {costs.projected > b ? <span className="c-danger">{money(costs.projected - b)} over your {money(b)} budget</span> : `${money(b - costs.projected)} under your ${money(b)} budget`}</>
+                ) : ""}
+                .{" "}
+              </>
+            )}
+            Worked out from the monthly amounts you enter; the final ones are on each provider&apos;s invoice.
+          </>
+        }
+        actions={<Button variant="primary" onClick={() => setAdding("")}>Add a cost</Button>}
+      />
 
       {empty && (
-        <Alert
-          tone="vault"
-          title="Add what you pay each month"
-          body="Dev Tower doesn't read provider bills yet. Enter each plan or service once with the month it started; history and projections follow from that."
-          action={<Button size="sm" onClick={() => setAdding("")}>Add a cost</Button>}
-        />
+        <p className="t-body" style={{ margin: 0, maxWidth: "68ch" }}>
+          Dev Tower doesn&apos;t read provider bills yet. Enter each plan or service once with the month it started; history and projections follow from that.
+        </p>
       )}
 
-      <div className="ui-grid2">
-        <section className="dt-panel">
-          <div className="dt-panel-head">
-            <h2 className="dt-panel-title">Last 6 months</h2>
-            <span className="t-sm c-muted">{costs.monthName} is projected</span>
+      <div className="ui-grid2" style={{ gap: "32px 48px" }}>
+        {!empty && (
+          <>
+        <section className="ui-col" style={{ gap: 12 }}>
+          <div className="ui-row ui-wrap" style={{ gap: "4px 16px", alignItems: "baseline" }}>
+            <h2 className="t-heading">Last 6 months</h2>
+            {costs.months.length > 1 && <span className="t-sm c-muted">{costs.monthName} is projected</span>}
           </div>
           {costs.months.length < 2 ? (
-            <div className="ui-col" style={{ padding: 16, gap: 4 }}>
-              <span className="t-metric">{money(costs.projected)}</span>
-              <span className="t-sm c-muted">
-                {empty ? "Nothing entered yet." : `Only ${costs.monthName} so far. Add older entries with the month they started to see a trend.`}
-              </span>
-            </div>
+            <p className="t-body c-muted" style={{ margin: 0 }}>
+              Only {costs.monthName} so far. Add older entries with the month they started to see a trend.
+            </p>
           ) : (
             <div
               className="dt-bars"
@@ -154,138 +126,91 @@ export function CostsView({ costs, projects, providers, tips }: Props) {
           )}
         </section>
 
-        <section className="dt-panel">
-          <div className="dt-panel-head">
-            <h2 className="dt-panel-title">By provider</h2>
-            <span className="t-sm c-muted">projected</span>
-          </div>
-          <div className="ui-col" style={{ padding: 16, gap: 12 }}>
-            {costs.byProvider.length === 0 && <span className="t-sm c-muted">Providers appear here once you add a cost.</span>}
-            {costs.byProvider.map((p) => (
-              <div key={p.name} className="ui-col" style={{ gap: 4 }}>
-                <div className="ui-row">
-                  <span className="t-sub">{p.name}</span>
-                  <span className="t-sm c-muted ui-truncate" title={p.what}>{p.what}</span>
-                  <span className="t-code" style={{ marginLeft: "auto" }}>{money(p.cents)}</span>
-                </div>
-                <div className="dt-meter" aria-hidden>
-                  <div className="dt-meter-fill" style={{ width: `${(p.cents / costs.byProvider[0]!.cents) * 100}%`, background: "var(--beacon)" }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
+        <CostTable title="By provider" rows={costs.byProvider.map((p) => ({ ...p, slug: null }))} />
 
-      <div className="ui-grid2">
-        <section className="dt-panel">
-          <div className="dt-panel-head">
-            <h2 className="dt-panel-title">By project</h2>
-            <span className="t-sm c-muted">{costs.monthName}, projected</span>
-          </div>
-          <table className="ui-table">
-            <tbody>
-              {costs.byProject.map((p) => (
-                <tr key={p.name}>
-                  <td>
-                    <div className="ui-col" style={{ gap: 0 }}>
-                      {p.slug ? <Link className="t-code ui-cell-link" href={`/projects/${p.slug}`}>{p.name}</Link> : <span className="t-code">{p.name}</span>}
-                      <span className="t-sm c-muted ui-truncate" title={p.what}>{p.what}</span>
-                    </div>
-                  </td>
-                  <td className="t-code" style={{ textAlign: "right" }}>{money(p.cents, true)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="t-sm c-muted" style={{ margin: 0, padding: "12px 16px" }}>
-            {costs.projectsWithoutCosts > 0
-              ? `${costs.projectsWithoutCosts} ${costs.projectsWithoutCosts === 1 ? "project has" : "projects have"} no costs entered.`
-              : "Every project has costs entered."}
-          </p>
+        <section className="ui-col" style={{ gap: 12 }}>
+          <CostTable title="By project" rows={costs.byProject} />
+          {costs.projectsWithoutCosts > 0 && (
+            <span className="t-sm c-muted">{plural(costs.projectsWithoutCosts, "project has", "projects have")} no costs entered.</span>
+          )}
         </section>
 
-        <section className="dt-panel">
-          <div className="dt-panel-head">
-            <h2 className="dt-panel-title">Budget</h2>
-          </div>
-          <div className="ui-col" style={{ padding: 16, gap: 8 }}>
-            <div className="dt-field">
-              <label htmlFor="budget">Alert me when the projected month passes</label>
-              <div className="ui-row">
-                <span className="t-code c-muted">$</span>
-                <input
-                  id="budget"
-                  className="dt-input"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  style={{ maxWidth: 140 }}
-                  value={budget}
-                  onChange={(e) => setBudget(e.target.value.replace(/[^0-9]/g, "").slice(0, 5))}
-                  aria-describedby="budget-help"
-                />
-              </div>
-              <span id="budget-help" className="dt-field-help">
-                Shows in Alerts. Leave it empty to turn the alert off.{" "}
-                <span aria-live="polite">{saveState === "saving" ? "Saving…" : saveState === "saved" ? "Saved." : saveState === "error" ? "Couldn't save." : ""}</span>
-              </span>
+          </>
+        )}
+        <section className="ui-col" style={{ gap: 12 }}>
+          <h2 className="t-heading">Budget</h2>
+          <div className="dt-field">
+            <label htmlFor="budget">Alert me when the projected month passes</label>
+            <div className="ui-row">
+              <span className="c-muted">$</span>
+              <input
+                id="budget"
+                className="dt-input"
+                inputMode="numeric"
+                autoComplete="off"
+                style={{ maxWidth: 140 }}
+                value={budget}
+                onChange={(e) => setBudget(e.target.value.replace(/[^0-9]/g, "").slice(0, 5))}
+                aria-describedby="budget-help"
+              />
             </div>
+            <span id="budget-help" className="dt-field-help">
+              Shows in Alerts. Leave it empty to turn the alert off.{" "}
+              <span aria-live="polite">{saveState === "saving" ? "Saving…" : saveState === "saved" ? "Saved." : saveState === "error" ? "Couldn't save." : ""}</span>
+            </span>
           </div>
         </section>
       </div>
 
       {tips.length > 0 && (
-        <section className="dt-panel">
-          <div className="dt-panel-head">
-            <h2 className="dt-panel-title">Worth a look</h2>
-          </div>
-          <ul className="ui-col" style={{ listStyle: "none", margin: 0, padding: 16, gap: 12 }}>
+        <section className="ui-col" style={{ gap: 12 }}>
+          <h2 className="t-heading">Worth a look</h2>
+          <StripList label="Worth a look" columns="minmax(0, 1fr) auto" narrow="minmax(0, 1fr)">
             {tips.map((t) => (
-              <li key={t.title} className="ui-row" style={{ gap: 12 }}>
-                <div className="ui-col" style={{ gap: 2, minWidth: 0, flex: 1 }}>
-                  <span className="t-sub">{t.title}</span>
+              <Strip key={t.title}>
+                <div className="ui-col" style={{ gap: 2 }}>
+                  <span className="strip-name">{t.title}</span>
                   <span className="t-sm c-muted">{t.why}</span>
                 </div>
-                {"href" in t.action ? (
-                  <Link className="dt-btn dt-btn-sm" href={t.action.href}>{t.action.label}</Link>
-                ) : (
-                  <Button size="sm" onClick={() => setAdding((t.action as { provider: string }).provider)}>{t.action.label}</Button>
-                )}
-              </li>
+                <span>
+                  {"href" in t.action ? (
+                    <Link className="dt-btn dt-btn-sm" href={t.action.href}>{t.action.label}</Link>
+                  ) : (
+                    <Button size="sm" onClick={() => setAdding((t.action as { provider: string }).provider)}>{t.action.label}</Button>
+                  )}
+                </span>
+              </Strip>
             ))}
-          </ul>
+          </StripList>
         </section>
       )}
 
       {!empty && (
-        <section className="dt-panel">
-          <div className="dt-panel-head">
-            <h2 className="dt-panel-title">What you entered</h2>
-            <span className="t-sm c-muted">Removing an older cost keeps it in the months it was paid</span>
-          </div>
+        <section className="ui-col" style={{ gap: 12 }}>
+          <h2 className="t-heading">What you entered</h2>
           <div className="ui-scroll">
-            <table className="ui-table">
-              <thead>
-                <tr>
-                  <th>Provider</th>
-                  <th>What</th>
-                  <th>Project</th>
-                  <th>Since</th>
-                  <th style={{ textAlign: "right" }}>Per month</th>
-                  <th><span className="ui-sr-only">Actions</span></th>
+            <table className="ui-table is-strips" role="table" aria-label="What you entered">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader">Provider</th>
+                  <th role="columnheader">What</th>
+                  <th role="columnheader">Project</th>
+                  <th role="columnheader">Since</th>
+                  <th role="columnheader">Per month</th>
+                  <th role="columnheader"><span className="ui-sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {costs.entries.map((e) => (
-                  <tr key={e.id}>
-                    <td className="t-sub">{e.provider}</td>
-                    <td className="t-sm">{e.label}</td>
-                    <td className="t-code">{e.project}</td>
-                    <td className="t-codesm c-muted">{e.since}{e.ended && ` → ${e.ended}`}</td>
-                    <td className="t-code" style={{ textAlign: "right" }}>{e.monthly}</td>
-                    <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                  <tr key={e.id} role="row">
+                    <td role="cell" className="strip-name">{e.provider}</td>
+                    <td role="cell">{e.label}</td>
+                    <td role="cell">{e.project}</td>
+                    <td role="cell" data-label="Since" className="c-muted">{e.since}{e.ended && ` to ${e.ended}`}</td>
+                    <td role="cell" data-label="Per month" style={{ fontVariantNumeric: "tabular-nums" }}>{e.monthly}</td>
+                    <td role="cell" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                       {e.ended ? (
-                        <Badge tone="plain">ENDED</Badge>
+                        <span className="c-muted">Ended</span>
                       ) : removing === e.id ? (
                         <span className="ui-row" style={{ justifyContent: "flex-end" }}>
                           <Button size="sm" variant="ghost" onClick={() => setRemoving(null)}>Keep</Button>
@@ -300,11 +225,34 @@ export function CostsView({ costs, projects, providers, tips }: Props) {
               </tbody>
             </table>
           </div>
+          <span className="t-sm c-muted">Removing an older cost keeps it in the months it was paid.</span>
         </section>
       )}
 
       <AddCostDialog key={String(adding)} open={adding !== false} initialProvider={adding || ""} onClose={() => setAdding(false)} projects={projects} providers={providers} onAdded={() => router.refresh()} />
     </>
+  );
+}
+
+/** What this month comes to, split one way. */
+function CostTable({ title, rows }: { title: string; rows: { name: string; slug: string | null; what: string; cents: number }[] }) {
+  return (
+    <section className="ui-col" style={{ gap: 12 }}>
+      <h2 className="t-heading">{title}</h2>
+      <table className="ui-table" aria-label={title}>
+        <tbody>
+          {rows.map((p) => (
+            <tr key={p.name}>
+              <td style={{ paddingLeft: 0 }}>
+                <span className="t-sub">{p.slug ? <Link href={`/projects/${p.slug}`}>{p.name}</Link> : p.name}</span>
+                <div className="c-muted">{p.what}</div>
+              </td>
+              <td className="t-body" style={{ textAlign: "right", paddingRight: 0, fontVariantNumeric: "tabular-nums" }}>{money(p.cents, true)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }
 

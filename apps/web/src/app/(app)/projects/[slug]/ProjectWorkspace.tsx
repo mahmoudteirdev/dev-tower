@@ -102,7 +102,7 @@ export function ProjectWorkspace({ project: p, history, viewer = false }: { proj
                 const bad = run.targets.filter((t) => t.status === "FAILED").map((t) => t.target);
                 const good = run.targets.filter((t) => t.status !== "FAILED").map((t) => t.target);
                 // No destination at all means it stopped before the upload.
-                const state = !good.length ? "Failed" : bad.length ? "Partial" : "Verified";
+                const state = !good.length ? "Failed" : bad.length ? "Partial" : "Uploaded";
                 return (
                   <Strip key={run.id} tone={state === "Failed" ? "danger-soft" : state === "Partial" ? "warn" : undefined}>
                     <span className="strip-name">{run.resource}</span>
@@ -110,7 +110,7 @@ export function ProjectWorkspace({ project: p, history, viewer = false }: { proj
                     <span className="c-muted">{run.bytes ? formatBytes(run.bytes) : "No file"}</span>
                     <span className="t-codesm c-muted" title="SHA-256 fingerprint">{run.sha}</span>
                     <span>
-                      <Badge tone={state === "Verified" ? "ok" : state === "Partial" ? "warn" : "danger"}>{state}</Badge>
+                      <Badge tone={state === "Uploaded" ? "ok" : state === "Partial" ? "warn" : "danger"}>{state}</Badge>
                       {good.length > 0 && ` on ${good.join(", ")}`}
                       {bad.length > 0 && `, ${bad.join(", ")} failed`}
                     </span>
