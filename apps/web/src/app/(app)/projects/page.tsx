@@ -1,7 +1,8 @@
 import { CopyCommand } from "@/components/CopyCommand";
+import { NoProjects } from "@/components/NoProjects";
 import { PageHeader } from "@/components/PageHeader";
 import { ProjectsTable } from "@/components/ProjectsTable";
-import { Panel } from "@/components/ui";
+import { Strip, StripList } from "@/components/ui";
 import Link from "next/link";
 import { requireWorkspace } from "@/lib/access";
 import prisma from "@/lib/db";
@@ -10,7 +11,6 @@ import { loadWorkspace, projectRow } from "@/lib/workspace";
 export default async function ProjectsPage() {
   const { workspace } = await requireWorkspace();
   const ws = await loadWorkspace(workspace.id);
-  const n = ws.projects.length;
   const archived = await prisma.project.findMany({
     where: { workspaceId: workspace.id, archivedAt: { not: null } },
     orderBy: { archivedAt: "desc" },
@@ -21,39 +21,23 @@ export default async function ProjectsPage() {
     <>
       <PageHeader
         title="Projects"
-        subtitle={
-          ws.lastScan
-            ? `${n} ${n === 1 ? "project" : "projects"} · ${ws.databaseCount} ${ws.databaseCount === 1 ? "database" : "databases"} · last scan ${ws.lastScan}`
-            : "No scans yet"
-        }
-        actions={<CopyCommand command="dt scan ~/code" label="dt scan" />}
+        subtitle={ws.lastScan ? `Last scan ${ws.lastScan}` : "No scans yet"}
+        actions={ws.projects.length > 0 && <CopyCommand command="dt scan ~/code" label="dt scan" />}
       />
-      {n === 0 ? (
-        <Panel>
-          <div className="ui-col" style={{ alignItems: "center", padding: "48px 24px", textAlign: "center" }}>
-            <span className="t-sub">
-              Run <code className="dt-code">dt scan ~/code</code> to map your projects
-            </span>
-            <CopyCommand command="dt scan ~/code" label="dt scan ~/code" size="sm" />
-          </div>
-        </Panel>
-      ) : (
-        <section className="dt-panel">
-          <ProjectsTable rows={ws.projects.map(projectRow)} variant="all" />
-        </section>
-      )}
+      {ws.projects.length ? <ProjectsTable rows={ws.projects.map(projectRow)} variant="all" /> : <NoProjects />}
       {archived.length > 0 && (
-        <Panel title="Archived">
-          <ul className="ui-col" style={{ listStyle: "none", margin: 0, padding: "8px 16px", gap: 8 }}>
+        <section className="ui-col" style={{ gap: 8 }}>
+          <h2 className="t-heading">Archived</h2>
+          <StripList label="Archived projects" columns="minmax(0, 1fr) auto auto">
             {archived.map((p) => (
-              <li key={p.slug} className="ui-row">
-                <code className="t-code">{p.name}</code>
-                <span className="t-sm c-muted">archived {p.archivedAt!.toISOString().slice(0, 10)}</span>
-                <Link className="t-sm" style={{ marginLeft: "auto" }} href={`/projects/${p.slug}/shut-down`}>Shutdown report</Link>
-              </li>
+              <Strip key={p.slug}>
+                <span className="strip-name">{p.name}</span>
+                <span className="c-muted">Archived {p.archivedAt!.toISOString().slice(0, 10)}</span>
+                <Link href={`/projects/${p.slug}/shut-down`}>Shutdown report</Link>
+              </Strip>
             ))}
-          </ul>
-        </Panel>
+          </StripList>
+        </section>
       )}
     </>
   );

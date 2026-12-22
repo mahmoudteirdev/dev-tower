@@ -10,9 +10,10 @@ export function StripList({ label, columns, children }: { label: string; columns
 }
 
 /**
- * One strip. `danger` and `warn` push it out of line and colour it, so give it
- * a cell that says why: colour and position never carry the message alone.
+ * One strip. A tone pushes it out of line and colours it, so give it a cell
+ * that says why: colour and position never carry the message alone. `danger` is
+ * filled, for what can't wait; `danger-soft` and `warn` are tinted.
  */
-export function Strip({ tone, children }: { tone?: "danger" | "warn"; children: ReactNode }) {
+export function Strip({ tone, children }: { tone?: "danger" | "danger-soft" | "warn"; children: ReactNode }) {
   return <li className={tone ? `strip is-${tone}` : "strip"}>{children}</li>;
 }

@@ -85,6 +85,12 @@ export function KitGallery() {
           <span><Badge tone="danger">Shared host</Badge> <code className="dt-code">ep-demo.neon.tech</code></span>
           <span className="ui-row" style={{ justifyContent: "space-between" }}><b>.env isn&apos;t in .gitignore</b> <Button size="sm">Respond</Button></span>
         </Strip>
+        <Strip tone="danger-soft">
+          <span className="strip-name">blog-cms</span>
+          <span className="c-muted">Cloudflare</span>
+          <span>Neon Postgres</span>
+          <Badge tone="danger">Shared host</Badge>
+        </Strip>
         <Strip tone="warn">
           <span className="strip-name">invoice-app</span>
           <span className="c-muted">Vercel</span>

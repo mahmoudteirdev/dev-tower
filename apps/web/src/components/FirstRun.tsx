@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import type { FirstRunState } from "@/lib/first-run";
 import { CopyCommand } from "./CopyCommand";
-import { Alert, Badge, Button, Kpi, Steps } from "./ui";
+import { Alert, Badge, Button, Steps } from "./ui";
 
 const POLL_MS = 4000;
 
@@ -21,7 +21,7 @@ function Command({ help, command }: { help: ReactNode; command: string }) {
   );
 }
 
-/** Web-FirstRun: install, sign in, scan. Watches for the first scan and says what it found. */
+/** Install, sign in, scan. Watches for the first scan and says what it found. */
 export function FirstRun({ initial, login, scan, workspace }: { initial: FirstRunState; login: string; scan: string; workspace: string | null }) {
   const router = useRouter();
   const [state, setState] = useState(initial);
@@ -77,40 +77,19 @@ export function FirstRun({ initial, login, scan, workspace }: { initial: FirstRu
 
   return (
     <div className="ui-col" style={{ gap: 24, maxWidth: 980, width: "100%" }}>
-      <div className="ui-col" style={{ gap: 6 }}>
-        <span style={{ alignSelf: "flex-start" }}><Badge tone="ok">AAL2 · ACCOUNT SECURED</Badge></span>
-        <h1 className="t-title">Map your first project</h1>
-        <p className="t-body c-muted" style={{ margin: 0 }}>
-          Dev Tower learns your stack from your code. Three steps, about two minutes.
-        </p>
-      </div>
+      <h1 className="t-title">Map your first project</h1>
 
       <div className="ui-firstrun">
-        <Steps
-          label="First run"
-          current={current}
-          steps={steps.map((s, i) => ({ ...s, action: <Badge tone={i < current ? "ok" : undefined}>{i < current ? "DONE" : "TO DO"}</Badge> }))}
-        />
+        <Steps label="First run" current={current} steps={steps.map((s, i) => ({ ...s, action: i < current ? <Badge tone="ok">Done</Badge> : undefined }))} />
       </div>
 
       <div role="status">
         {found ? (
           <Alert tone="ok" title={found.title} body={found.body} action={<Button size="sm" variant="primary" onClick={() => router.refresh()}>Open Command Center</Button>} />
         ) : (
-          <div className="dt-panel ui-row" style={{ gap: 12, padding: "12px 16px" }}>
-            <span aria-hidden style={{ width: 10, height: 10, flex: "none", borderRadius: 999, background: "var(--beacon)" }} />
-            <span className="t-sm">Waiting for your first scan… this page updates by itself.</span>
-          </div>
+          <p className="t-body c-muted" style={{ margin: 0 }}>Waiting for your first scan… this page updates by itself.</p>
         )}
       </div>
-
-      {!found && (
-        <div className="ui-kpis" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))" }}>
-          <Kpi label="Projects" value="—" hint="After first scan" />
-          <Kpi label="Databases" value="—" hint="After first scan" />
-          <Kpi label="Backups" value="—" hint="Connect storage" href="/settings/storage" />
-        </div>
-      )}
     </div>
   );
 }

@@ -139,7 +139,7 @@ button.dt-node { cursor: pointer; }
 .ui-col { display: flex; flex-direction: column; gap: var(--space-2); }
 .ui-wrap { flex-wrap: wrap; }
 .ui-grow { flex: 1 1 auto; min-width: 0; }
-.ui-shell { display: flex; flex-wrap: wrap; min-height: 900px; background: var(--bg); }
+.ui-shell { display: flex; flex-wrap: wrap; min-height: 900px; background: var(--bg); align-content: flex-start; }
 .ui-side { flex: 1 1 220px; max-width: 100%; box-sizing: border-box; padding: var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: 2px; }
 @media (min-width: 900px) { .ui-side { max-width: 240px; } }
 .ui-main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; }
@@ -286,8 +286,6 @@ dialog.ui-cmdk[open] { display: flex; }
 .ui-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-cell-link { display: inline-block; max-width: 28ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; color: var(--ink); text-decoration: none; }
 .ui-cell-link:hover, .ui-cell-link:focus-visible { text-decoration: underline; }
-.ui-due { padding: var(--space-2) var(--space-1); border-bottom: 1px solid var(--line); }
-.ui-due:last-child { border-bottom: 0; }
 .dt-diff-value { display: inline-block; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; color: var(--ink); }
 
 /* Recovery Kit: 24 words in a 4-column grid; the print sheet replaces the page when printing. */
@@ -396,19 +394,20 @@ a.dt-node:hover, button.dt-node:hover { border-color: var(--ink-muted); }
 .ui-dl dd { margin: 0; overflow-wrap: anywhere; }
 
 /* Strips: one thing per strip, cells line up down the board. A strip that needs
-   you leaves the line to the left and takes colour; its cell says why. Red is
-   filled, yellow is tinted, so the worst one is seen first. */
+   you leaves the line to the left and takes colour; its cell says why. Only
+   what can't wait is filled red; the rest is tinted, so the worst is seen first. */
 .strips { --cols: minmax(0, 1fr); list-style: none; margin: 0; padding: 0 0 0 16px; display: flex; flex-direction: column; gap: 4px; }
 .strip { display: grid; grid-template-columns: var(--cols); align-items: center; gap: var(--space-2) var(--space-4); min-height: 48px; box-sizing: border-box; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); text-decoration: none; transition: transform 160ms ease-out, background-color 160ms ease-out; }
 .strip > * { min-width: 0; }
 .strip-name { font-size: 16px; line-height: 24px; font-weight: 600; overflow-wrap: anywhere; }
-.strip.is-warn, .strip.is-danger { transform: translateX(-16px); }
+.strip[class*=" is-"] { transform: translateX(-16px); }
 .strip.is-warn { background: var(--warn-soft); }
+.strip.is-danger-soft { background: var(--danger-soft); }
 .strip.is-danger { background: var(--danger); }
-.strip.is-danger, .strip.is-danger :is(a, .dt-badge, .c-muted, .c-danger, .c-warn, .t-code, .t-codesm) { color: var(--on-danger); }
-.strip.is-danger .dt-code { background: transparent; color: inherit; padding: 0; }
-.strip.is-danger .dt-btn { border-color: currentColor; color: inherit; background: transparent; }
-.strip.is-danger :focus-visible { outline-color: var(--on-danger); }
+.is-strips tr.is-danger, :is(.strip, .is-strips tr).is-danger :is(a, .dt-badge, .c-muted, .c-danger, .c-warn, .t-code, .t-codesm), .strip.is-danger { color: var(--on-danger); }
+:is(.strip, .is-strips) .dt-code { background: transparent; color: inherit; padding: 0; overflow-wrap: anywhere; }
+:is(.strip, .is-strips tr).is-danger .dt-btn { border-color: currentColor; color: inherit; background: transparent; }
+:is(.strip, .is-strips tr).is-danger :focus-visible { outline-color: var(--on-danger); }
 .strip-end { justify-self: end; }
 
 /* A table laid out as strips: same look, still a real table. */
@@ -416,13 +415,48 @@ a.dt-node:hover, button.dt-node:hover { border-color: var(--ink-muted); }
 .ui-table.is-strips th { padding: 0 var(--space-4) var(--space-1); }
 .ui-table.is-strips td { border: 0; height: 48px; box-sizing: border-box; padding: var(--space-2) var(--space-4); background: var(--surface); }
 .ui-table.is-strips td:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); } .ui-table.is-strips td:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
-.ui-table.is-strips tbody tr:hover td { background: var(--surface-raised); }
+.ui-table.is-strips tbody tr { background: none; }
+.ui-table.is-strips tbody tr:not([class]):hover td { background: var(--surface-raised); }
+.ui-scroll:has(> .is-strips) { padding-left: 16px; container: strips / inline-size; }
+.ui-table.is-strips tr[class] { transform: translateX(-16px); }
+.ui-table.is-strips tr.is-warn td { background: var(--warn-soft); }
+.ui-table.is-strips tr.is-danger-soft td { background: var(--danger-soft); }
+.ui-table.is-strips tr.is-danger td { background: var(--danger); }
+
+/* What a project needs: the worst in bold with its button, the rest as links under it. */
+.strip-why { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.strip-why ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.strip-why li { font-size: 13px; line-height: 20px; }
+.strip-why li:first-child { font-size: 14px; font-weight: 600; }
+.strip-why li a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
+.strip-why li a:hover { text-decoration-color: currentColor; }
+.strip-why .dt-btn { flex: none; }
 
 @media (max-width: 899px) {
   .strips { padding-left: 12px; }
   .strip { grid-template-columns: minmax(0, 1fr) auto; }
   .strip-name { grid-column: 1 / -1; }
-  .strip.is-warn, .strip.is-danger { transform: translateX(-12px); }
+  .strip[class*=" is-"], .ui-table.is-strips tr[class] { transform: translateX(-12px); }
+  .ui-scroll:has(> .is-strips) { padding-left: 12px; }
+}
+
+/* No room for columns: each row becomes a strip with its name on top, and a cell
+   that needs its heading says it. Goes by the table's own width, not the screen's. */
+@container strips (max-width: 759px) {
+  .ui-table.is-strips, .ui-table.is-strips tbody { display: flex; flex-direction: column; gap: 4px; }
+  .ui-table.is-strips thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .ui-table.is-strips tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--surface); }
+  .ui-table.is-strips tbody tr.is-warn { background: var(--warn-soft); }
+  .ui-table.is-strips tbody tr.is-danger-soft { background: var(--danger-soft); }
+  .ui-table.is-strips tbody tr.is-danger { background: var(--danger); }
+  .ui-table.is-strips tbody tr td, .ui-table.is-strips tbody tr:not([class]):hover td { height: auto; padding: 0; background: none; font-size: 13px; }
+  .ui-table.is-strips td:is(:first-child, :last-child) { grid-column: 1 / -1; }
+  .ui-table.is-strips td[data-label]::before { content: attr(data-label) ": "; }
+  .strip-why { flex-wrap: wrap; }
+}
+@media (max-width: 719px) {
+  .dt-alert { grid-template-columns: 16px minmax(0, 1fr); }
+  .dt-alert > :nth-child(n + 3) { grid-column: 2; justify-self: start; }
 }
 
 /* A short set of radio choices on one line. */

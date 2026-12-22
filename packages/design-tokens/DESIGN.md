@@ -11,8 +11,9 @@ spec in `Dev-Tower/handoff` still decides behaviour.
 
 - **One strip per thing.** A project, a run or a device is one full-width strip
   with its cells in the same places as the strips above and below.
-- **What needs you leaves the line.** It shifts left and takes colour: red is
-  filled, yellow is tinted. One cell says why, in words.
+- **What needs you leaves the line.** It shifts left and takes colour. Only what
+  can't wait is filled red: a leak, something that has expired. The rest is tinted
+  red or yellow. One cell says why, in words. The Command Center puts the worst first.
 - **A page opens with a sentence from the data**, such as "1 project needs you".
   No row of number cards.
 - **One alert at the top of a page, the worst one.** The rest sit on their own strip.

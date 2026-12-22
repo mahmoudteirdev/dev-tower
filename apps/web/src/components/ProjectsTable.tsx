@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Badge, Button } from "@/components/ui";
+import { needsYou, STATUS_WORD, stripTone } from "./project-status";
 
 export interface ProjectRowData {
   slug: string;
@@ -17,27 +18,52 @@ export interface ProjectRowData {
   tone: "danger" | "warn" | "ok";
 }
 
+/** One thing a project needs, and where to deal with it. */
+export interface ProjectIssue {
+  text: ReactNode;
+  action: string;
+  href?: string;
+}
+
 type Filter = { label: string; test: (r: ProjectRowData) => boolean };
 
 const OVERVIEW_FILTERS: Filter[] = [
   { label: "All", test: () => true },
-  { label: "Healthy", test: (r) => r.status === "HEALTHY" },
-  { label: "Issues", test: (r) => r.status !== "HEALTHY" },
+  { label: "Needs you", test: needsYou },
+  { label: "Healthy", test: (r) => !needsYou(r) },
 ];
 
 const ALL_FILTERS: Filter[] = [
   { label: "All", test: () => true },
-  { label: "Issues", test: (r) => r.status !== "HEALTHY" },
-  { label: "Healthy", test: (r) => r.status === "HEALTHY" },
+  { label: "Needs you", test: needsYou },
+  { label: "Healthy", test: (r) => !needsYou(r) },
   { label: "Backup stale", test: (r) => r.status === "STALE" || !!r.lastBackup?.failed },
 ];
 
+function Issues({ project, issues }: { project: string; issues: ProjectIssue[] }) {
+  const [first] = issues;
+  return (
+    <div className="strip-why">
+      <ul>
+        {issues.map((x, i) => <li key={i}>{i > 0 && x.href ? <Link href={x.href}>{x.text}</Link> : x.text}</li>)}
+      </ul>
+      {first?.href && (
+        <Link className="dt-btn dt-btn-sm" href={first.href}>
+          {first.action}
+          <span className="ui-sr-only"> for {project}</span>
+        </Link>
+      )}
+    </div>
+  );
+}
+
 /**
- * Projects table with filter chips and a name filter. `overview` is the
- * Command Center's; `all` (the Projects page) adds counts, a hosting filter
- * and the Env keys and Drift columns.
+ * Projects as strips, with filter chips and a name filter. `overview` is the
+ * Command Center's and says what each project needs; `all` (the Projects page)
+ * adds counts, a hosting filter and the Env keys and Drift columns. The roles
+ * are spelled out because narrow screens lay the rows out as grids.
  */
-export function ProjectsTable({ rows, variant }: { rows: ProjectRowData[]; variant: "overview" | "all" }) {
+export function ProjectsTable({ rows, variant, issues = {} }: { rows: ProjectRowData[]; variant: "overview" | "all"; issues?: Record<string, ProjectIssue[]> }) {
   const full = variant === "all";
   const filters = full ? ALL_FILTERS : OVERVIEW_FILTERS;
   const hostings = ["Any", ...new Set(rows.map((r) => r.hosting).filter((h) => h !== "—"))];
@@ -58,9 +84,8 @@ export function ProjectsTable({ rows, variant }: { rows: ProjectRowData[]; varia
   }
 
   return (
-    <>
-      <div className="dt-panel-head" style={{ flexWrap: "wrap" }}>
-        {!full && <h2 className="dt-panel-title">Projects</h2>}
+    <section className="ui-col" style={{ gap: 12 }}>
+      <div className="ui-row ui-wrap" style={{ gap: "8px 16px" }}>
         <div className="ui-row ui-wrap" role="group" aria-label="Filter projects">
           {filters.map((f) => (
             <button
@@ -107,61 +132,63 @@ export function ProjectsTable({ rows, variant }: { rows: ProjectRowData[]; varia
 
       {shown.length > 0 ? (
         <div className="ui-scroll">
-          <table className="ui-table">
-            <thead>
-              <tr>
-                <th>Project</th>
-                <th>Hosting</th>
-                <th>Databases</th>
-                {full ? (
-                  <>
-                    <th>Env keys</th>
-                    <th>Drift</th>
-                  </>
-                ) : (
-                  <th>Services</th>
-                )}
-                <th>Last backup</th>
-                <th>Status</th>
+          <table className="ui-table is-strips" role="table" aria-label="Projects">
+            <thead role="rowgroup">
+              <tr role="row">
+                {(full
+                  ? ["Project", "Hosting", "Databases", "Env keys", "Drift", "Last backup", "Status"]
+                  : ["Project", "Runs on", "Last backup", "Needs you"]
+                ).map((h) => <th key={h} role="columnheader">{h}</th>)}
               </tr>
             </thead>
-            <tbody>
-              {shown.map((r) => (
-                <tr key={r.slug}>
-                  <td>
-                    <Link href={`/projects/${r.slug}`} className="t-code ui-cell-link" title={r.name}>
-                      {r.name}
-                    </Link>
-                  </td>
-                  <td>{r.hosting}</td>
-                  <td className="t-sm">{r.databases.join(", ") || "—"}</td>
-                  {full ? (
-                    <>
-                      <td className="t-code">{r.keyCount}</td>
-                      <td className={r.driftCount ? "t-sm c-warn" : "t-sm c-muted"}>
-                        {r.driftCount ? `${r.driftCount} ${r.driftCount === 1 ? "key" : "keys"}` : "None"}
-                      </td>
-                    </>
-                  ) : (
-                    <td className="t-sm c-muted">{r.services.join(", ") || "—"}</td>
-                  )}
-                  <td className={r.lastBackup?.failed ? "t-codesm c-danger" : "t-codesm c-muted"}>
-                    {r.lastBackup ? (
-                      (r.lastBackup.failed ? "Failed · " : "") + r.lastBackup.when
+            <tbody role="rowgroup">
+              {shown.map((r) => {
+                const waiting = needsYou(r);
+                const tone = stripTone(r);
+                const failed = !!r.lastBackup?.failed;
+                return (
+                  <tr key={r.slug} role="row" className={tone && `is-${tone}`}>
+                    <td role="cell">
+                      <Link href={`/projects/${r.slug}`} className="strip-name ui-cell-link" title={r.name}>
+                        {r.name}
+                      </Link>
+                    </td>
+                    {full ? (
+                      <>
+                        <td role="cell" data-label="Hosting">{r.hosting}</td>
+                        <td role="cell" data-label="Databases">{r.databases.join(", ") || "—"}</td>
+                        <td role="cell" data-label="Env keys">{r.keyCount}</td>
+                        <td role="cell" data-label="Drift">
+                          {r.driftCount ? `${r.driftCount} ${r.driftCount === 1 ? "key" : "keys"}` : "None"}
+                        </td>
+                      </>
                     ) : (
-                      <span title="No backups have run for this project yet">—</span>
+                      <td role="cell">{[r.hosting, ...r.databases, ...r.services].filter((x) => x !== "—").join(", ") || "—"}</td>
                     )}
-                  </td>
-                  <td>
-                    <Badge tone={r.tone}>{r.status}</Badge>
-                  </td>
-                </tr>
-              ))}
+                    <td role="cell" data-label="Last backup" className="c-muted">
+                      {r.lastBackup ? (
+                        (failed ? "Failed, " : "") + r.lastBackup.when
+                      ) : (
+                        <span title="No backups have run for this project yet">None yet</span>
+                      )}
+                    </td>
+                    <td role="cell">
+                      {issues[r.slug] ? (
+                        <Issues project={r.name} issues={issues[r.slug]!} />
+                      ) : (
+                        <Badge tone={waiting && r.tone === "ok" ? "warn" : r.tone}>
+                          {waiting && r.status === "HEALTHY" ? "Backup failed" : (STATUS_WORD[r.status] ?? r.status)}
+                        </Badge>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       ) : (
-        <div className="ui-col" style={{ alignItems: "center", padding: "48px 24px", textAlign: "center" }}>
+        <div className="ui-col" style={{ alignItems: "flex-start", gap: 8, padding: "16px 0" }}>
           <span className="t-sub">{q ? `No projects match “${q}”` : "No projects match"}</span>
           <span className="t-sm c-muted">
             Run <code className="dt-code">dt scan</code> in the folder that holds it, or clear the filter.
@@ -171,6 +198,6 @@ export function ProjectsTable({ rows, variant }: { rows: ProjectRowData[]; varia
           </Button>
         </div>
       )}
-    </>
+    </section>
   );
 }
