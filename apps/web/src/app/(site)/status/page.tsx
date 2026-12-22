@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Strip, StripList } from "@/components/ui";
 import prisma from "@/lib/db";
 
 export const metadata: Metadata = { title: "Status · Dev Tower" };
@@ -38,41 +39,42 @@ async function check(): Promise<{ name: string; detail: string; state: State; no
   ];
 }
 
-const BADGE: Record<State, string> = { OPERATIONAL: "dt-badge-ok", DEGRADED: "dt-badge-warn", DOWN: "dt-badge-danger" };
+const WORD: Record<State, { text: string; className: string; tone?: "warn" | "danger-soft" }> = {
+  OPERATIONAL: { text: "Working", className: "c-ok" },
+  DEGRADED: { text: "Slow", className: "c-warn", tone: "warn" },
+  DOWN: { text: "Down", className: "c-danger", tone: "danger-soft" },
+};
 
 export default async function StatusPage() {
   const services = await check();
   const worst: State = services.some((s) => s.state === "DOWN") ? "DOWN" : services.some((s) => s.state === "DEGRADED") ? "DEGRADED" : "OPERATIONAL";
   const at = new Date().toISOString().slice(11, 16);
-  const headline = { OPERATIONAL: "All systems operational", DEGRADED: "Some systems are slow", DOWN: "Something is down" }[worst];
+  const headline = { OPERATIONAL: "Everything is working", DEGRADED: "Something is slow", DOWN: "Something is down" }[worst];
 
   return (
-    <div className="s-wrap" style={{ padding: "72px 24px" }}>
-      <div className="ui-col" style={{ gap: 32, maxWidth: 880 }}>
-        <div className="ui-col" style={{ gap: 12 }}>
-          <span className="s-eyebrow">Status</span>
-          <h1 className="s-h1" style={{ fontSize: 44 }}>{headline}</h1>
-          <span className="t-sm c-muted">Checked at {at} UTC · refreshed every minute</span>
+    <div className="s-wrap s-page" style={{ gap: 48 }}>
+      <div className="ui-col" style={{ gap: 24 }}>
+        <div className="ui-col" style={{ gap: 8 }}>
+          <h1 className="t-title">{headline}</h1>
+          <p className="c-muted" style={{ margin: 0 }}>Checked at {at} UTC. Refreshed every minute.</p>
         </div>
-        <p className="t-body c-muted" style={{ margin: 0 }}>
-          If Dev Tower is down, your apps keep running. We sit beside your stack, not in front of it. This page checks Dev Tower from Dev Tower itself; outside monitoring and uptime history come later.
-        </p>
-        <div className="dt-panel">
+        <StripList label="Services" columns="minmax(0, 1fr) minmax(0, 2fr) auto" narrow="minmax(0, 1fr) auto">
           {services.map((s) => (
-            <div key={s.name} className="s-status-row">
-              <div className="ui-col" style={{ gap: 2, flex: 1, minWidth: 220 }}>
-                <span className="t-sub">{s.name}</span>
-                <span className="t-sm c-muted">{s.note ?? s.detail}</span>
-              </div>
-              <span className={`dt-badge ${BADGE[s.state]}`}>{s.state}</span>
-            </div>
+            <Strip key={s.name} tone={WORD[s.state].tone}>
+              <span className="strip-name">{s.name}</span>
+              <span>{s.note ?? s.detail}</span>
+              <span className={WORD[s.state].className} style={{ fontWeight: 600 }}>{WORD[s.state].text}</span>
+            </Strip>
           ))}
-        </div>
-        <section className="ui-col" style={{ gap: 12 }}>
-          <h2 className="t-heading">Past incidents</h2>
-          <p className="t-body c-muted" style={{ margin: 0 }}>No incidents recorded yet.</p>
-        </section>
+        </StripList>
       </div>
+      <p className="s-text">
+        If Dev Tower is down, your apps keep running: it sits beside your stack, not in front of it. This page is checked by Dev Tower itself, so a full outage takes it down too.
+      </p>
+      <section className="ui-col" style={{ gap: 12 }}>
+        <h2 className="t-heading">Past incidents</h2>
+        <p className="s-text">No incidents recorded yet.</p>
+      </section>
     </div>
   );
 }

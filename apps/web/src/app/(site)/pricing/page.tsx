@@ -7,23 +7,7 @@ export const metadata: Metadata = { title: "Pricing · Dev Tower" };
 const dollars = (cents: number) => `$${cents / 100}`;
 
 /** Prices and limits come from lib/plans.ts, the same table billing enforces. */
-const PLAN_COPY = {
-  HOBBY: { tagline: "For a few side projects", cta: "Start free", per: "forever" },
-  PRO: { tagline: "For the developer with a dozen apps", cta: `Start ${TRIAL_DAYS}-day trial`, per: "per month" },
-  STUDIO: { tagline: "For freelancers with clients", cta: `Start ${TRIAL_DAYS}-day trial`, per: "per month" },
-} as const;
-
-function features(id: (typeof PLAN_ORDER)[number]) {
-  const p = PLANS[id];
-  return [
-    p.projects === null ? "Unlimited projects" : `${p.projects} projects`,
-    p.seats === 1 ? "1 seat" : `${p.seats} seats, then ${dollars(SEAT_CENTS)} per extra seat`,
-    p.clientWorkspaces ? "A separate workspace for each client" : null,
-    "Map, env drift and leak response",
-    "Encrypted backups and restore drills",
-    "Phone app, dt CLI, Copilot and MCP",
-  ].filter((f): f is string => !!f);
-}
+const price = (id: (typeof PLAN_ORDER)[number]) => (PLANS[id].priceCents ? `${dollars(PLANS[id].priceCents)} a month` : "Free");
 
 const FAQ = [
   [
@@ -44,65 +28,60 @@ const FAQ = [
 
 export default function PricingPage() {
   return (
-    <>
-      <section style={{ padding: "72px 0 40px" }}>
-        <div className="s-wrap ui-col" style={{ gap: 16, alignItems: "flex-start" }}>
-          <span className="s-eyebrow">Pricing</span>
-          <h1 className="s-h1">Priced per developer, not per secret.</h1>
-          <p className="s-lead">
-            Every plan has every feature, including the full security gate, encryption and step-up. You pay for projects, seats and client workspaces, never for safety.
-          </p>
+    <div className="s-wrap s-page">
+      <section className="ui-col" style={{ gap: 32 }}>
+        <h1 className="s-h1">
+          Free for {PLANS.HOBBY.projects} projects, {dollars(PLANS.PRO.priceCents)}&nbsp;a&nbsp;month for unlimited
+        </h1>
+        <div className="ui-scroll" style={{ paddingLeft: 0 }}>
+          <table className="ui-table is-strips" role="table" aria-label="Plans">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader">Plan</th>
+                <th role="columnheader">Price</th>
+                <th role="columnheader">Projects</th>
+                <th role="columnheader">Seats</th>
+                <th role="columnheader">Client workspaces</th>
+                <th role="columnheader"><span className="ui-sr-only">Start</span></th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {PLAN_ORDER.map((id) => {
+                const p = PLANS[id];
+                return (
+                  <tr role="row" key={id}>
+                    <th role="rowheader" scope="row"><span className="strip-name">{p.name}</span></th>
+                    <td role="cell">{price(id)}</td>
+                    <td role="cell" data-label="Projects">{p.projects ?? "Unlimited"}</td>
+                    <td role="cell" data-label="Seats">{p.seats === 1 ? "1" : `${p.seats}, then ${dollars(SEAT_CENTS)} each`}</td>
+                    <td role="cell" data-label="Client workspaces">{p.clientWorkspaces ? "One per client" : "No"}</td>
+                    <td role="cell">
+                      <div className="ui-row ui-cell-end"><Link className={id === "PRO" ? "dt-btn dt-btn-primary" : "dt-btn"} href="/sign-in" aria-label={`${p.priceCents ? `Start ${TRIAL_DAYS}-day trial` : "Start free"}, ${p.name}`}>
+                        {p.priceCents ? `Start ${TRIAL_DAYS}-day trial` : "Start free"}
+                      </Link></div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
+        <p className="s-text">
+          Every plan has every feature: the map, env drift, leak response, encrypted backups and restore drills, the phone app, the dt CLI, Copilot and MCP, all behind the same Passkey and 2FA.
+        </p>
       </section>
-      <section style={{ paddingBottom: 72 }}>
-        <div className="s-wrap s-grid3">
-          {PLAN_ORDER.map((id) => {
-            const p = PLANS[id];
-            const copy = PLAN_COPY[id];
-            const featured = id === "PRO";
-            return (
-              <div key={id} className={featured ? "s-card is-featured" : "s-card"} style={{ gap: 16 }}>
-                <div className="ui-row" style={{ justifyContent: "space-between" }}>
-                  <h2 className="t-heading" style={{ margin: 0 }}>{p.name}</h2>
-                  {featured && <span className="dt-badge dt-badge-beacon">RECOMMENDED</span>}
-                </div>
-                <span className="t-sm c-muted">{copy.tagline}</span>
-                <div className="ui-row" style={{ gap: 8, alignItems: "baseline" }}>
-                  <span className="s-h2">{dollars(p.priceCents)}</span>
-                  <span className="t-sm c-muted">{copy.per}</span>
-                </div>
-                <Link className={featured ? "dt-btn dt-btn-primary dt-btn-touch" : "dt-btn dt-btn-touch"} href="/sign-in">
-                  {copy.cta}
-                </Link>
-                <ul className="s-list">
-                  {features(id).map((f) => (
-                    <li key={f}>
-                      <span className="c-ok" aria-hidden>✓</span>
-                      <span className="t-sm">{f}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
+
+      <section className="ui-col" style={{ gap: 40 }}>
+        <h2 className="t-title">Before you start</h2>
+        <dl className="s-topics">
+          {FAQ.map(([q, a]) => (
+            <div key={q} className="s-topic">
+              <dt className="t-sub">{q}</dt>
+              <dd className="s-text">{a}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
-      <section className="s-sec">
-        <div className="s-wrap ui-col" style={{ gap: 24 }}>
-          <div className="ui-col" style={{ gap: 12 }}>
-            <span className="s-eyebrow">Questions</span>
-            <h2 className="s-h2">Anything else, ask us.</h2>
-          </div>
-          <div className="s-faq" style={{ maxWidth: 760 }}>
-            {FAQ.map(([q, a]) => (
-              <details key={q}>
-                <summary>{q}</summary>
-                <p>{a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-    </>
+    </div>
   );
 }

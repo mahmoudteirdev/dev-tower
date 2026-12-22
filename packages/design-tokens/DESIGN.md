@@ -68,6 +68,7 @@ env keys, hosts, hashes.
 | 32 / 40 (22 / 28 on a phone) | 600 | Page title |
 | 22 / 28 | 600 | Dialog titles, key figures |
 | 16 / 24 | 600 | Strip names, panel titles |
+| 16 / 26 | 400 | Text on the public site |
 | 14 / 22 | 400 | Body |
 | 13 / 20 | 400 or 500 | Secondary text, field labels, states, code |
 

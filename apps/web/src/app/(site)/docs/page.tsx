@@ -8,13 +8,12 @@ export default function QuickstartPage() {
   return (
     <>
       <DocHead
-        eyebrow="Get started"
         title="Quickstart"
         lead="From zero to a map of every app, host and database in about five minutes. You need Node, pnpm and a browser that can use a Passkey."
       />
 
       <DocStep n={1} title="Get the CLI">
-        <p className="t-body c-muted">
+        <p className="t-body">
           The dt CLI isn’t on npm yet. Build it once from a clone of the Dev Tower repository, then point a <code className="dt-code">dt</code> alias at it so it runs from any folder.
         </p>
         <pre className="dt-term">
@@ -27,7 +26,7 @@ export default function QuickstartPage() {
       </DocStep>
 
       <DocStep n={2} title="Sign in">
-        <p className="t-body c-muted">
+        <p className="t-body">
           Prints a link and a code. Open the link, check the code matches, and approve with your Passkey or 2FA code. The token is saved in <code className="dt-code">~/.dev-tower</code>. If you run Dev Tower yourself, add <code className="dt-code">--api &lt;your address&gt;</code> once; dt remembers it.
         </p>
         <pre className="dt-term">
@@ -40,7 +39,7 @@ export default function QuickstartPage() {
       </DocStep>
 
       <DocStep n={3} title="Scan your code folder">
-        <p className="t-body c-muted">
+        <p className="t-body">
           Reads package.json, .env files, Prisma schemas, Vercel and Wrangler config. Add <code className="dt-code">--dry-run</code> to see what would be sent without sending anything.
         </p>
         <pre className="dt-term">
@@ -52,7 +51,7 @@ export default function QuickstartPage() {
       </DocStep>
 
       <DocStep n={4} title="Guard your commits">
-        <p className="t-body c-muted">
+        <p className="t-body">
           Run it inside a repository. It adds a pre-commit hook that blocks env files and any of your vault values from being committed.
         </p>
         <pre className="dt-term">
@@ -61,29 +60,29 @@ export default function QuickstartPage() {
         </pre>
       </DocStep>
 
-      <div className="s-card" style={{ borderColor: "var(--vault)" }}>
-        <span className="t-heading">Before your first backup: create your Recovery Kit</span>
-        <span className="t-sm c-muted">
+      <section className="ui-col" style={{ gap: 10 }}>
+        <h2 className="t-heading">Before your first backup, create your Recovery Kit</h2>
+        <p className="t-body">
           Your 24 words open your backups without Dev Tower. Keep them somewhere safe and offline. <Link href="/docs/recovery-kit">How the Recovery Kit works</Link>
-        </span>
-      </div>
+        </p>
+      </section>
 
       <section className="ui-col" style={{ gap: 12 }}>
         <h2 className="t-heading">Next</h2>
-        <div className="s-grid3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))" }}>
-          <Link href="/docs/mcp" className="s-card" style={{ textDecoration: "none", color: "inherit" }}>
-            <span className="t-sub">Connect an AI agent</span>
-            <span className="t-sm c-muted">Scoped, read-only MCP tokens for Claude and others.</span>
-          </Link>
-          <Link href="/docs/recovery-kit" className="s-card" style={{ textDecoration: "none", color: "inherit" }}>
-            <span className="t-sub">Restore a backup</span>
-            <span className="t-sm c-muted">dt restore --kit, with or without Dev Tower.</span>
-          </Link>
-          <Link href="/docs/cli" className="s-card" style={{ textDecoration: "none", color: "inherit" }}>
-            <span className="t-sub">Every CLI command</span>
-            <span className="t-sm c-muted">login, scan, guard, restore, export and leak scan.</span>
-          </Link>
-        </div>
+        <dl className="s-defs">
+          <div>
+            <dt><Link href="/docs/mcp">Connect an AI agent</Link></dt>
+            <dd>Scoped, read-only MCP tokens for Claude and others.</dd>
+          </div>
+          <div>
+            <dt><Link href="/docs/recovery-kit">Restore a backup</Link></dt>
+            <dd>dt restore --kit, with or without Dev Tower.</dd>
+          </div>
+          <div>
+            <dt><Link href="/docs/cli">Every CLI command</Link></dt>
+            <dd>login, scan, guard, restore, export and leak scan.</dd>
+          </div>
+        </dl>
       </section>
     </>
   );

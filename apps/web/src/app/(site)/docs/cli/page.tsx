@@ -45,23 +45,23 @@ const GROUPS: { title: string; commands: [string, string][] }[] = [
 export default function CliPage() {
   return (
     <>
-      <DocHead eyebrow="Reference" title="CLI commands" lead={<>Every dt command. Values are never printed: they show as names, counts or <span className="dt-redact">[REDACTED]</span>.</>} />
+      <DocHead title="CLI commands" lead={<>Every dt command. Values are never printed: they show as names, counts or <span className="dt-redact">[REDACTED]</span>.</>} />
       {GROUPS.map((g) => (
         <section key={g.title} className="ui-col" style={{ gap: 12 }}>
           <h2 className="t-heading">{g.title}</h2>
-          <div className="dt-panel">
-            {g.commands.map(([cmd, what], i) => (
-              <div key={cmd} className="ui-col" style={{ gap: 4, padding: "12px 16px", borderTop: i ? "1px solid var(--line)" : undefined }}>
-                <code className="t-code" style={{ fontFamily: "var(--font-mono)", fontSize: 13 }}>{cmd}</code>
-                <span className="t-sm c-muted">{what}</span>
+          <dl className="s-defs">
+            {g.commands.map(([cmd, what]) => (
+              <div key={cmd}>
+                <dt><code className="t-code">{cmd}</code></dt>
+                <dd>{what}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </section>
       ))}
       <section className="ui-col" style={{ gap: 8 }}>
         <h2 className="t-heading">Where dt keeps things</h2>
-        <p className="t-body c-muted">
+        <p className="t-body">
           Your sign-in token lives in <code className="dt-code">~/.dev-tower/credentials.json</code>. Set <code className="dt-code">DT_HOME</code> to use another folder.
         </p>
       </section>

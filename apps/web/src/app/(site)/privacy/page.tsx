@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Alert } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Privacy · Dev Tower" };
 
@@ -15,7 +16,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
       <>
         <p><strong>Account:</strong> name, email, Passkey public keys and your 2FA setup (never your 2FA secret in readable form).</p>
         <p><strong>Your stack:</strong> project, host and database names, env key names, statuses, sizes and timestamps.</p>
-        <p><strong>Secret values:</strong> stored encrypted with AES-256-GCM and shown only to you after step-up. Our server holds the encryption key; the Security page explains when it decrypts.</p>
+        <p><strong>Secret values:</strong> stored encrypted with AES-256-GCM and shown only to you after your Passkey or 2FA. Our server holds the encryption key; the Security page explains when it decrypts.</p>
         <p><strong>Model and storage keys:</strong> a Claude, Gemini or OpenAI key, S3 keys or a Google Drive token you add are stored encrypted like your other secrets.</p>
         <p><strong>Activity:</strong> an audit log of sign-ins, reveals, restores and tokens, with the device used.</p>
         <p><strong>Billing:</strong> your plan. Card details will stay with our payment provider, [PAYMENT PROVIDER].</p>
@@ -28,7 +29,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
   },
   {
     title: "Where it lives",
-    body: <p>Account and map data are stored in [REGION] with [HOSTING PROVIDER]. Backups are written, encrypted, to [BACKUP STORAGE].</p>,
+    body: <p>Account and map data are stored in [REGION] with [HOSTING PROVIDER]. Backups are written, encrypted, to the S3 bucket or Google Drive a workspace connects, or to [BACKUP STORAGE] if it hasn’t connected one.</p>,
   },
   {
     title: "Who else touches it",
@@ -55,26 +56,23 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
 
 export default function PrivacyPage() {
   return (
-    <div className="s-wrap" style={{ padding: "48px 24px 72px" }}>
-      <article className="s-prose">
-        <div role="note" style={{ padding: "12px 16px", border: "1px solid var(--warn)", borderRadius: 10 }}>
-          <strong>Design draft, not legal text.</strong> <span className="c-muted">A lawyer writes the final policy, and every [BRACKET] is filled before launch.</span>
-        </div>
-        <div className="ui-col" style={{ gap: 16 }}>
-          <span className="s-eyebrow">Privacy</span>
-          <h1 className="s-h1">Privacy</h1>
-          <p className="s-lead">
-            The short version: we keep what we need to draw your map and send alerts. Secret values and backups are encrypted, and your Recovery Kit opens backups without us. See <Link href="/security">Security</Link> for exactly who can decrypt what.
-          </p>
-          <span className="t-sm c-muted">Last updated [DATE] · Applies to devtower.app, the dt CLI, the mobile app and the MCP server</span>
-        </div>
+    <div className="s-wrap s-page" style={{ gap: 48 }}>
+      <Alert tone="warn" title="Design draft, not legal text" body="A lawyer writes the final policy, and every [BRACKET] is filled before launch." />
+      <div className="ui-col" style={{ gap: 16 }}>
+        <h1 className="t-title">Privacy</h1>
+        <p className="s-text">
+          We keep what we need to draw your map and send alerts. Secret values and backups are encrypted, and your Recovery Kit opens backups without us. See <Link href="/security">Security</Link> for exactly who can decrypt what.
+        </p>
+        <p className="t-sm c-muted">Last updated [DATE]. Applies to devtower.app, the dt CLI, the mobile app and the MCP server.</p>
+      </div>
+      <div className="s-topics">
         {SECTIONS.map((s) => (
-          <section key={s.title} className="ui-col t-body" style={{ gap: 10 }}>
+          <section key={s.title} className="s-topic">
             <h2 className="t-heading">{s.title}</h2>
-            {s.body}
+            <div className="s-text">{s.body}</div>
           </section>
         ))}
-      </article>
+      </div>
     </div>
   );
 }
