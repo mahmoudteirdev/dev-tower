@@ -392,3 +392,8 @@ a.dt-node:hover, button.dt-node:hover { border-color: var(--ink-muted); }
 /* First run: each step carries a command, so marks and badges sit at the top. */
 .ui-firstrun .dt-steps { margin: 0; }
 .ui-firstrun .dt-step { grid-template-columns: 28px minmax(0, 1fr) auto; align-items: start; }
+
+/* Facts about one thing: label column, value column. */
+.ui-dl { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px 12px; margin: 0; font-size: 13px; line-height: 20px; }
+.ui-dl dt { color: var(--ink-muted); }
+.ui-dl dd { margin: 0; overflow-wrap: anywhere; }

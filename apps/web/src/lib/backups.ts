@@ -2,16 +2,8 @@ import "server-only";
 
 import { spawn } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
-import { join, resolve } from "node:path";
-import {
-  downloadBackup,
-  GoogleDriveBackupDriver,
-  LocalFolderBackupDriver,
-  runEncryptedBackup,
-  S3BackupDriver,
-  type BackupStorageDriver,
-  type BackupTargetType,
-} from "@dev-tower/backup";
+import { join } from "node:path";
+import { downloadBackup, runEncryptedBackup } from "@dev-tower/backup";
 import { decryptSecret, redactTextForAI } from "@dev-tower/core";
 import type { Prisma } from "@prisma/client";
 import { readOnlyProjects, readOnlyReason, type CurrentWorkspace } from "./members";
@@ -20,6 +12,7 @@ import prisma from "./db";
 import { formatBytes } from "./format";
 import { pushNewAlerts } from "./push";
 import { SecurityGateError } from "./security-gate";
+import { destinationOf, destinationsFor, noteUpload } from "./storage";
 import { fingerprint } from "./workspace";
 
 /**
@@ -35,63 +28,6 @@ const ENV_ORDER = ["production", "preview", "local"];
 export interface TableCount {
   table: string;
   rows: number;
-}
-
-// ---------------------------------------------------------------- destinations
-
-export interface Destination {
-  target: BackupTargetType;
-  label: string;
-  /** Where it writes, without credentials. */
-  location: string | null;
-  driver: BackupStorageDriver | null;
-  /** What to set when it isn't configured. */
-  setup: string;
-}
-
-export function destinations(): Destination[] {
-  const env = process.env;
-  const localDir = env.BACKUP_LOCAL_DIR ? resolve(env.BACKUP_LOCAL_DIR) : null;
-  const s3 = env.BACKUP_S3_BUCKET && env.BACKUP_S3_ACCESS_KEY_ID && env.BACKUP_S3_SECRET_ACCESS_KEY;
-  const drive = env.GOOGLE_DRIVE_CLIENT_ID && env.GOOGLE_DRIVE_CLIENT_SECRET && env.GOOGLE_DRIVE_REFRESH_TOKEN;
-  return [
-    {
-      target: "local",
-      label: "Local folder",
-      location: localDir,
-      driver: localDir ? new LocalFolderBackupDriver(localDir) : null,
-      setup: "Set BACKUP_LOCAL_DIR in apps/web/.env",
-    },
-    {
-      target: "s3",
-      label: "AWS S3",
-      location: s3 ? `s3://${env.BACKUP_S3_BUCKET}/${env.BACKUP_S3_REGION ?? ""}` : null,
-      driver: s3
-        ? new S3BackupDriver({
-            bucket: env.BACKUP_S3_BUCKET!,
-            region: env.BACKUP_S3_REGION || "us-east-1",
-            accessKeyId: env.BACKUP_S3_ACCESS_KEY_ID!,
-            secretAccessKey: env.BACKUP_S3_SECRET_ACCESS_KEY!,
-            endpoint: env.BACKUP_S3_ENDPOINT || undefined,
-          })
-        : null,
-      setup: "Set the BACKUP_S3_* keys in apps/web/.env",
-    },
-    {
-      target: "google_drive",
-      label: "Google Drive",
-      location: drive ? "Drive › Dev Tower Backups" : null,
-      driver: drive
-        ? new GoogleDriveBackupDriver({
-            clientId: env.GOOGLE_DRIVE_CLIENT_ID!,
-            clientSecret: env.GOOGLE_DRIVE_CLIENT_SECRET!,
-            refreshToken: env.GOOGLE_DRIVE_REFRESH_TOKEN!,
-            folderId: env.GOOGLE_DRIVE_FOLDER_ID || undefined,
-          })
-        : null,
-      setup: "Set the GOOGLE_DRIVE_* keys in apps/web/.env",
-    },
-  ];
 }
 
 // ---------------------------------------------------------------- postgres tools
@@ -241,11 +177,12 @@ export async function createBackupRuns(ws: BackupWorkspace, scope: { projectId?:
       throw new SecurityGateError("These projects are read-only on the current plan, so they keep their last backup.", 409, "READ_ONLY");
     }
     jobIds = [];
+    const inUse = (await destinationsFor(ws.id)).filter((d) => d.driver).map((d) => d.target);
     for (const l of targets) {
       const job =
         (await prisma.backupJob.findFirst({ where: { projectId: l.projectId, resourceId: l.resourceId } })) ??
         (await prisma.backupJob.create({
-          data: { projectId: l.projectId, resourceId: l.resourceId, targets: destinations().filter((d) => d.driver).map((d) => d.target) },
+          data: { projectId: l.projectId, resourceId: l.resourceId, targets: inUse },
         }));
       if (!jobIds.includes(job.id)) jobIds.push(job.id);
     }
@@ -342,8 +279,8 @@ export async function executeBackupRun(runId: string) {
     log.say(`dump ok · ${formatBytes(dump.stdout.byteLength)}`);
 
     stage = "upload";
-    const dests = destinations().filter((d) => d.driver);
-    if (dests.length === 0) throw new StageError("upload", "No backup destination is set up. Set BACKUP_LOCAL_DIR or the S3 keys.");
+    const dests = (await destinationsFor(project.workspaceId)).filter((d) => d.driver);
+    if (dests.length === 0) throw new StageError("upload", "No backup destination is set up. Connect one in Settings › Storage.");
     // Sealed for the workspace owner's Recovery Kit.
     const kit = project.workspace.owner.recoveryKit;
     const result = await runEncryptedBackup({
@@ -357,13 +294,15 @@ export async function executeBackupRun(runId: string) {
     log.say(`encrypt ok · AES-256-GCM · sha256:${fingerprint(result.metadata.plaintextSha256)}${result.kitId ? ` · locked to ${result.kitId}` : " · no Recovery Kit yet"}`);
 
     for (const u of result.uploads) {
-      const label = dests.find((d) => d.target === u.target)!.label;
+      const { label, storageId } = dests.find((d) => d.target === u.target)!;
+      await noteUpload(storageId, u.ok ? null : u.error);
       log.say(u.ok ? `${label} upload ok` : `${label} upload failed: ${u.error}`);
       await prisma.backupSnapshot.create({
         data: {
           jobId: run.jobId,
           runId,
           target: u.target,
+          storageId,
           remoteKey: u.ok ? u.remoteKey : "",
           remoteId: u.ok ? u.remoteId : undefined,
           plaintextSha256: result.metadata.plaintextSha256,
@@ -433,15 +372,25 @@ export async function assertDrillable(userId: string, runId: string) {
 }
 
 /** Downloads and decrypts a run's archive, preferring the local copy. */
-async function downloadRun(run: { plaintextSha256: string | null; snapshots: { status: string; target: string; remoteId: string | null; remoteKey: string }[] }) {
-  const dests = destinations();
-  const snapshot = run.snapshots
-    .filter((s) => s.status === "UPLOADED" && dests.some((d) => d.target === s.target && d.driver))
-    .sort((a, b) => Number(b.target === "local") - Number(a.target === "local"))[0];
-  if (!snapshot) throw new StageError("download", "No destination holding this backup is set up on this server.");
-  const dest = dests.find((d) => d.target === snapshot.target)!;
-  const raw = await downloadBackup(dest.driver!, snapshot.remoteId ?? snapshot.remoteKey, run.plaintextSha256!, process.env.VAULT_MASTER_KEY!);
-  return { raw, label: dest.label };
+async function downloadRun(
+  workspaceId: string,
+  run: { plaintextSha256: string | null; snapshots: { status: string; target: string; storageId: string | null; remoteId: string | null; remoteKey: string }[] },
+) {
+  const uploaded = run.snapshots.filter((s) => s.status === "UPLOADED").sort((a, b) => Number(b.target === "local") - Number(a.target === "local"));
+  // One copy that can't be read (an expired account, a deleted file) must not hide a good one.
+  let failure: string | null = null;
+  for (const snapshot of uploaded) {
+    const dest = await destinationOf(workspaceId, snapshot);
+    if (!dest) continue;
+    try {
+      const raw = await downloadBackup(dest.driver!, snapshot.remoteId ?? snapshot.remoteKey, run.plaintextSha256!, process.env.VAULT_MASTER_KEY!);
+      return { raw, label: dest.label };
+    } catch (err) {
+      failure = `${dest.label}: ${message(err)}`;
+    }
+  }
+  if (failure) throw new StageError("download", `No copy of this backup could be read. ${failure}`);
+  throw new StageError("download", "The storage holding this backup was disconnected. The file is still there; if it was locked to your Recovery Kit, dt restore opens it.");
 }
 
 export async function executeDrill(drillId: string) {
@@ -456,7 +405,7 @@ export async function executeDrill(drillId: string) {
   let created = false;
 
   try {
-    const { raw, label } = await downloadRun(run);
+    const { raw, label } = await downloadRun(run.job.project.workspaceId, run);
     const dest = { label };
     log.say(`download ok from ${dest.label} · SHA-256 matches · decrypted ${formatBytes(raw.byteLength)}`);
 
@@ -570,7 +519,7 @@ export async function executeProductionRestore(drillId: string) {
     log.say(`safety backup #${safe.number} ok · current data saved`);
 
     // 2. The chosen backup.
-    const { raw, label } = await downloadRun(run);
+    const { raw, label } = await downloadRun(project.workspaceId, run);
     log.say(`download ok from ${label} · SHA-256 matches · decrypted ${formatBytes(raw.byteLength)}`);
 
     // 3. Restore in one transaction: any error rolls everything back.

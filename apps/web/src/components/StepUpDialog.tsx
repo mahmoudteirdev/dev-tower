@@ -12,6 +12,8 @@ export type StepUpProof =
 
 export interface StepUpFailure {
   error: string;
+  /** The server's error code: tells a wrong proof from a refused action. */
+  code?: string;
   lockedUntil?: string;
 }
 
@@ -30,7 +32,7 @@ export async function stepUpRequest<T>(
     body: JSON.stringify({ ...body, stepUp: proof }),
   });
   const data = (await res.json().catch(() => ({}))) as T & Partial<StepUpFailure>;
-  if (!res.ok) return { error: data.error ?? "That didn't work. Try again.", lockedUntil: data.lockedUntil };
+  if (!res.ok) return { error: data.error ?? "That didn't work. Try again.", code: data.code, lockedUntil: data.lockedUntil };
   return { data };
 }
 

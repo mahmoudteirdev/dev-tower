@@ -16,7 +16,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
         <p><strong>Account:</strong> name, email, Passkey public keys and your 2FA setup (never your 2FA secret in readable form).</p>
         <p><strong>Your stack:</strong> project, host and database names, env key names, statuses, sizes and timestamps.</p>
         <p><strong>Secret values:</strong> stored encrypted with AES-256-GCM and shown only to you after step-up. Our server holds the encryption key; the Security page explains when it decrypts.</p>
-        <p><strong>Model keys:</strong> if you add a Claude, Gemini or OpenAI key, it’s stored encrypted like your other secrets.</p>
+        <p><strong>Model and storage keys:</strong> a Claude, Gemini or OpenAI key, S3 keys or a Google Drive token you add are stored encrypted like your other secrets.</p>
         <p><strong>Activity:</strong> an audit log of sign-ins, reveals, restores and tokens, with the device used.</p>
         <p><strong>Billing:</strong> your plan. Card details will stay with our payment provider, [PAYMENT PROVIDER].</p>
       </>

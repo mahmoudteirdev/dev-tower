@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge, Panel } from "@/components/ui";
 import { requireWorkspace } from "@/lib/access";
-import { describeRun, destinations } from "@/lib/backups";
+import { describeRun } from "@/lib/backups";
+import { serverDestinations } from "@/lib/storage";
 import prisma from "@/lib/db";
 import { formatBytes } from "@/lib/format";
 import { fingerprint, formatWhen } from "@/lib/workspace";
@@ -26,7 +27,7 @@ export default async function BackupRunPage({ params }: { params: Promise<{ id: 
   if (!run) notFound();
 
   const now = new Date();
-  const labels = Object.fromEntries(destinations().map((d) => [d.target, d.label]));
+  const labels = Object.fromEntries(serverDestinations().map((d) => [d.target, d.label]));
   const { project, resource } = run.job;
   const running = run.status === "RUNNING";
   const failedUploads = run.snapshots.filter((s) => s.status === "FAILED");

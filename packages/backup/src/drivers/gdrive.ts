@@ -8,6 +8,9 @@ export interface GoogleDriveDriverConfig {
   fetchImpl?: typeof fetch;
 }
 
+/** Google no longer accepts the refresh token: it expired, or access was removed in the Google account. */
+export const DRIVE_ACCESS_ENDED = "Google Drive access expired or was removed";
+
 /**
  * Google Drive REST v3 encrypted backup driver using OAuth2 refresh tokens.
  */
@@ -35,7 +38,8 @@ export class GoogleDriveBackupDriver implements BackupStorageDriver {
       body,
     });
     if (!res.ok) {
-      throw new Error(`Google OAuth token exchange failed (${res.status})`);
+      const { error } = (await res.json().catch(() => ({}))) as { error?: string };
+      throw new Error(error === "invalid_grant" ? DRIVE_ACCESS_ENDED : `Google OAuth token exchange failed (${res.status})`);
     }
     const json = (await res.json()) as { access_token?: string };
     if (!json.access_token) {
@@ -113,5 +117,26 @@ export class GoogleDriveBackupDriver implements BackupStorageDriver {
     }
     const arr = await res.arrayBuffer();
     return Buffer.from(arr);
+  }
+
+  /** Deletes a file this app created (a connection test cleans up after itself). */
+  async remove(fileId: string) {
+    const token = await this.getAccessToken();
+    await this.fetchFn(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  }
+
+  /** The folder backups go in; made once, when the account is connected. */
+  async createFolder(name: string) {
+    const token = await this.getAccessToken();
+    const res = await this.fetchFn("https://www.googleapis.com/drive/v3/files", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ name, mimeType: "application/vnd.google-apps.folder" }),
+    });
+    if (!res.ok) throw new Error(`Google Drive folder failed (${res.status})`);
+    return ((await res.json()) as { id: string }).id;
   }
 }

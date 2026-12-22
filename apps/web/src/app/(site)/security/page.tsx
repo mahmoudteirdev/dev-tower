@@ -12,7 +12,7 @@ const STORED = [
 
 const ENCRYPTED = [
   "Every secret value, in every environment",
-  "The contents of your backups",
+  "The contents of your backups, and the keys to your S3 or Google Drive",
   "Your account export, sealed with your Recovery Kit",
 ];
 

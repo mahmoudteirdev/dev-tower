@@ -1,4 +1,4 @@
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { GetObjectCommand, PutObjectCommand, S3Client, type S3ClientConfig } from "@aws-sdk/client-s3";
 import type { BackupArtifactMetadata, BackupStorageDriver, UploadedBackupResult } from "../types";
 
 export interface S3DriverConfig {
@@ -7,6 +7,8 @@ export interface S3DriverConfig {
   accessKeyId: string;
   secretAccessKey: string;
   endpoint?: string;
+  /** Connection rules, e.g. an https agent that refuses private addresses. */
+  requestHandler?: S3ClientConfig["requestHandler"];
   client?: Pick<S3Client, "send">;
 }
 
@@ -26,6 +28,7 @@ export class S3BackupDriver implements BackupStorageDriver {
         region: config.region,
         endpoint: config.endpoint || undefined,
         forcePathStyle: Boolean(config.endpoint),
+        requestHandler: config.requestHandler,
         credentials: {
           accessKeyId: config.accessKeyId,
           secretAccessKey: config.secretAccessKey,

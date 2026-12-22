@@ -2,9 +2,10 @@ import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { Alert, Badge, type BadgeTone } from "@/components/ui";
 import { requireWorkspace } from "@/lib/access";
-import { destinations, drillDatabaseUrl, pgToolsVersion } from "@/lib/backups";
+import { drillDatabaseUrl, pgToolsVersion } from "@/lib/backups";
 import prisma from "@/lib/db";
 import { formatBytes } from "@/lib/format";
+import { destinationsFor } from "@/lib/storage";
 import { fingerprint, formatWhen, loadWorkspace } from "@/lib/workspace";
 import { RefreshWhileRunning, RunBackupButton, SnapshotsTable, StartDrillButton, type SnapshotRow } from "./BackupsClient";
 
@@ -13,7 +14,7 @@ const DAY_MS = 24 * 3600_000;
 export default async function BackupsPage() {
   const { workspace } = await requireWorkspace();
   const now = new Date();
-  const [runs, drills30, kit, tools, ws, uploads] = await Promise.all([
+  const [runs, drills30, kit, tools, ws, uploads, dests] = await Promise.all([
     prisma.backupRun.findMany({
       where: { job: { project: { workspaceId: workspace.id } } },
       orderBy: { startedAt: "desc" },
@@ -37,9 +38,9 @@ export default async function BackupsPage() {
       _count: true,
       _sum: { encryptedBytes: true },
     }),
+    destinationsFor(workspace.id),
   ]);
 
-  const dests = destinations();
   const columns = dests
     .filter((d) => d.driver || runs.some((r) => r.snapshots.some((s) => s.target === d.target)))
     .map((d) => ({ target: d.target, label: d.label }));
@@ -127,7 +128,8 @@ export default async function BackupsPage() {
       ))}
 
       <div className="ui-kpis">
-        {dests.map((d) => {
+        {/* A folder is only ever the server's: with your own storage it isn't an option to show. */}
+        {dests.filter((d) => d.target !== "local" || d.driver).map((d) => {
           const stats = uploads.find((u) => u.target === d.target);
           return (
             <div key={d.target} className="ui-kpi">
@@ -141,7 +143,7 @@ export default async function BackupsPage() {
               <span className="t-sm c-muted">
                 {d.driver
                   ? `${stats?._count ?? 0} ${stats?._count === 1 ? "snapshot" : "snapshots"} · ${formatBytes(stats?._sum.encryptedBytes ?? 0)}`
-                  : d.setup}
+                  : d.setup === "Connect it in Settings › Storage" ? <Link href="/settings/storage">Connect it in Settings › Storage</Link> : d.setup}
               </span>
             </div>
           );

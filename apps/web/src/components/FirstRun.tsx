@@ -108,7 +108,7 @@ export function FirstRun({ initial, login, scan, workspace }: { initial: FirstRu
         <div className="ui-kpis" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))" }}>
           <Kpi label="Projects" value="—" hint="After first scan" />
           <Kpi label="Databases" value="—" hint="After first scan" />
-          <Kpi label="Backups" value="—" hint="After first scan" />
+          <Kpi label="Backups" value="—" hint="Connect storage" href="/settings/storage" />
         </div>
       )}
     </div>

@@ -256,6 +256,9 @@ model BackupSnapshot {
   runId           String?
   run             BackupRun? @relation(fields: [runId], references: [id], onDelete: Cascade)
   target          String // local | s3 | google_drive
+  /// The StorageConnection it went to; null is the server's own setup (.env). Kept after a
+  /// disconnect, so an old snapshot is never looked for in the wrong bucket.
+  storageId       String?
   error           String?
   remoteKey       String
   remoteId        String?
@@ -574,6 +577,7 @@ model Workspace {
   invites         WorkspaceInvite[]
   projects        Project[]
   costItems       CostItem[]
+  storage         StorageConnection[]
 
   @@index([ownerId])
   @@map("dt_workspace")
@@ -646,4 +650,32 @@ model AccountRecovery {
 
   @@index([userId])
   @@map("dt_account_recovery")
+}
+
+/// Where a workspace's backups go (Settings › Storage). With none, the server's .env setup is used.
+model StorageConnection {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  kind        String // s3 | google_drive
+  /// s3
+  bucket      String?
+  region      String?
+  /// S3-compatible services (R2, B2); null is AWS.
+  endpoint    String?
+  accessKeyId String?
+  /// google_drive
+  email       String?
+  folderId    String?
+  /// The S3 secret key or the Google refresh token, sealed with the vault key.
+  secret      String
+  /// Google stopped accepting the token; uploads fail until it's reconnected.
+  expiredAt   DateTime?
+  testedAt    DateTime?
+  /// Why the last test failed; null when it passed.
+  testError   String?
+  createdAt   DateTime  @default(now())
+
+  @@unique([workspaceId, kind])
+  @@map("dt_storage_connection")
 }

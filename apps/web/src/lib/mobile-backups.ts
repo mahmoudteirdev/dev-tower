@@ -3,7 +3,8 @@ import "server-only";
 import { streamDevTowerCopilot } from "@dev-tower/ai";
 import type { UIMessage } from "ai";
 import { knownSecretsFor, resolveAiKey } from "./ai-keys";
-import { createBackupRuns, describeRun, destinations } from "./backups";
+import { createBackupRuns, describeRun } from "./backups";
+import { destinationsFor } from "./storage";
 import { copilotProjects } from "./copilot-context";
 import prisma from "./db";
 import { requireDeviceSignature } from "./device-proof";
@@ -37,7 +38,7 @@ export async function backupView(phone: Phone, slug: unknown) {
     prisma.projectResourceLink.findFirst({ where: { projectId: p.id, resource: { kind: "database" } }, include: { resource: true } }),
     prisma.backupRun.findFirst({ where: { job: { projectId: p.id } }, orderBy: { startedAt: "desc" }, include: { snapshots: true } }),
   ]);
-  const dests = destinations();
+  const dests = await destinationsFor(phone.workspace.id);
   const label = (target: string) => dests.find((d) => d.target === target)?.label ?? target;
   const acks = run
     ? await prisma.projectEvent.findMany({ where: { projectId: p.id, kind: "BACKUP", what: ack(run.number) }, orderBy: { createdAt: "asc" } })
