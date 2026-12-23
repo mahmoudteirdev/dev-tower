@@ -49,6 +49,8 @@ export function Button({
   const v = buttonVariants[variant];
   return (
     <Pressable
+      // NativeWind drops style functions on the phone, so it must leave this one alone.
+      cssInterop={false}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled, busy: !!busy }}
       disabled={disabled || busy}
