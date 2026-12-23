@@ -1,8 +1,8 @@
-import { after, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/db";
 import { visibleTo } from "@/lib/members";
-import { assertDrillable, executeDrill } from "@/lib/backups";
+import { assertDrillable, startWork } from "@/lib/backups";
 import { requireEnforcedSecurity, securityErrorResponse } from "@/lib/security-gate";
 import { requireStepUp } from "@/lib/step-up";
 
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
     await requireStepUp(request.headers, "backup.drill", stepUp);
     const drill = await prisma.restoreDrill.create({ data: { runId, status: "RUNNING" } });
-    after(() => executeDrill(drill.id));
+    await startWork({ kind: "drill", ids: [drill.id] });
     return NextResponse.json({ drillId: drill.id });
   } catch (err) {
     return securityErrorResponse(err);

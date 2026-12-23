@@ -1,6 +1,6 @@
-import { after, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createBackupRuns, executeBackupRuns } from "@/lib/backups";
+import { createBackupRuns, startWork } from "@/lib/backups";
 import { requireWorkspaceRole } from "@/lib/members";
 import { requireEnforcedSecurity, securityErrorResponse } from "@/lib/security-gate";
 
@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     const scope = RunSchema.parse(await request.json().catch(() => ({})));
     const ws = await requireWorkspaceRole(user.id, "DEVELOPER");
     const { runIds, newRunIds } = await createBackupRuns(ws, scope);
-    after(() => executeBackupRuns(newRunIds));
+    await startWork({ kind: "backups", ids: newRunIds });
     return NextResponse.json({ runIds });
   } catch (err) {
     return securityErrorResponse(err);

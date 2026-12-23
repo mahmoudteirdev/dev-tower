@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { plural } from "@/components/project-issues";
 import { Alert, Badge, Strip, StripList } from "@/components/ui";
 import { requireWorkspace } from "@/lib/access";
-import { drillDatabaseUrl, pgToolsVersion, stillWorking } from "@/lib/backups";
+import { backupServer, stillWorking } from "@/lib/backups";
 import prisma from "@/lib/db";
 import { formatBytes, LIST_CAP } from "@/lib/format";
 import { destinationsFor } from "@/lib/storage";
@@ -15,7 +15,7 @@ const DAY_MS = 24 * 3600_000;
 export default async function BackupsPage() {
   const { workspace } = await requireWorkspace();
   const now = new Date();
-  const [runs, drills30, kit, tools, ws, uploads, dests] = await Promise.all([
+  const [runs, drills30, kit, server, ws, uploads, dests] = await Promise.all([
     prisma.backupRun.findMany({
       where: { job: { project: { workspaceId: workspace.id } } },
       orderBy: { startedAt: "desc" },
@@ -31,7 +31,7 @@ export default async function BackupsPage() {
       orderBy: { startedAt: "desc" },
     }),
     prisma.recoveryKit.findUnique({ where: { userId: workspace.ownerId } }),
-    pgToolsVersion(),
+    backupServer(),
     loadWorkspace(workspace.id),
     prisma.backupSnapshot.groupBy({
       by: ["target"],
@@ -105,7 +105,7 @@ export default async function BackupsPage() {
             Encrypted on this server with AES-256-GCM before upload. Nothing is scheduled yet: a backup starts when you press Run backup now.
             <br />
             {drills30.length === 0 ? (
-              drillDatabaseUrl() ? "No restore drills in the last 30 days." : <>To run restore drills, set <code className="dt-code">BACKUP_DRILL_DATABASE_URL</code>.</>
+              server.canDrill || !server.reachable ? "No restore drills in the last 30 days." : <>To run restore drills, set <code className="dt-code">BACKUP_DRILL_DATABASE_URL</code>.</>
             ) : drillsFailed ? (
               <span className="c-danger">{drillsFailed} of {plural(drills30.length, "restore drill")} failed in the last 30 days.</span>
             ) : (
@@ -121,7 +121,9 @@ export default async function BackupsPage() {
         }
       />
 
-      {!tools ? (
+      {!server.reachable ? (
+        <Alert tone="danger" title="The backup server isn't answering" body="Backups, drills and restores can't start until it's back. Backups you already have are safe." />
+      ) : !server.tools ? (
         <Alert
           tone="danger"
           title="pg_dump isn't installed on this server"

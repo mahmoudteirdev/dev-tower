@@ -1,6 +1,6 @@
-import { after, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
-import { assertDrillable, backupTargets, createBackupRuns, executeBackupRun, executeDrill, withHeartbeat } from "@/lib/backups";
+import { backupTargets, createBackupRuns, startWork } from "@/lib/backups";
 import prisma from "@/lib/db";
 import { currentWorkspace, requireProject } from "@/lib/members";
 import { requireEnforcedSecurity, SecurityGateError, securityErrorResponse } from "@/lib/security-gate";
@@ -22,22 +22,6 @@ const Body = z.discriminatedUnion("action", [
 
 function refuse(message: string, status = 409): never {
   throw new SecurityGateError(message, status, "SHUTDOWN_REFUSED");
-}
-
-/** Final backup, then a restore drill of it. Runs after the response. */
-async function backupAndDrill(userId: string, runIds: string[]) {
-  for (const runId of runIds) {
-    await executeBackupRun(runId);
-    const run = await prisma.backupRun.findUnique({ where: { id: runId }, select: { status: true } });
-    if (run?.status !== "OK" && run?.status !== "PARTIAL") continue;
-    try {
-      if (await assertDrillable(userId, runId)) continue;
-      const drill = await prisma.restoreDrill.create({ data: { runId, status: "RUNNING" } });
-      await executeDrill(drill.id);
-    } catch (err) {
-      console.error(`[dev-tower] final backup drill didn't start: ${err instanceof Error ? err.message : err}`);
-    }
-  }
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
@@ -80,7 +64,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
         const { runIds, newRunIds } = await createBackupRuns(ws, { projectId: p.id, final: true });
         await prisma.shutdown.update({ where: { id: s.id }, data: { keepFor: body.keepFor, backupRunIds: runIds } });
         await event("Shut down: started the final backup", `web · ${method === "passkey" ? "Passkey" : "code"}`);
-        after(() => withHeartbeat(newRunIds, () => backupAndDrill(user.id, newRunIds)));
+        await startWork({ kind: "final", ids: newRunIds, userId: user.id });
         return NextResponse.json({ runIds });
       }
       case "backup-done": {

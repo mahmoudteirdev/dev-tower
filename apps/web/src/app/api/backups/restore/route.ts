@@ -1,6 +1,6 @@
-import { after, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
-import { assertRestorable, executeProductionRestore } from "@/lib/backups";
+import { assertRestorable, startWork } from "@/lib/backups";
 import prisma from "@/lib/db";
 import { requireEnforcedSecurity, SecurityGateError, securityErrorResponse } from "@/lib/security-gate";
 import { requireStepUp } from "@/lib/step-up";
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
         what: `Started restoring production from backup #${run.number}`,
       },
     });
-    after(() => executeProductionRestore(drill.id));
+    await startWork({ kind: "restore", ids: [drill.id] });
     return NextResponse.json({ drillId: drill.id });
   } catch (err) {
     return securityErrorResponse(err);

@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Built with BACKUP_ONLY=1 it's the backup server (lib/backup-server): nothing else on it answers.
+  async rewrites() {
+    return { beforeFiles: process.env.BACKUP_ONLY ? [{ source: "/:path((?!api/backup-server$).*)", destination: "/_none" }] : [], afterFiles: [], fallback: [] };
+  },
   transpilePackages: [
     "@dev-tower/core",
     "@dev-tower/backup",

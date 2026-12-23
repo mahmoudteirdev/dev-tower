@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireWorkspace } from "@/lib/access";
-import { backupTargets, drillDatabaseUrl, stillWorking } from "@/lib/backups";
+import { backupServer, backupTargets, stillWorking } from "@/lib/backups";
 import prisma from "@/lib/db";
 import { formatBytes } from "@/lib/format";
 import { atLeast } from "@/lib/members";
@@ -23,8 +23,9 @@ export default async function ShutDownPage({ params }: { params: Promise<{ slug:
   const saved = (s?.choices ?? {}) as Record<string, Choice>;
   const items = shutdownItems(p);
   const now = new Date();
-  const [targets, runs] = await Promise.all([
+  const [targets, server, runs] = await Promise.all([
     p.archivedAt ? Promise.resolve([]) : backupTargets(workspace.id, p.id),
+    backupServer(),
     prisma.backupRun.findMany({
       where: { id: { in: s?.backupRunIds ?? [] } },
       include: { job: { include: { resource: true } }, drills: { where: { target: "scratch" }, orderBy: { startedAt: "desc" }, take: 1 } },
@@ -59,7 +60,8 @@ export default async function ShutDownPage({ params }: { params: Promise<{ slug:
       databases={[...new Set(targets.map((t) => t.resource.name))]}
       finalRuns={finalRuns}
       note={note}
-      canDrill={!!drillDatabaseUrl()}
+      serverSilent={!server.reachable}
+      canDrill={server.canDrill}
       keepFor={s?.keepFor ?? "1 year"}
       keys={keysToRevoke(p, items, saved)}
       revoked={s?.revoked ?? []}

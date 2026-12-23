@@ -31,6 +31,8 @@ interface Props {
   finalRuns: FinalRun[];
   /** What to say while the final backup takes long; empty otherwise. */
   note: string;
+  /** The separate backup server doesn't answer. */
+  serverSilent: boolean;
   canDrill: boolean;
   keepFor: string;
   keys: { key: string; keptWith: string | null; console: { name: string; url: string } | null }[];
@@ -177,7 +179,9 @@ export function ShutDown(props: Props) {
                 {backupOk && <span className="ui-sr-only">Final backup finished. Row counts match.</span>}
               </div>
             )}
-            {!props.canDrill && props.databases.length > 0 && (
+            {props.serverSilent && props.databases.length > 0 ? (
+              <Alert tone="warn" title="The backup server isn't answering" body="The final backup can't start until it's back. Try again in a few minutes." />
+            ) : !props.canDrill && props.databases.length > 0 && (
               <Alert tone="warn" title="Restore tests need a scratch database" body="Set BACKUP_DRILL_DATABASE_URL on the server. Without it the final backup can't be proven, so shutting down can't continue." />
             )}
             {props.databases.length > 0 && (
