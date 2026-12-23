@@ -26,62 +26,80 @@ const FAQ = [
   ["Is the AI assistant extra?", "No. You bring your own Claude, Gemini or OpenAI key and pay them directly."],
 ] as const;
 
+/** The planes a plan has room for. A plan without a limit shows a row that fades out. */
+function Planes({ room }: { room: number | null }) {
+  return (
+    <div className={room ? "p-planes" : "p-planes is-open"} aria-hidden>
+      {Array.from({ length: room ?? 7 }, (_, i) => (
+        <svg key={i} viewBox="-27 -19 54 26"><path d="M-26-3 0-7 26-3 3 4H-3ZM-1.4-5 0-18 1.4-5Z" /></svg>
+      ))}
+    </div>
+  );
+}
+
 export default function PricingPage() {
   return (
-    <div className="s-wrap s-page">
-      <section className="ui-col" style={{ gap: 32 }}>
-        <h1 className="s-h1">
-          Free for {PLANS.HOBBY.projects} projects, {dollars(PLANS.PRO.priceCents)}&nbsp;a&nbsp;month for unlimited
-        </h1>
-        <div className="ui-scroll" style={{ paddingLeft: 0 }}>
-          <table className="ui-table is-strips" role="table" aria-label="Plans">
-            <thead role="rowgroup">
-              <tr role="row">
-                <th role="columnheader">Plan</th>
-                <th role="columnheader">Price</th>
-                <th role="columnheader">Projects</th>
-                <th role="columnheader">Seats</th>
-                <th role="columnheader">Client workspaces</th>
-                <th role="columnheader"><span className="ui-sr-only">Start</span></th>
-              </tr>
-            </thead>
-            <tbody role="rowgroup">
-              {PLAN_ORDER.map((id) => {
-                const p = PLANS[id];
-                return (
-                  <tr role="row" key={id}>
-                    <th role="rowheader" scope="row"><span className="strip-name">{p.name}</span></th>
-                    <td role="cell">{price(id)}</td>
-                    <td role="cell" data-label="Projects">{p.projects ?? "Unlimited"}</td>
-                    <td role="cell" data-label="Seats">{p.seats === 1 ? "1" : `${p.seats}, then ${dollars(SEAT_CENTS)} each`}</td>
-                    <td role="cell" data-label="Client workspaces">{p.clientWorkspaces ? "One per client" : "No"}</td>
-                    <td role="cell">
-                      <div className="ui-row ui-cell-end"><Link className={id === "PRO" ? "dt-btn dt-btn-primary" : "dt-btn"} href="/sign-in" aria-label={`${p.priceCents ? `Start ${TRIAL_DAYS}-day trial` : "Start free"}, ${p.name}`}>
-                        {p.priceCents ? `Start ${TRIAL_DAYS}-day trial` : "Start free"}
-                      </Link></div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+    <>
+      <section className="s-night">
+        <div className="s-wrap">
+          <h1 className="s-h1">
+            Free for {PLANS.HOBBY.projects} projects, {dollars(PLANS.PRO.priceCents)}&nbsp;a&nbsp;month for unlimited
+          </h1>
         </div>
-        <p className="s-text">
-          Every plan has every feature: the map, env drift, leak response, encrypted backups and restore drills, the phone app, the dt CLI, Copilot and MCP, all behind the same Passkey and 2FA.
-        </p>
       </section>
 
-      <section className="ui-col" style={{ gap: 40 }}>
-        <h2 className="t-title">Before you start</h2>
-        <dl className="s-topics">
-          {FAQ.map(([q, a]) => (
-            <div key={q} className="s-topic">
-              <dt className="t-sub">{q}</dt>
-              <dd className="s-text">{a}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-    </div>
+      <div className="s-wrap s-page">
+        <section className="p-plans ui-col" style={{ gap: 32 }}>
+          <div className="ui-scroll" style={{ paddingLeft: 0 }}>
+            <table className="ui-table is-strips" role="table" aria-label="Plans">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader">Plan</th>
+                  <th role="columnheader">Price</th>
+                  <th role="columnheader">Projects</th>
+                  <th role="columnheader">Seats</th>
+                  <th role="columnheader">Client workspaces</th>
+                  <th role="columnheader"><span className="ui-sr-only">Start</span></th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup">
+                {PLAN_ORDER.map((id) => {
+                  const p = PLANS[id];
+                  return (
+                    <tr role="row" key={id}>
+                      <th role="rowheader" scope="row"><span className="strip-name">{p.name}</span></th>
+                      <td role="cell"><span className="p-price">{price(id)}</span></td>
+                      <td role="cell" data-label="Projects"><Planes room={p.projects} />{p.projects ?? "Unlimited"}</td>
+                      <td role="cell" data-label="Seats">{p.seats === 1 ? "1" : `${p.seats}, then ${dollars(SEAT_CENTS)} each`}</td>
+                      <td role="cell" data-label="Client workspaces">{p.clientWorkspaces ? "One per client" : "No"}</td>
+                      <td role="cell">
+                        <div className="ui-row ui-cell-end"><Link className={id === "PRO" ? "dt-btn dt-btn-primary" : "dt-btn"} href="/sign-in" aria-label={`${p.priceCents ? `Start ${TRIAL_DAYS}-day trial` : "Start free"}, ${p.name}`}>
+                          {p.priceCents ? `Start ${TRIAL_DAYS}-day trial` : "Start free"}
+                        </Link></div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="s-text">
+            Every plan has every feature: the map, env drift, leak response, encrypted backups and restore drills, the phone app, the dt CLI, Copilot and MCP, all behind the same Passkey and 2FA.
+          </p>
+        </section>
+
+        <section className="s-aside">
+          <h2 className="s-h2">Before you start</h2>
+          <dl>
+            {FAQ.map(([q, a]) => (
+              <div key={q}>
+                <dt className="s-h3">{q}</dt>
+                <dd className="s-text">{a}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </div>
+    </>
   );
 }

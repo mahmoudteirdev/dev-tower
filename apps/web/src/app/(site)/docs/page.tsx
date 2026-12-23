@@ -61,14 +61,14 @@ export default function QuickstartPage() {
       </DocStep>
 
       <section className="ui-col" style={{ gap: 10 }}>
-        <h2 className="t-heading">Before your first backup, create your Recovery Kit</h2>
+        <h2 className="s-h3">Before your first backup, create your Recovery Kit</h2>
         <p className="t-body">
           Your 24 words open your backups without Dev Tower. Keep them somewhere safe and offline. <Link href="/docs/recovery-kit">How the Recovery Kit works</Link>
         </p>
       </section>
 
       <section className="ui-col" style={{ gap: 12 }}>
-        <h2 className="t-heading">Next</h2>
+        <h2 className="s-h3">Next</h2>
         <dl className="s-defs">
           <div>
             <dt><Link href="/docs/mcp">Connect an AI agent</Link></dt>

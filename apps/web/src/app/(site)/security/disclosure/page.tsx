@@ -43,21 +43,21 @@ export default function DisclosurePage() {
   return (
     <div className="s-wrap s-page" style={{ gap: 48 }}>
       <Alert tone="warn" title="Draft" body="The PGP key and the security mailbox are set up before launch." />
-      <div className="ui-col" style={{ gap: 16 }}>
-        <h1 className="t-title">Report a vulnerability</h1>
-        <p className="s-text">If you found a way to read something you shouldn’t, we want to hear it first. We won’t take legal action against good-faith research that follows this page.</p>
+      <div>
+        <h1 className="s-h1">Report a vulnerability</h1>
+        <p className="s-lead">If you found a way to read something you shouldn’t, we want to hear it first. We won’t take legal action against good-faith research that follows this page.</p>
       </div>
       <div className="s-topics">
         {SECTIONS.map((s) => (
           <section key={s.title} className="s-topic">
-            <h2 className="t-heading">{s.title}</h2>
+            <h2 className="s-h3">{s.title}</h2>
             <ul>
               {s.items.map((item, i) => <li key={i}>{item}</li>)}
             </ul>
           </section>
         ))}
         <section className="s-topic">
-          <h2 className="t-heading">Thanks</h2>
+          <h2 className="s-h3">Thanks</h2>
           <p className="s-text">No reports yet.</p>
         </section>
       </div>

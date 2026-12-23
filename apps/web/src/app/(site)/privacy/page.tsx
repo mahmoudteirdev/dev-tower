@@ -58,17 +58,17 @@ export default function PrivacyPage() {
   return (
     <div className="s-wrap s-page" style={{ gap: 48 }}>
       <Alert tone="warn" title="Design draft, not legal text" body="A lawyer writes the final policy, and every [BRACKET] is filled before launch." />
-      <div className="ui-col" style={{ gap: 16 }}>
-        <h1 className="t-title">Privacy</h1>
-        <p className="s-text">
+      <div>
+        <h1 className="s-h1">Privacy</h1>
+        <p className="s-lead">
           We keep what we need to draw your map and send alerts. Secret values and backups are encrypted, and your Recovery Kit opens backups without us. See <Link href="/security">Security</Link> for exactly who can decrypt what.
         </p>
-        <p className="t-sm c-muted">Last updated [DATE]. Applies to dev-tower.vercel.app, the dt CLI, the mobile app and the MCP server.</p>
+        <p className="t-sm c-muted" style={{ marginTop: 16 }}>Last updated [DATE]. Applies to dev-tower.vercel.app, the dt CLI, the mobile app and the MCP server.</p>
       </div>
       <div className="s-topics">
         {SECTIONS.map((s) => (
           <section key={s.title} className="s-topic">
-            <h2 className="t-heading">{s.title}</h2>
+            <h2 className="s-h3">{s.title}</h2>
             <div className="s-text">{s.body}</div>
           </section>
         ))}

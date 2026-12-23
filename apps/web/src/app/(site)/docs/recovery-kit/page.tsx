@@ -12,7 +12,7 @@ export default function RecoveryKitDocsPage() {
       />
 
       <section className="ui-col" style={{ gap: 8 }}>
-        <h2 className="t-heading">How it works</h2>
+        <h2 className="s-h3">How it works</h2>
         <p className="t-body">
           Each backup is a pg_dump, gzipped and encrypted with AES-256-GCM under its own random key. That key is sealed twice: once for Dev Tower’s server, so restore drills can prove the backup works, and once for your Recovery Kit’s public key. Only the public key is stored with us; the 24 words never leave you.
         </p>
@@ -50,7 +50,7 @@ export default function RecoveryKitDocsPage() {
       </DocStep>
 
       <section className="ui-col" style={{ gap: 8 }}>
-        <h2 className="t-heading">Account exports</h2>
+        <h2 className="s-h3">Account exports</h2>
         <p className="t-body">
           Settings › Account exports your data as a .dtx file sealed with the same kit. <code className="dt-code">dt export open file.dtx</code> turns it into JSON. The JSON holds secret values in plain text, so delete it when you’re done.
         </p>

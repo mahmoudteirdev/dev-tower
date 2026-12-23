@@ -1,11 +1,4 @@
 /* The home page. Its scene is a night airport in both themes; what's below it follows the theme. */
-.h-hero, .h-landing, .s-site:has(.h-hero) > header {
-  /* The dark values, written out: the build settles light-dark() at the root, so color-scheme alone can't switch them here. */
-  color-scheme: dark; --bg: #17282d; --surface: #20353b; --surface-raised: #2a4249; --line-control: #789097; --ink: #edf3f2; --ink-muted: #b9c8c8;
-  --ok: #8ed6a3; --warn: #f0cd6a; --danger: #ff9d8f; --accent: #ffd58a; --on-accent: #231503; --focus-ring: #ffd58a; color: var(--ink);
-}
-.s-site:has(.h-hero) > header { position: absolute; inset: 0 0 auto; z-index: 2; }
-
 /* The horizon is measured from the bottom, so the sky stretches and the airport doesn't. */
 .h-hero { --ground: 236px; position: relative; min-height: 900px; box-sizing: border-box; padding-top: 128px; overflow: hidden; background: url("./scene/stars.svg") top center / 1440px 400px repeat-x, linear-gradient(#0b1b24 0, #17333f calc((100% - var(--ground)) * .5), #35606a calc((100% - var(--ground)) * .76), #d79a68 calc((100% - var(--ground)) * .94), #ffd08a calc(100% - var(--ground))); }
 .h-hero > .s-wrap { position: relative; z-index: 1; }
@@ -81,8 +74,6 @@
 @keyframes h-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes h-land { from { transform: var(--from, translate(32vw, -230px) scale(.25)); } }
 
-.s-h2 { font-family: var(--font-display); font-stretch: 88%; font-weight: 700; font-size: clamp(34px, 4.2vw, 56px); line-height: 1.04; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
-.s-h3 { font-family: var(--font-display); font-stretch: 92%; font-weight: 700; font-size: 24px; line-height: 30px; letter-spacing: -0.01em; }
 .h-text { font-size: 18px; line-height: 29px; margin: 18px 0 0; max-width: 34em; color: var(--ink-muted); text-wrap: pretty; }
 .h-text a { color: var(--ink); }
 .h-sections { display: flex; flex-direction: column; gap: 136px; padding-block: 128px; }

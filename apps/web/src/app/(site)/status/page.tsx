@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import { Strip, StripList } from "@/components/ui";
 import prisma from "@/lib/db";
 
@@ -39,10 +40,11 @@ async function check(): Promise<{ name: string; detail: string; state: State; no
   ];
 }
 
-const WORD: Record<State, { text: string; className: string; tone?: "warn" | "danger-soft" }> = {
-  OPERATIONAL: { text: "Working", className: "c-ok" },
-  DEGRADED: { text: "Slow", className: "c-warn", tone: "warn" },
-  DOWN: { text: "Down", className: "c-danger", tone: "danger-soft" },
+/** `light` is the colour of the tower's beacon. */
+const WORD: Record<State, { text: string; className: string; light: string; tone?: "warn" | "danger-soft" }> = {
+  OPERATIONAL: { text: "Working", className: "c-ok", light: "#8ed6a3" },
+  DEGRADED: { text: "Slow", className: "c-warn", light: "#f0cd6a", tone: "warn" },
+  DOWN: { text: "Down", className: "c-danger", light: "#ff7d6b", tone: "danger-soft" },
 };
 
 export default async function StatusPage() {
@@ -52,12 +54,16 @@ export default async function StatusPage() {
   const headline = { OPERATIONAL: "Everything is working", DEGRADED: "Something is slow", DOWN: "Something is down" }[worst];
 
   return (
-    <div className="s-wrap s-page" style={{ gap: 48 }}>
-      <div className="ui-col" style={{ gap: 24 }}>
-        <div className="ui-col" style={{ gap: 8 }}>
-          <h1 className="t-title">{headline}</h1>
-          <p className="c-muted" style={{ margin: 0 }}>Checked at {at} UTC. Refreshed every minute.</p>
+    <>
+      <section className="s-night t-night">
+        <div className="s-wrap">
+          <h1 className="s-h1">{headline}</h1>
+          <p className="s-lead">Checked at {at} UTC. Refreshed every minute.</p>
         </div>
+        <div className="t-tower" style={{ "--state": WORD[worst].light } as CSSProperties} aria-hidden><i /></div>
+      </section>
+
+      <div className="s-wrap s-page" style={{ gap: 72 }}>
         <StripList label="Services" columns="minmax(0, 1fr) minmax(0, 2fr) auto" narrow="minmax(0, 1fr) auto">
           {services.map((s) => (
             <Strip key={s.name} tone={WORD[s.state].tone}>
@@ -67,14 +73,16 @@ export default async function StatusPage() {
             </Strip>
           ))}
         </StripList>
+        <section className="s-aside">
+          <h2 className="s-h2">Past incidents</h2>
+          <div>
+            <p className="s-lead" style={{ marginTop: 0 }}>No incidents recorded yet.</p>
+            <p className="s-text" style={{ marginTop: 24 }}>
+              If Dev Tower is down, your apps keep running: it sits beside your stack, not in front of it. This page is checked by Dev Tower itself, so a full outage takes it down too.
+            </p>
+          </div>
+        </section>
       </div>
-      <p className="s-text">
-        If Dev Tower is down, your apps keep running: it sits beside your stack, not in front of it. This page is checked by Dev Tower itself, so a full outage takes it down too.
-      </p>
-      <section className="ui-col" style={{ gap: 12 }}>
-        <h2 className="t-heading">Past incidents</h2>
-        <p className="s-text">No incidents recorded yet.</p>
-      </section>
-    </div>
+    </>
   );
 }

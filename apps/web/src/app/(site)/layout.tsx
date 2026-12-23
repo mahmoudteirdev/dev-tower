@@ -2,6 +2,7 @@ import { Archivo } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteNav } from "@/components/site/SiteNav";
+import "./site.css";
 
 /** Headlines on the public pages; the app itself stays in Geist. */
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-display" });

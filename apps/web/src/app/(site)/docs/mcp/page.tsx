@@ -50,7 +50,7 @@ export default function McpDocsPage() {
       </DocStep>
 
       <section className="ui-col" style={{ gap: 12 }}>
-        <h2 className="t-heading">Tools</h2>
+        <h2 className="s-h3">Tools</h2>
         <dl className="s-defs">
           {TOOLS.map(([name, scope, what]) => (
             <div key={name}>

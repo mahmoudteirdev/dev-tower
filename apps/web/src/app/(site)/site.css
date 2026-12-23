@@ -1,0 +1,85 @@
+/* Shared by the public pages. Every page can be the first one opened, so nothing here may live in one page's own file. */
+
+/* Night is night in both themes. The dark values are written out: the build settles light-dark() at the root, so color-scheme alone can't switch them here. */
+.h-hero, .h-landing, .s-night, .s-site:has(.h-hero, .s-night) > header {
+  color-scheme: dark; --bg: #17282d; --surface: #20353b; --surface-raised: #2a4249; --line-control: #789097; --ink: #edf3f2; --ink-muted: #b9c8c8;
+  --ok: #8ed6a3; --warn: #f0cd6a; --danger: #ff9d8f; --accent: #ffd58a; --on-accent: #231503; --focus-ring: #ffd58a; color: var(--ink);
+}
+.s-site:has(.h-hero, .s-night) > header { position: absolute; inset: 0 0 auto; z-index: 2; }
+
+.s-h2 { font-family: var(--font-display); font-stretch: 88%; font-weight: 700; font-size: clamp(34px, 4.2vw, 56px); line-height: 1.04; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+.s-h3 { font-family: var(--font-display); font-stretch: 92%; font-weight: 700; font-size: 24px; line-height: 30px; letter-spacing: -0.01em; }
+
+/* The sky over Pricing, Security and Status: the home page's airport, seen from further away and standing still. */
+.s-night { position: relative; box-sizing: border-box; padding: 136px 0 150px; overflow: clip; background: url("./product/scene/stars.svg") top center / 1440px 400px repeat-x, linear-gradient(#0b1b24, #17333f 45%, #35606a calc(100% - 110px), #d79a68 calc(100% - 34px)); }
+.s-night > .s-wrap { position: relative; z-index: 1; }
+.s-night::after { content: ""; position: absolute; inset: auto 0 0; height: 104px; background: url("./product/scene/hills.svg") center top / 1440px 120px repeat-x; }
+.s-lead { font-size: 18px; line-height: 29px; margin: 20px 0 0; max-width: 36em; text-wrap: pretty; }
+
+/* Pricing: one large strip per plan, with the planes it has room for. */
+.p-plans .ui-table.is-strips :is(td, tbody th) { height: 104px; font-size: 16px; line-height: 24px; }
+.p-plans .strip-name { font: 700 28px/32px var(--font-display); font-stretch: 92%; overflow-wrap: normal; }
+.p-price { font-size: 20px; font-weight: 600; white-space: nowrap; }
+.p-planes { display: flex; gap: 4px; height: 14px; margin-bottom: 8px; }
+.p-planes svg { display: block; width: 26px; height: 14px; fill: currentColor; }
+.p-planes.is-open { mask-image: linear-gradient(90deg, #000 45%, transparent); }
+
+/* A heading that stays while its list goes by. */
+.s-aside { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 32px 80px; align-items: start; }
+.s-aside > :first-child { position: sticky; top: 40px; }
+.s-aside dl, .s-aside ul { margin: 0; }
+.s-aside dl { display: flex; flex-direction: column; gap: 40px; }
+.s-aside dd { margin: 10px 0 0; }
+.s-list { padding-left: 20px; list-style: disc; display: flex; flex-direction: column; gap: 12px; font-size: 18px; line-height: 28px; max-width: 34em; }
+.s-list li::marker { color: var(--ink-muted); }
+
+/* Security: a secret's flight, stop by stop. --y is where the path is above each stop. */
+.x-route { position: relative; list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 40px; }
+.x-route > svg { position: absolute; inset: 0 0 auto; width: 100%; height: 140px; overflow: visible; }
+.x-route li { position: relative; padding-top: calc(var(--y) + 32px); font-size: 16px; line-height: 25px; }
+.x-route li::before { content: ""; position: absolute; left: 0; top: calc(var(--y) - 8px); width: 16px; height: 16px; border-radius: 50%; background: #ffd58a; box-shadow: 0 0 0 8px rgb(255 213 138 / .2); }
+.x-route b { display: block; margin-bottom: 6px; font: 700 21px/26px var(--font-display); font-stretch: 92%; }
+.x-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 80px; }
+.x-two .s-list { margin: 20px 0 0; }
+.x-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 56px; }
+.x-three .s-text { margin-top: 10px; }
+
+/* Status: the beacon is the state. */
+.t-tower { position: absolute; z-index: 1; right: max(24px, calc(50% - 616px)); top: 124px; width: 380px; height: 570px; background: url("./product/scene/tower.svg") center / contain no-repeat; }
+.t-tower i { position: absolute; left: 50%; top: 4.06%; width: 116px; height: 116px; margin: -58px; background: radial-gradient(closest-side, #fff, color-mix(in srgb, var(--state) 85%, transparent) 14%, transparent); }
+.t-night { min-height: 480px; padding-bottom: 170px; }
+.t-night .s-h1 { max-width: 8em; }
+
+/* Docs: numbered steps sit along a centreline. */
+.s-prose { gap: 56px; }
+.s-prose .s-h1 { font-size: clamp(36px, 4.4vw, 56px); }
+.s-prose .t-body { font-size: 16px; line-height: 26px; }
+.s-prose .dt-code { white-space: nowrap; }
+.s-step { position: relative; padding-left: 56px; }
+.s-step h2 b { position: absolute; left: 0; width: 32px; text-align: center; }
+.s-step:has(+ .s-step)::before { content: ""; position: absolute; left: 15px; top: 42px; bottom: -44px; width: 2px; background: repeating-linear-gradient(var(--line-control) 0 14px, transparent 14px 26px); }
+
+@media (max-width: 899px) {
+  .s-night { padding: 136px 0 130px; }
+  .s-aside, .x-two, .x-three { grid-template-columns: minmax(0, 1fr); }
+  .s-aside > :first-child { position: static; }
+  .s-list { font-size: 17px; line-height: 27px; }
+  .x-route { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .x-route > svg { display: none; }
+  .x-route li { padding: 0 0 0 40px; }
+  .x-route li::before { top: 5px; }
+  .x-route li:not(:last-child)::after { content: ""; position: absolute; left: 7px; top: 32px; bottom: -22px; width: 2px; background: repeating-linear-gradient(#ffd58a 0 8px, transparent 8px 16px); }
+  .t-night { padding-bottom: 330px; }
+  .t-tower { right: 0; top: auto; bottom: -150px; width: 300px; height: 450px; }
+}
+@container strips (max-width: 959px) { .p-planes svg { width: 18px; } }
+@container strips (max-width: 759px) {
+  .p-plans .ui-table.is-strips :is(td, tbody th) { height: auto; }
+  .p-plans .ui-table.is-strips tbody tr { padding: 20px; gap: 10px 12px; }
+  .p-plans .p-planes { display: none; }
+}
+@media (max-width: 640px) {
+  .s-step { padding-left: 0; }
+  .s-step::before { display: none; }
+  .s-step h2 b { position: static; margin-right: 10px; }
+}

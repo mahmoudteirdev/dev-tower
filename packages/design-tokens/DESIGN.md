@@ -52,6 +52,14 @@ values in `tokens.ts` for the phone. The theme follows the system unless
 - There is no purple. A secret or a locked action shows a lock and a word.
 - Colour never carries a message alone.
 
+## Public site
+
+- **Night is a place, not a theme.** The home page, Pricing, Security and Status open under the same night sky in both
+  themes. What sits below follows the theme.
+- **The scene says something.** On Status the beacon's colour is the state. On Security the path is a secret's journey.
+  On Pricing the planes are the projects a plan holds.
+- **Only the home page moves.** Docs, Privacy and Disclosure are for reading and have no scene.
+
 ## Type
 
 Geist for everything in the app. The public site sets its headlines in Archivo, bold

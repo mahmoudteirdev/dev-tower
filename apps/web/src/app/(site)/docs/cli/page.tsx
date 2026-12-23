@@ -48,7 +48,7 @@ export default function CliPage() {
       <DocHead title="CLI commands" lead={<>Every dt command. Values are never printed: they show as names, counts or <span className="dt-redact">[REDACTED]</span>.</>} />
       {GROUPS.map((g) => (
         <section key={g.title} className="ui-col" style={{ gap: 12 }}>
-          <h2 className="t-heading">{g.title}</h2>
+          <h2 className="s-h3">{g.title}</h2>
           <dl className="s-defs">
             {g.commands.map(([cmd, what]) => (
               <div key={cmd}>
@@ -60,7 +60,7 @@ export default function CliPage() {
         </section>
       ))}
       <section className="ui-col" style={{ gap: 8 }}>
-        <h2 className="t-heading">Where dt keeps things</h2>
+        <h2 className="s-h3">Where dt keeps things</h2>
         <p className="t-body">
           Your sign-in token lives in <code className="dt-code">~/.dev-tower/credentials.json</code>. Set <code className="dt-code">DT_HOME</code> to use another folder.
         </p>
