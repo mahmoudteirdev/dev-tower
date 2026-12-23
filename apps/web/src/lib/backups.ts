@@ -9,7 +9,7 @@ import type { Prisma } from "@prisma/client";
 import { readOnlyProjects, readOnlyReason, type CurrentWorkspace } from "./members";
 import { after } from "next/server";
 import { Client } from "pg";
-import { askBackupServer, backupServerUrl, type BackupServer, type Work } from "./backup-server";
+import { sendWork, type Work } from "./backup-work";
 import prisma from "./db";
 import { formatBytes } from "./format";
 import { pushNewAlerts } from "./push";
@@ -18,8 +18,7 @@ import { destinationOf, destinationsFor, noteUpload } from "./storage";
 import { fingerprint } from "./workspace";
 
 /**
- * Backups run on this server, or on a separate one (lib/backup-server):
- * pg_dump the database (its URL comes from the
+ * Backups run on this server: pg_dump the database (its URL comes from the
  * project's encrypted env), encrypt locally, upload to every destination.
  * Restore drills pg_restore an archive into a scratch database, compare row
  * counts with the ones taken at dump time, then drop the scratch database.
@@ -35,9 +34,13 @@ export interface TableCount {
 
 // ---------------------------------------------------------------- postgres tools
 
-/** PG_BIN_DIR, else the newest PostgreSQL install on Windows, else PATH. */
+/** On Vercel: the tools and their libraries, put there by scripts/pg-tools.sh. */
+const BUNDLED = join(process.cwd(), ".pg");
+
+/** PG_BIN_DIR, else the ones shipped with a Vercel deploy, else the newest PostgreSQL install on Windows, else PATH. */
 function pgBinDir() {
   if (process.env.PG_BIN_DIR) return process.env.PG_BIN_DIR;
+  if (process.env.VERCEL) return join(BUNDLED, "bin");
   const base = "C:\\Program Files\\PostgreSQL";
   if (process.platform !== "win32" || !existsSync(base)) return null;
   const newest = readdirSync(base)
@@ -54,7 +57,7 @@ function pgBin(name: "pg_dump" | "pg_restore") {
 
 function exec(cmd: string, args: string[], env: Record<string, string> = {}, stdin?: Buffer) {
   return new Promise<{ code: number; stdout: Buffer; stderr: string }>((done, fail) => {
-    const child = spawn(cmd, args, { env: { ...process.env, ...env }, windowsHide: true });
+    const child = spawn(cmd, args, { env: { ...process.env, ...(process.env.VERCEL && { LD_LIBRARY_PATH: join(BUNDLED, "lib") }), ...env }, windowsHide: true });
     const out: Buffer[] = [];
     let err = "";
     child.stdout.on("data", (d: Buffer) => out.push(d));
@@ -144,98 +147,86 @@ function message(err: unknown) {
 
 // ---------------------------------------------------------------- starting work
 
-/** What this machine can do. */
-export async function localBackupServer(): Promise<BackupServer> {
-  return { reachable: true, tools: await pgToolsVersion(), canDrill: !!drillDatabaseUrl() };
-}
-
-/** What the machine that runs backups can do: this one, or the separate server. */
-export async function backupServer(): Promise<BackupServer> {
-  if (!backupServerUrl()) return localBackupServer();
-  try {
-    const res = await askBackupServer("GET", Date.now());
-    if (!res.ok) throw new Error(`it answered ${res.status}`);
-    return (await res.json()) as BackupServer;
-  } catch (err) {
-    console.error(`[dev-tower] backup server: ${message(err)}`);
-    return { reachable: false, tools: null, canDrill: false };
+/** Starts work whose rows are already RUNNING, after the response. On Vercel each gets a function of its own. */
+export async function startWork(kind: Work["kind"], ids: string[], userId?: string) {
+  if (process.env.VERCEL) {
+    await Promise.all(ids.map((id) => start({ kind, id, userId })));
+    return;
   }
+  // One after the other; those still waiting their turn count as alive too.
+  after(() =>
+    withHeartbeat(ids, async () => {
+      for (const id of ids) await runWork({ kind, id, userId });
+    }),
+  );
 }
 
-export const SERVER_SILENT = "The backup server isn't answering. Try again in a few minutes.";
-
-/** Runs work whose rows are already RUNNING: here after the response, or on the backup server. */
-export async function startWork(work: Work) {
-  if (!work.ids.length) return;
-  if (!backupServerUrl()) return after(() => runWork(work));
+async function start(work: Work) {
   const at = Date.now();
   try {
-    const res = await askBackupServer("POST", at, JSON.stringify(work));
+    const res = await sendWork(work, at);
     if (!res.ok) throw new Error(`it answered ${res.status}`);
   } catch (err) {
-    console.error(`[dev-tower] backup server: ${message(err)}`);
+    console.error(`[dev-tower] ${work.kind} didn't start: ${message(err)}`);
     await failUnstarted(work, at);
   }
 }
 
-/** The work's rows, as long as nobody has started on them since `at`. */
-const waiting = (work: Work, at: number) => ({ id: { in: work.ids }, status: "RUNNING", aliveAt: { lte: new Date(at) } });
+/** The work's row, as long as nobody has started on it since `at`. */
+const waiting = (work: Work, at: number) => ({ id: work.id, status: "RUNNING", aliveAt: { lte: new Date(at) } });
+const isBackup = (work: Work) => work.kind === "backup" || work.kind === "final";
 
-/** On the backup server: takes the work, once. The first beat is what tells the site it was taken. */
+/** Takes the work, once. This first beat is what tells the sender it was taken. */
 export async function claimWork(work: Work, at: number) {
   const claim = { where: waiting(work, at), data: { aliveAt: new Date(Math.max(Date.now(), at + 1)) } };
-  const { count } = work.kind === "backups" || work.kind === "final" ? await prisma.backupRun.updateMany(claim) : await prisma.restoreDrill.updateMany(claim);
+  const { count } = isBackup(work) ? await prisma.backupRun.updateMany(claim) : await prisma.restoreDrill.updateMany(claim);
   return count > 0;
 }
 
-/** The backup server didn't take it. If it did and only its answer got lost, these rows have a beat and stay as they are. */
+/** Nobody took it. If someone did and only the answer got lost, the row has a beat and stays as it is. */
 async function failUnstarted(work: Work, at: number) {
   const job = { select: { project: { select: { id: true, workspaceId: true } } } };
-  if (work.kind === "backups" || work.kind === "final") {
-    for (const id of work.ids) {
-      const { count } = await prisma.backupRun.updateMany({
-        where: { ...waiting(work, at), id },
-        data: { status: "FAILED", stage: "unreached", error: "The backup server didn't answer.", finishedAt: new Date() },
-      });
-      if (!count) continue;
-      const run = await prisma.backupRun.findUniqueOrThrow({ where: { id }, select: { number: true, job } });
-      await projectEvent(run.job.project.id, `Backup #${run.number} failed: the backup server didn't answer`, null);
-      await pushNewAlerts(run.job.project.workspaceId).catch((err) => console.error("[dev-tower] push failed", message(err)));
-    }
+  if (isBackup(work)) {
+    const { count } = await prisma.backupRun.updateMany({
+      where: waiting(work, at),
+      data: { status: "FAILED", stage: "unstarted", error: "The backup couldn't be started.", finishedAt: new Date() },
+    });
+    if (!count) return;
+    const run = await prisma.backupRun.findUniqueOrThrow({ where: { id: work.id }, select: { number: true, job } });
+    await projectEvent(run.job.project.id, `Backup #${run.number} failed: it couldn't be started`, null);
+    await pushNewAlerts(run.job.project.workspaceId).catch((err) => console.error("[dev-tower] push failed", message(err)));
     return;
   }
+  const restore = work.kind === "restore";
   const { count } = await prisma.restoreDrill.updateMany({
     where: waiting(work, at),
-    data: {
-      status: "FAILED",
-      error: `The backup server didn't answer, so this never started.${work.kind === "restore" ? " Production wasn't touched." : ""}`,
-      finishedAt: new Date(),
-    },
+    data: { status: "FAILED", error: `The ${restore ? "restore couldn't be started, so production wasn't touched" : "drill couldn't be started"}. Try again.`, finishedAt: new Date() },
   });
   if (!count) return;
-  const drill = await prisma.restoreDrill.findUniqueOrThrow({ where: { id: work.ids[0]! }, select: { run: { select: { number: true, job } } } });
-  await projectEvent(drill.run.job.project.id, `${work.kind === "restore" ? "Restore" : "Restore drill"} of backup #${drill.run.number} never started: the backup server didn't answer`, null);
+  const drill = await prisma.restoreDrill.findUniqueOrThrow({ where: { id: work.id }, select: { run: { select: { number: true, job } } } });
+  await projectEvent(drill.run.job.project.id, `${restore ? "Restore" : "Restore drill"} of backup #${drill.run.number} couldn't be started`, null);
 }
 
-export function runWork({ kind, ids, userId }: Work) {
-  if (kind === "backups") return executeBackupRuns(ids);
-  if (kind === "final") return withHeartbeat(ids, () => backupAndDrill(userId!, ids));
-  return kind === "drill" ? executeDrill(ids[0]!) : executeProductionRestore(ids[0]!);
+export function runWork({ kind, id, userId }: Work) {
+  return withHeartbeat([id], () =>
+    kind === "backup" ? executeBackupRun(id)
+    : kind === "final" ? backupAndDrill(userId!, id)
+    : kind === "drill" ? runDrill(id)
+    : restoreProduction(id),
+  );
 }
 
 /** Final backup, then a restore drill of it. */
-async function backupAndDrill(userId: string, runIds: string[]) {
-  for (const runId of runIds) {
-    await executeBackupRun(runId);
-    const run = await prisma.backupRun.findUnique({ where: { id: runId }, select: { status: true } });
-    if (run?.status !== "OK" && run?.status !== "PARTIAL") continue;
-    try {
-      if (await assertDrillable(userId, runId)) continue;
-      const drill = await prisma.restoreDrill.create({ data: { runId, status: "RUNNING" } });
-      await executeDrill(drill.id);
-    } catch (err) {
-      console.error(`[dev-tower] final backup drill didn't start: ${message(err)}`);
-    }
+async function backupAndDrill(userId: string, runId: string) {
+  await executeBackupRun(runId);
+  const run = await prisma.backupRun.findUnique({ where: { id: runId }, select: { status: true } });
+  if (run?.status !== "OK" && run?.status !== "PARTIAL") return;
+  try {
+    if (await assertDrillable(userId, runId)) return;
+    const drill = await prisma.restoreDrill.create({ data: { runId, status: "RUNNING" } });
+    await withHeartbeat([drill.id], () => runDrill(drill.id));
+  } catch (err) {
+    console.error(`[dev-tower] final backup drill didn't start: ${message(err)}`);
   }
 }
 
@@ -274,8 +265,7 @@ export async function failInterrupted() {
   const project = { select: { id: true, workspaceId: true } };
   const [runs, drills] = await Promise.all([
     prisma.backupRun.findMany({ where: lost, select: { id: true, number: true, job: { select: { project } } } }),
-    // Only the backup server can delete a drill's scratch database, so it closes those itself.
-    prisma.restoreDrill.findMany({ where: { ...lost, ...(backupServerUrl() && { target: "production" }) }, select: { id: true, target: true, safetyRunId: true, run: { select: { number: true, job: { select: { project } } } } } }),
+    prisma.restoreDrill.findMany({ where: lost, select: { id: true, target: true, safetyRunId: true, run: { select: { number: true, job: { select: { project } } } } } }),
   ]);
 
   for (const run of runs) {
@@ -399,21 +389,14 @@ export function stillWorking(startedAt: Date, now = new Date()) {
 /** What happened in a run, for the run page and the phone's incident screen. */
 export function describeRun(run: { status: string; stage: string | null; startedAt: Date }, failedLabels: string[]) {
   return run.status === "RUNNING" ? stillWorking(run.startedAt) || "This backup is running."
-    : run.stage === "interrupted" ? "The server stopped while this backup was running, so it never finished. Run it again; earlier good backups stay restorable."
-    : run.stage === "unreached" ? "The backup server didn't answer, so this backup never started. Run it again in a few minutes; earlier good backups stay restorable."
+    : run.stage === "interrupted" ? `The server stopped while this backup was running${process.env.VERCEL ? ", or it took longer than the 5 minutes it gets" : ""}, so it never finished. Run it again; earlier good backups stay restorable.`
+    : run.stage === "unstarted" ? "Dev Tower couldn't start this backup, so nothing was dumped. Run it again; earlier good backups stay restorable."
     : run.status === "OK" ? "The dump was encrypted on this server and every destination accepted it."
     : run.stage === "upload" && run.status === "PARTIAL" ? `The dump was encrypted, but ${failedLabels.join(" and ")} didn't accept it. The other copies are fine and stay restorable.`
     : run.stage === "upload" ? "The dump was encrypted, but no destination accepted it. You have no copy from this run; earlier good backups stay restorable."
     : run.stage === "tools" ? "pg_dump isn't installed on this server, so nothing was dumped."
     : run.stage === "dump" ? "Dev Tower connected, but pg_dump failed, so nothing was uploaded."
     : "Dev Tower couldn't connect to the database, so nothing was dumped.";
-}
-
-/** Backs up one database after the other. Those still waiting their turn count as alive too. */
-function executeBackupRuns(runIds: string[]) {
-  return withHeartbeat(runIds, async () => {
-    for (const id of runIds) await executeBackupRun(id);
-  });
 }
 
 async function executeBackupRun(runId: string) {
@@ -556,9 +539,7 @@ export async function assertDrillable(userId: string, runId: string) {
   if (!run.snapshots.some((s) => s.status === "UPLOADED") || !run.tables) {
     throw new SecurityGateError("This run has no uploaded backup to drill.", 409, "NOTHING_TO_DRILL");
   }
-  const server = await backupServer();
-  if (!server.reachable) throw new SecurityGateError(SERVER_SILENT, 503, "BACKUP_SERVER_SILENT");
-  if (!server.canDrill) {
+  if (!drillDatabaseUrl()) {
     throw new SecurityGateError("Set BACKUP_DRILL_DATABASE_URL so drills have somewhere to restore.", 409, "NO_DRILL_DATABASE");
   }
   return run.drills[0]?.id ?? null;
@@ -584,10 +565,6 @@ async function downloadRun(
   }
   if (failure) throw new StageError("download", `No copy of this backup could be read. ${failure}`);
   throw new StageError("download", "The storage holding this backup was disconnected. The file is still there; if it was locked to your Recovery Kit, dt restore opens it.");
-}
-
-function executeDrill(drillId: string) {
-  return withHeartbeat([drillId], () => runDrill(drillId));
 }
 
 async function runDrill(drillId: string) {
@@ -677,7 +654,6 @@ export async function assertRestorable(userId: string, runId: string) {
   const busy = await prisma.backupRun.count({ where: { jobId: run.jobId, status: "RUNNING" } });
   const restoring = await prisma.restoreDrill.count({ where: { status: "RUNNING", target: "production", run: { jobId: run.jobId } } });
   if (busy || restoring) throw new SecurityGateError("A backup or restore of this database is running. Try again when it's done.", 409, "BUSY");
-  if (!(await backupServer()).reachable) throw new SecurityGateError(SERVER_SILENT, 503, "BACKUP_SERVER_SILENT");
   return run.job.project.name;
 }
 
@@ -685,10 +661,6 @@ export async function assertRestorable(userId: string, runId: string) {
  * Replaces the live database with a backup: back up the current data first,
  * restore in one transaction (all or nothing), then compare row counts.
  */
-function executeProductionRestore(drillId: string) {
-  return withHeartbeat([drillId], () => restoreProduction(drillId));
-}
-
 async function restoreProduction(drillId: string) {
   const log = logger();
   const drill = await prisma.restoreDrill.findUniqueOrThrow({
@@ -711,7 +683,7 @@ async function restoreProduction(drillId: string) {
     // 1. Safety backup of what's there now. If it fails, production is never touched.
     const safety = await prisma.backupRun.create({ data: { jobId: run.jobId, status: "RUNNING" } });
     await prisma.restoreDrill.update({ where: { id: drillId }, data: { safetyRunId: safety.id } });
-    await executeBackupRuns([safety.id]);
+    await withHeartbeat([safety.id], () => executeBackupRun(safety.id));
     const safe = await prisma.backupRun.findUniqueOrThrow({ where: { id: safety.id } });
     if (safe.status !== "OK" && safe.status !== "PARTIAL") {
       log.say(`safety backup #${safe.number} failed: ${safe.error}`);

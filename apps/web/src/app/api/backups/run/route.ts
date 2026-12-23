@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     const scope = RunSchema.parse(await request.json().catch(() => ({})));
     const ws = await requireWorkspaceRole(user.id, "DEVELOPER");
     const { runIds, newRunIds } = await createBackupRuns(ws, scope);
-    await startWork({ kind: "backups", ids: newRunIds });
+    await startWork("backup", newRunIds);
     return NextResponse.json({ runIds });
   } catch (err) {
     return securityErrorResponse(err);

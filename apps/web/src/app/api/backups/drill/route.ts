@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
     await requireStepUp(request.headers, "backup.drill", stepUp);
     const drill = await prisma.restoreDrill.create({ data: { runId, status: "RUNNING" } });
-    await startWork({ kind: "drill", ids: [drill.id] });
+    await startWork("drill", [drill.id]);
     return NextResponse.json({ drillId: drill.id });
   } catch (err) {
     return securityErrorResponse(err);

@@ -18,7 +18,7 @@ const CONFIG = `{
       "args": ["<path to dev-tower>/packages/mcp/src/index.ts"],
       "env": {
         "DT_MCP_TOKEN": "\${DT_MCP_TOKEN}",
-        "DT_API_URL": "https://devtower.app"
+        "DT_API_URL": "https://dev-tower.vercel.app"
       }
     }
   }

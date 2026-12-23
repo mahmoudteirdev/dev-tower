@@ -7,7 +7,7 @@ import { atLeast } from "@/lib/members";
 import { scanCommand } from "@/lib/scan-command";
 import { loadWorkspace, projectRow } from "@/lib/workspace";
 
-const HOSTED = "https://devtower.app";
+const HOSTED = "https://dev-tower.vercel.app";
 
 export default async function CommandCenterPage() {
   const { user, workspace } = await requireWorkspace();

@@ -117,7 +117,7 @@ export default function SecurityPage() {
           <div className="s-topic">
             <dt className="t-sub">You find a hole in Dev Tower</dt>
             <dd className="s-text">
-              Email <a href="mailto:security@devtower.app">security@devtower.app</a>. We reply within one business day. <Link href="/security/disclosure">Read our disclosure policy</Link>
+              Tell us first. <Link href="/security/disclosure">Our disclosure policy</Link> says how, and we reply within one business day.
             </dd>
           </div>
         </dl>

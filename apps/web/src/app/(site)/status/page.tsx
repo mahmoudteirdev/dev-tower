@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Strip, StripList } from "@/components/ui";
-import { backupServer } from "@/lib/backups";
 import prisma from "@/lib/db";
 
 export const metadata: Metadata = { title: "Status · Dev Tower" };
@@ -28,15 +27,14 @@ async function check(): Promise<{ name: string; detail: string; state: State; no
     db = "DOWN";
   }
   const ms = Date.now() - started;
-  const { reachable } = await backupServer();
   return [
     { name: "Web app and API", detail: "Sign-in, the vault, the CLI, the phone app and MCP", state: "OPERATIONAL" },
     { name: "Database", detail: "Projects, the encrypted vault and the audit log", state: db === "DOWN" ? "DOWN" : ms > 2000 ? "DEGRADED" : "OPERATIONAL", note: db === "DOWN" ? "Not answering" : ms > 2000 ? "Slow to answer" : undefined },
     {
       name: "Backups",
       detail: "Dumps, encryption, uploads and restore drills",
-      state: db === "DOWN" || !reachable ? "DOWN" : stuck ? "DEGRADED" : "OPERATIONAL",
-      note: db === "DOWN" ? "Can’t run without the database" : !reachable ? "The backup server isn’t answering" : stuck ? "A backup has been running for over 2 hours" : undefined,
+      state: db === "DOWN" ? "DOWN" : stuck ? "DEGRADED" : "OPERATIONAL",
+      note: db === "DOWN" ? "Can’t run without the database" : stuck ? "A backup has been running for over 2 hours" : undefined,
     },
   ];
 }

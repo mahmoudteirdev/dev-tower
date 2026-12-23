@@ -447,7 +447,7 @@ model BackupRun {
   jobId           String
   job             BackupJob        @relation(fields: [jobId], references: [id], onDelete: Cascade)
   status          String // RUNNING | OK | PARTIAL | FAILED
-  stage           String? // where it failed: tools | connect | dump | encrypt | upload | interrupted | unreached
+  stage           String? // where it failed: tools | connect | dump | encrypt | upload | interrupted | unstarted
   error           String?
   log             String           @default("") @db.Text
   plaintextSha256 String?

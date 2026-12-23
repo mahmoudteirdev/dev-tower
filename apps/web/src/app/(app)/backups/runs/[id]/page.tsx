@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { Badge, Strip, StripList } from "@/components/ui";
 import { requireWorkspace } from "@/lib/access";
-import { describeRun, stillWorking } from "@/lib/backups";
+import { describeRun, failInterrupted, stillWorking } from "@/lib/backups";
 import { serverDestinations } from "@/lib/storage";
 import prisma from "@/lib/db";
 import { formatBytes } from "@/lib/format";
@@ -31,11 +32,14 @@ export default async function BackupRunPage({ params }: { params: Promise<{ id: 
   const labels = Object.fromEntries(serverDestinations().map((d) => [d.target, d.label]));
   const { project, resource } = run.job;
   const running = run.status === "RUNNING";
+  const working = running || run.drills.some((d) => d.status === "RUNNING");
+  // Closes work whose server is gone; the next refresh shows it.
+  if (working) after(failInterrupted);
   const failedUploads = run.snapshots.filter((s) => s.status === "FAILED");
   const stopAt = run.status === "FAILED" && run.stage !== "upload" ? (FAILED_AT[run.stage ?? "connect"] ?? 0) : null;
 
-  /** Nobody knows how far an interrupted run got, and an unreached one never began. */
-  const noDetails = run.stage === "interrupted" || run.stage === "unreached";
+  /** Nobody knows how far an interrupted run got, and an unstarted one never began. */
+  const noDetails = run.stage === "interrupted" || run.stage === "unstarted";
   const what = describeRun(run, failedUploads.map((s) => labels[s.target] ?? s.target));
 
   const checks: { title: string; help: string; href?: string; cta?: string }[] =
@@ -60,7 +64,7 @@ export default async function BackupRunPage({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <RefreshWhileRunning running={running || run.drills.some((d) => d.status === "RUNNING")} />
+      <RefreshWhileRunning running={working} />
       <div className="ui-row ui-wrap" style={{ justifyContent: "space-between", gap: 16 }}>
         <div className="ui-col" style={{ gap: 4 }}>
           <Link href="/backups" className="t-sm">← Backups</Link>

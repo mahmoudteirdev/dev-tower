@@ -50,7 +50,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
   },
   {
     title: "Your controls",
-    body: <p>Export everything or delete your account any time in Settings › Account. Questions: <a href="mailto:privacy@devtower.app">privacy@devtower.app</a>.</p>,
+    body: <p>Export everything or delete your account any time in Settings › Account. Questions: <code className="dt-code">[PRIVACY EMAIL]</code>.</p>,
   },
 ];
 
@@ -63,7 +63,7 @@ export default function PrivacyPage() {
         <p className="s-text">
           We keep what we need to draw your map and send alerts. Secret values and backups are encrypted, and your Recovery Kit opens backups without us. See <Link href="/security">Security</Link> for exactly who can decrypt what.
         </p>
-        <p className="t-sm c-muted">Last updated [DATE]. Applies to devtower.app, the dt CLI, the mobile app and the MCP server.</p>
+        <p className="t-sm c-muted">Last updated [DATE]. Applies to dev-tower.vercel.app, the dt CLI, the mobile app and the MCP server.</p>
       </div>
       <div className="s-topics">
         {SECTIONS.map((s) => (

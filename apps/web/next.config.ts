@@ -1,16 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Built with BACKUP_ONLY=1 it's the backup server (lib/backup-server): nothing else on it answers.
-  async rewrites() {
-    return { beforeFiles: process.env.BACKUP_ONLY ? [{ source: "/:path((?!api/backup-server$).*)", destination: "/_none" }] : [], afterFiles: [], fallback: [] };
-  },
   transpilePackages: [
     "@dev-tower/core",
     "@dev-tower/backup",
     "@dev-tower/ai",
     "@dev-tower/design-tokens",
   ],
+  // pg_dump and pg_restore for Vercel (scripts/pg-tools.sh), with the two functions that run them.
+  outputFileTracingIncludes: { "/api/backup-work": [".pg/**/*"], "/backups": [".pg/**/*"] },
   // Next notices a lost connection, keeps the blocked page waiting and retries it (components/Offline).
   experimental: { useOffline: true },
   // The phone app's API takes a bearer token only (no cookies), so any origin may

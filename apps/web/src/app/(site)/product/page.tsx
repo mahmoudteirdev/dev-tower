@@ -60,7 +60,7 @@ export default function LandingPage() {
         </p>
         <pre className="dt-term" tabIndex={0} aria-label="Example output of dt scan">
           <span className="p">$</span> dt scan ~/code{"\n"}
-          <span className="d">Scanning into Personal on https://devtower.app</span>{"\n"}
+          <span className="d">Scanning into Personal on https://dev-tower.vercel.app</span>{"\n"}
           <span className="d">~/code · 3 projects</span>{"\n\n"}
           <span className="ok">✓</span> shop-api    Next.js · vercel · 2 resources · 9 env values → vault{"\n"}
           <span className="warn">!</span>   Unprotected .env file detected: missing .env rule in .gitignore.{"\n"}

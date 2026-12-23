@@ -5,7 +5,7 @@
  * DT_MCP_TOKEN. Scope checks, redaction and the audit log all happen on the
  * server, so a stale or tampered copy of this file can't widen access.
  *
- * Env: DT_MCP_TOKEN (required), DT_API_URL (default https://devtower.app).
+ * Env: DT_MCP_TOKEN (required), DT_API_URL (default https://dev-tower.vercel.app).
  */
 // `Server` rather than `McpServer`: the tool list and its JSON Schemas come from the API at runtime.
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
@@ -15,7 +15,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprot
 const raw = process.env.DT_MCP_TOKEN?.trim() ?? "";
 // A client that doesn't expand `${DT_MCP_TOKEN}` passes the placeholder through; treat it as unset.
 const token = raw.startsWith("${") ? "" : raw;
-const api = (process.env.DT_API_URL?.trim() || "https://devtower.app").replace(/\/+$/, "");
+const api = (process.env.DT_API_URL?.trim() || "https://dev-tower.vercel.app").replace(/\/+$/, "");
 
 const server = new Server({ name: "dev-tower", version: "0.1.0" }, { capabilities: { tools: {} } });
 

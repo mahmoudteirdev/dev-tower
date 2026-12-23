@@ -64,7 +64,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
         const { runIds, newRunIds } = await createBackupRuns(ws, { projectId: p.id, final: true });
         await prisma.shutdown.update({ where: { id: s.id }, data: { keepFor: body.keepFor, backupRunIds: runIds } });
         await event("Shut down: started the final backup", `web · ${method === "passkey" ? "Passkey" : "code"}`);
-        await startWork({ kind: "final", ids: newRunIds, userId: user.id });
+        await startWork("final", newRunIds, user.id);
         return NextResponse.json({ runIds });
       }
       case "backup-done": {

@@ -32,7 +32,7 @@ export default function QuickstartPage() {
         <pre className="dt-term">
           <span className="p">$</span> dt login{"\n"}
           Open this page and check the code matches your terminal:{"\n"}
-          {"  "}https://devtower.app/cli/approve?code=K7QD-M2XP{"\n\n"}
+          {"  "}https://dev-tower.vercel.app/cli/approve?code=K7QD-M2XP{"\n\n"}
           {"  "}Code  <span className="v">K7QD-M2XP</span>   <span className="d">expires in 10 min</span>{"\n\n"}
           <span className="ok">✓</span> Signed in as Sam &lt;sam@example.com&gt;
         </pre>

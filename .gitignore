@@ -14,3 +14,4 @@ coverage/
 /backups/
 /apps/*/backups/
 .vercel/
+/apps/web/.pg/

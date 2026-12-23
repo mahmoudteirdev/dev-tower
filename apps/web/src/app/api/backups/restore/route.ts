@@ -28,7 +28,7 @@ export async function POST(request: Request) {
         what: `Started restoring production from backup #${run.number}`,
       },
     });
-    await startWork({ kind: "restore", ids: [drill.id] });
+    await startWork("restore", [drill.id]);
     return NextResponse.json({ drillId: drill.id });
   } catch (err) {
     return securityErrorResponse(err);

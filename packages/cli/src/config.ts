@@ -13,7 +13,7 @@ export interface Credentials {
   expiresAt: string;
 }
 
-export const DEFAULT_API = "https://devtower.app";
+export const DEFAULT_API = "https://dev-tower.vercel.app";
 
 /** Where the user ran dt. pnpm scripts run in the package folder but keep the caller's folder in INIT_CWD. */
 export const callerDir = () => process.env.INIT_CWD || process.cwd();
@@ -39,7 +39,7 @@ export function clearCredentials() {
   if (existsSync(credentialsFile())) rmSync(credentialsFile());
 }
 
-/** --api wins, then DT_API_URL, then the server you signed in to, then devtower.app. */
+/** --api wins, then DT_API_URL, then the server you signed in to, then dev-tower.vercel.app. */
 export function apiUrl(flag?: string) {
   return (flag || process.env.DT_API_URL || readCredentials()?.api || DEFAULT_API).replace(/\/+$/, "");
 }

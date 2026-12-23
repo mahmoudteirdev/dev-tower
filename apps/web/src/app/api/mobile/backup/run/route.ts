@@ -10,7 +10,7 @@ export async function POST(request: Request) {
     const phone = await requireMobile(request);
     const { project, stepUp } = (await request.json().catch(() => ({}))) as { project?: unknown; stepUp?: unknown };
     const { runIds, newRunIds } = await backupRunNow(phone, project, stepUp);
-    await startWork({ kind: "backups", ids: newRunIds });
+    await startWork("backup", newRunIds);
     return NextResponse.json({ runIds });
   } catch (err) {
     return securityErrorResponse(err);

@@ -7,7 +7,7 @@ const SECTIONS = [
   {
     title: "How to report",
     items: [
-      <>Email <a href="mailto:security@devtower.app">security@devtower.app</a>. Encrypt with our key if you can: <code className="dt-code">[PGP FINGERPRINT]</code>.</>,
+      <>Email <code className="dt-code">[SECURITY EMAIL]</code>. Encrypt with our key if you can: <code className="dt-code">[PGP FINGERPRINT]</code>.</>,
       <>Include steps to reproduce, what you could access, and your account email if you used one.</>,
       <>Use your own test account. Never access, change or keep another user’s data.</>,
     ],
@@ -23,7 +23,7 @@ const SECTIONS = [
   {
     title: "In scope",
     items: [
-      <>devtower.app and its API</>,
+      <>dev-tower.vercel.app and its API</>,
       <>The dt CLI, the mobile app and the MCP server</>,
       <>Anything that reveals a secret value or a backup, or lets someone skip the Passkey or 2FA check</>,
     ],

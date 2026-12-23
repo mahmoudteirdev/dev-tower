@@ -9,7 +9,8 @@
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "db:deploy": "node --env-file=.env.vercel.local node_modules/prisma/build/index.js migrate deploy"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.201",
