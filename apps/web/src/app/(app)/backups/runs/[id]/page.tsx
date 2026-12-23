@@ -10,10 +10,10 @@ import { formatBytes } from "@/lib/format";
 import { fingerprint, formatWhen } from "@/lib/workspace";
 import { RefreshWhileRunning, RunBackupButton } from "../../BackupsClient";
 
-const STEPS = ["connect", "dump", "gzip", "AES-256-GCM", "SHA-256"];
+const STEPS = ["Connect", "Dump", "Encrypt", "Upload"];
 const OUTCOME: Record<string, string> = { RUNNING: "is running", OK: "worked", PARTIAL: "missed a destination", FAILED: "failed" };
-/** The pipeline step each failure stage stops at. */
-const FAILED_AT: Record<string, number> = { tools: 0, connect: 0, dump: 1, encrypt: 3 };
+/** The step each stage belongs to; a run that just started has none yet. */
+const STEP_OF: Record<string, number> = { tools: 0, connect: 0, dump: 1, encrypt: 2, upload: 3 };
 
 export default async function BackupRunPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -36,14 +36,16 @@ export default async function BackupRunPage({ params }: { params: Promise<{ id: 
   // Closes work whose server is gone; the next refresh shows it.
   if (working) after(failInterrupted);
   const failedUploads = run.snapshots.filter((s) => s.status === "FAILED");
-  const stopAt = run.status === "FAILED" && run.stage !== "upload" ? (FAILED_AT[run.stage ?? "connect"] ?? 0) : null;
+  /** The step it's on, or stopped at; past the last one when it worked. */
+  const at = run.status === "OK" ? STEPS.length : (STEP_OF[run.stage ?? "connect"] ?? 0);
 
   /** Nobody knows how far an interrupted run got, and an unstarted one never began. */
   const noDetails = run.stage === "interrupted" || run.stage === "unstarted";
   const what = describeRun(run, failedUploads.map((s) => labels[s.target] ?? s.target));
 
   const checks: { title: string; help: string; href?: string; cta?: string }[] =
-    run.stage === "tools" ? [
+    running ? []
+    : run.stage === "tools" ? [
       { title: "Install the PostgreSQL 18 client tools", help: "winget install --id PostgreSQL.PostgreSQL.18 -e, then restart the dev server." },
       { title: "Or point Dev Tower at them", help: "Set PG_BIN_DIR in apps/web/.env to the folder with pg_dump and pg_restore." },
     ]
@@ -92,12 +94,12 @@ export default async function BackupRunPage({ params }: { params: Promise<{ id: 
         <dd>
           <ol className="dt-pipeline" style={{ margin: 0, padding: 0, listStyle: "none" }}>
             {STEPS.map((step, i) => {
-              const failed = stopAt === i;
-              const done = !running && (stopAt === null || i < stopAt);
+              const state = i < at ? "done" : i > at ? "ahead" : running ? "now" : "failed";
               return (
-                <li key={step} className={failed ? "dt-pipe is-failed" : done ? "dt-pipe is-done" : "dt-pipe"}>
+                <li key={step} className={`dt-pipe is-${state}`} aria-current={state === "now" ? "step" : undefined}>
                   {step}
-                  {failed ? " failed" : <span className="ui-sr-only">{done ? " done" : " not reached"}</span>}
+                  {state === "failed" ? (run.status === "PARTIAL" ? " partly failed" : " failed")
+                    : <span className="ui-sr-only">{state === "done" ? " done" : state === "now" ? " running" : " not reached"}</span>}
                 </li>
               );
             })}

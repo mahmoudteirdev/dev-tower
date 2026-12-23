@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useRef, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Suspense, use, useRef, useState, type ReactNode } from "react";
 import { Button, WorkspaceSwitcher } from "@/components/ui";
+import { startBackup } from "@/lib/start-backup";
 import { CommandPalette, type Command } from "./CommandPalette";
 import { CopilotDrawer, type CopilotProvider } from "./CopilotDrawer";
 
@@ -16,6 +17,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { href: "/", label: "Overview" },
+  { href: "/alerts", label: "Alerts" },
   { href: "/graph", label: "Graph" },
   { href: "/projects", label: "Projects" },
   { href: "/backups", label: "Backups" },
@@ -44,6 +46,18 @@ function isActive(pathname: string, item: NavItem) {
   return base === "/" ? pathname === "/" : pathname === base || pathname.startsWith(`${base}/`);
 }
 
+/** How many things on this page need you, once it's known. Nothing when it's zero. */
+function NavCount({ counts, href }: { counts: Promise<Record<string, number>>; href: string }) {
+  const n = use(counts)[href];
+  if (!n) return null;
+  return (
+    <span className="ui-nav-count">
+      {n}
+      <span className="ui-sr-only"> {n === 1 ? "needs" : "need"} you</span>
+    </span>
+  );
+}
+
 function initials(name: string, email: string) {
   const words = name.trim().split(/\s+/).filter(Boolean);
   const letters = words.length ? words.slice(0, 2).map((w) => w[0]) : [email[0]];
@@ -58,6 +72,10 @@ export interface AppShellProps {
   projects?: { name: string; slug: string }[];
   /** Model providers the person has a key for, default first. */
   copilot?: CopilotProvider[];
+  /** How many things need the person, by nav href. */
+  counts?: Promise<Record<string, number>>;
+  /** The scan command to copy. Left out for client viewers, who can't scan or back up. */
+  scan?: string;
   /**
    * Below AAL2 (the security gate): nav items show but are locked, and the
    * top bar leaves out search, Copilot and account.
@@ -72,10 +90,34 @@ export interface AppShellProps {
  * 900px the sidebar becomes a scrollable strip (dt.css). Rendered once by the
  * (app) layout so Copilot keeps its chat across pages; pages add a PageHeader.
  */
-export function AppShell({ account, workspace, projects = [], copilot = [], locked, children }: AppShellProps) {
+export function AppShell({ account, workspace, projects = [], copilot = [], counts, scan, locked, children }: AppShellProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const actions: Command[] = scan
+    ? [
+        {
+          group: "Actions",
+          label: "Run backup now",
+          run: async () => {
+            const { error } = await startBackup();
+            if (error) return error;
+            router.push("/backups");
+            router.refresh();
+          },
+        },
+        {
+          group: "Actions",
+          label: "Copy dt scan",
+          run: async () => {
+            await navigator.clipboard.writeText(scan);
+            return "Copied. Run it on the computer with your projects.";
+          },
+        },
+      ]
+    : [];
   const commands: Command[] = [
     ...GO_TO,
+    ...actions,
     ...projects.map((p) => ({ group: "Projects", label: p.name, href: `/projects/${p.slug}` })),
   ];
   const [copilotOpen, setCopilotOpen] = useState(false);
@@ -116,6 +158,11 @@ export function AppShell({ account, workspace, projects = [], copilot = [], lock
               aria-current={active ? "page" : undefined}
             >
               {item.label}
+              {counts && (
+                <Suspense>
+                  <NavCount counts={counts} href={item.href} />
+                </Suspense>
+              )}
             </Link>
           );
         })}

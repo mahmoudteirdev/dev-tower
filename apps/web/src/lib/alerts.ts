@@ -2,7 +2,8 @@ import "server-only";
 
 import { loadCosts, formatMoney } from "./costs";
 import prisma from "./db";
-import { formatWhen, loadWorkspace } from "./workspace";
+import { needsYou } from "@/components/project-status";
+import { formatWhen, loadWorkspace, projectRow } from "./workspace";
 
 /**
  * Alerts are worked out from live data each time they're read (no scheduler).
@@ -175,6 +176,24 @@ async function computeAlerts(userId: string, workspaceId: string, now: Date): Pr
     }
   }
   return alerts;
+}
+
+/** How many things need someone, by the page that deals with them. Only reads; the Alerts page keeps the history. */
+export async function countOpen(userId: string, workspaceId: string, now = new Date()): Promise<Record<string, number>> {
+  const [current, muted, ws] = await Promise.all([
+    computeAlerts(userId, workspaceId, now),
+    prisma.alertEvent.findMany({ where: { userId, snoozedUntil: { gt: now } }, select: { key: true } }),
+    loadWorkspace(workspaceId),
+  ]);
+  const quiet = new Set(muted.map((m) => m.key));
+  const active = current.filter((a) => !a.dueAt && !(canSnooze(a) && quiet.has(a.key)));
+  const inCategory = (c: Alert["category"]) => active.filter((a) => a.category === c).length;
+  return {
+    "/alerts": active.length,
+    "/projects": ws.projects.map(projectRow).filter(needsYou).length,
+    "/backups": inCategory("BACKUP"),
+    "/costs": inCategory("COST"),
+  };
 }
 
 /** Works out the current alerts, stores them, resolves the ones that stopped. */

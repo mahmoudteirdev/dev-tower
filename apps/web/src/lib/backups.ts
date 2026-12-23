@@ -395,6 +395,7 @@ export function describeRun(run: { status: string; stage: string | null; started
     : run.stage === "upload" && run.status === "PARTIAL" ? `The dump was encrypted, but ${failedLabels.join(" and ")} didn't accept it. The other copies are fine and stay restorable.`
     : run.stage === "upload" ? "The dump was encrypted, but no destination accepted it. You have no copy from this run; earlier good backups stay restorable."
     : run.stage === "tools" ? "pg_dump isn't installed on this server, so nothing was dumped."
+    : run.stage === "encrypt" ? "The dump worked, but encrypting it failed, so nothing was uploaded."
     : run.stage === "dump" ? "Dev Tower connected, but pg_dump failed, so nothing was uploaded."
     : "Dev Tower couldn't connect to the database, so nothing was dumped.";
 }
@@ -402,6 +403,13 @@ export function describeRun(run: { status: string; stage: string | null; started
 async function executeBackupRun(runId: string) {
   const log = logger();
   let stage = "connect";
+  /** Moves on to the next stage and saves it for the pages that follow the run. Not saving it must not stop a backup. */
+  const enter = async (next: string) => {
+    stage = next;
+    await prisma.backupRun
+      .updateMany({ where: { id: runId, status: "RUNNING" }, data: { stage } })
+      .catch((err) => console.error("[dev-tower] couldn't save the backup's stage", message(err)));
+  };
   const run = await prisma.backupRun.findUniqueOrThrow({
     where: { id: runId },
     include: {
@@ -438,12 +446,12 @@ async function executeBackupRun(runId: string) {
     });
     log.say(`connected · ${tables.length} tables · ${tables.reduce((n, t) => n + t.rows, 0).toLocaleString("en-US")} rows`);
 
-    stage = "dump";
+    await enter("dump");
     const dump = await exec(pgBin("pg_dump"), ["--format=custom", "--no-owner", "--no-privileges", `--dbname=${db.withoutPassword}`], db.env);
     if (dump.code !== 0) throw new StageError("dump", `pg_dump failed: ${lastLine(dump.stderr)}`);
     log.say(`dump ok · ${formatBytes(dump.stdout.byteLength)}`);
 
-    stage = "upload";
+    await enter("encrypt");
     const dests = (await destinationsFor(project.workspaceId)).filter((d) => d.driver);
     if (dests.length === 0) throw new StageError("upload", "No backup destination is set up. Connect one in Settings › Storage.");
     // Sealed for the workspace owner's Recovery Kit.
@@ -455,6 +463,7 @@ async function executeBackupRun(runId: string) {
       masterKey,
       drivers: dests.map((d) => d.driver!),
       kit: kit && { kitId: kit.kitId, publicKey: Buffer.from(kit.publicKey, "base64url") },
+      onEncrypted: () => enter("upload"),
     });
     log.say(`encrypt ok · AES-256-GCM · sha256:${fingerprint(result.metadata.plaintextSha256)}${result.kitId ? ` · locked to ${result.kitId}` : " · no Recovery Kit yet"}`);
 

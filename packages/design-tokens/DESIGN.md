@@ -67,6 +67,7 @@ env keys, hosts, hashes.
 | 22 / 28 | 600 | Dialog titles, key figures |
 | 16 / 24 | 600 | Strip names, panel titles |
 | 16 / 26 | 400 | Text on the public site |
+| 15 / 24 | 400 | Strip cells on screens 1200 px and wider |
 | 14 / 22 | 400 | Body |
 | 13 / 20 | 400 or 500 | Secondary text, field labels, states, code |
 

@@ -10,6 +10,8 @@ export interface RunEncryptedBackupParams {
   /** When set, the archive can also be opened with the Recovery Kit words. */
   kit?: RecoveryKitPublicKey | null;
   timestamp?: Date;
+  /** Called between encrypting and the first upload. */
+  onEncrypted?: () => Promise<void>;
 }
 
 export type UploadOutcome =
@@ -37,6 +39,7 @@ export async function runEncryptedBackup(params: RunEncryptedBackupParams) {
     encryptedBytes: encrypted.encryptedBytes,
   };
 
+  await params.onEncrypted?.();
   const uploads: UploadOutcome[] = [];
   for (const driver of params.drivers) {
     try {

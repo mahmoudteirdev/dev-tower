@@ -8,15 +8,18 @@ import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent }
 export interface Command {
   group: string;
   label: string;
-  href: string;
   hint?: string;
+  /** Where it goes, or what it does. */
+  href?: string;
+  /** Resolves with something to tell the person, which keeps the palette open, or nothing when it's done. */
+  run?: () => Promise<string | void>;
 }
 
 const noSubscribe = () => () => {};
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
 
 /**
- * ⌘K / Ctrl+K palette. Opens from anywhere; ↑↓ move, Enter opens, Esc closes.
+ * ⌘K / Ctrl+K palette. Opens from anywhere; ↑↓ move, Enter opens or runs, Esc closes.
  * A native <dialog> traps focus and returns it to the search button.
  */
 export function CommandPalette({ commands }: { commands: Command[] }) {
@@ -26,11 +29,14 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
   const mac = useSyncExternalStore(noSubscribe, isMac, () => true);
 
   function openPalette() {
     setQuery("");
     setIndex(0);
+    setMessage("");
     setOpen(true);
   }
 
@@ -40,6 +46,7 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
         e.preventDefault();
         setQuery("");
         setIndex(0);
+        setMessage("");
         setOpen(true);
       }
     };
@@ -63,6 +70,20 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
   const active = Math.min(index, Math.max(0, hits.length - 1));
   const groups = [...new Set(hits.map((c) => c.group))];
 
+  async function pick(c: Command) {
+    if (busy) return;
+    if (c.href) {
+      setOpen(false);
+      return router.push(c.href);
+    }
+    setBusy(true);
+    setMessage("");
+    const said = await c.run!().catch(() => "That didn't work. Try again.");
+    setBusy(false);
+    if (said) setMessage(said);
+    else setOpen(false);
+  }
+
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -72,8 +93,7 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
       setIndex(Math.max(active - 1, 0));
     } else if (e.key === "Enter" && hits[active]) {
       e.preventDefault();
-      setOpen(false);
-      router.push(hits[active].href);
+      void pick(hits[active]);
     }
   }
 
@@ -110,9 +130,10 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
             onChange={(e) => {
               setQuery(e.target.value);
               setIndex(0);
+              setMessage("");
             }}
             onKeyDown={onKeyDown}
-            placeholder="Project or page"
+            placeholder="Project, page or action"
             aria-label="Search"
             role="combobox"
             aria-expanded="true"
@@ -131,24 +152,26 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
               </div>
               {hits.map((c, i) => {
                 if (c.group !== group) return null;
-                return (
-                  <Link
-                    key={`${c.group}-${c.href}`}
-                    id={`cmdk-item-${i}`}
-                    href={c.href}
-                    role="option"
-                    aria-selected={i === active}
-                    tabIndex={-1}
-                    className={i === active ? "ui-cmdk-item is-on" : "ui-cmdk-item"}
-                    // mousemove, not mouseenter: a pointer resting where the list opens must not pick an item.
-                    onMouseMove={() => i !== active && setIndex(i)}
-                    onClick={() => setOpen(false)}
-                  >
+                const item = {
+                  id: `cmdk-item-${i}`,
+                  role: "option",
+                  "aria-selected": i === active,
+                  tabIndex: -1,
+                  className: i === active ? "ui-cmdk-item is-on" : "ui-cmdk-item",
+                  // mousemove, not mouseenter: a pointer resting where the list opens must not pick an item.
+                  onMouseMove: () => i !== active && setIndex(i),
+                };
+                return c.href ? (
+                  <Link key={c.label} {...item} href={c.href} onClick={() => setOpen(false)}>
                     <span className="ui-grow" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {c.label}
                     </span>
                     {c.hint && <span className="t-codesm c-subtle">{c.hint}</span>}
                   </Link>
+                ) : (
+                  <button key={c.label} {...item} type="button" onClick={() => void pick(c)}>
+                    {c.label}
+                  </button>
                 );
               })}
             </div>
@@ -156,11 +179,11 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
           {hits.length === 0 && (
             <div className="ui-col" style={{ alignItems: "center", padding: "32px 16px", textAlign: "center", gap: 4 }}>
               <span className="t-sub">No results for “{query}”</span>
-              <span className="t-sm c-muted">Try a project name or a page.</span>
+              <span className="t-sm c-muted">Try a project name, a page or “backup”.</span>
             </div>
           )}
         </div>
-
+        <p className="ui-cmdk-note" role="status">{busy ? "Working…" : message}</p>
       </dialog>
     </>
   );

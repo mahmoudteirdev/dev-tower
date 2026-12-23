@@ -71,6 +71,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 14px; line-height: 2
 .dt-pipe { display: inline-flex; align-items: center; gap: 4px; padding: 2px var(--space-2); border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--ink-muted); }
 .dt-pipe.is-done { color: var(--ok); }
 .dt-pipe.is-failed { color: var(--danger); background: var(--danger-soft); }
+.dt-pipe.is-now { color: var(--on-accent); background: var(--accent); font-weight: 600; }
 .dt-chat { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
 .dt-msg { padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); font-size: 14px; line-height: 22px; }
 .dt-msg-user { align-self: flex-end; max-width: 80%; background: var(--accent-soft); }
@@ -113,6 +114,8 @@ body { margin: 0; font-family: var(--font-sans); font-size: 14px; line-height: 2
 .ui-nav { display: flex; align-items: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-3); border-radius: var(--radius-sm); color: var(--ink-muted); text-decoration: none; font-size: 14px; }
 .ui-nav:hover { color: var(--ink); }
 .ui-nav.is-active { background: var(--surface); color: var(--ink); font-weight: 600; }
+/* How many things on a page need you. */
+.ui-nav-count { position: relative; margin-left: auto; font-size: 13px; line-height: 20px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 .ui-nav.is-locked { position: relative; color: var(--ink-subtle); cursor: not-allowed; }
 .ui-brand { font-weight: 600; font-size: 16px; padding: 6px var(--space-3) var(--space-4); display: flex; align-items: center; gap: var(--space-2); }
 .ui-brand-mark { width: 14px; height: 6px; border-radius: 1px; background: var(--accent); }
@@ -217,7 +220,10 @@ dialog.ui-cmdk[open] { display: flex; }
 .ui-cmdk-list { overflow: auto; padding: var(--space-2); }
 .ui-cmdk-item { display: flex; align-items: center; gap: 10px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); color: var(--ink); text-decoration: none; font-size: 14px; line-height: 20px; }
 .ui-cmdk-item:hover { color: var(--ink); }
-.ui-cmdk-item.is-on { background: var(--accent-soft); }
+button.ui-cmdk-item { width: 100%; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer; }
+.ui-cmdk-note { margin: 0; padding: var(--space-2) 20px var(--space-3); font-size: 13px; line-height: 20px; }
+.ui-cmdk-note:empty { padding: 0; }
+.ui-cmdk-item.is-on, button.ui-cmdk-item.is-on { background: var(--accent-soft); }
 
 /* Auth (Step 3): a label for a field that isn't a single <label>ed input (the OTP group), and a button that reads as a link. */
 .dt-field-label { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--ink); }
@@ -394,6 +400,15 @@ dialog.ui-cmdk[open] { display: flex; }
 .strip-why li a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
 .strip-why li a:hover { text-decoration-color: currentColor; }
 .strip-why .dt-btn { flex: none; }
+
+/* Room to spare: strips are read from further away. */
+@media (min-width: 1200px) {
+  .strip, .ui-table.is-strips, .ui-table.is-strips tbody th, .strip-why li:first-child { font-size: 15px; line-height: 24px; }
+  .strip-why li { font-size: 14px; line-height: 22px; }
+  .strip { min-height: 56px; }
+  .ui-table.is-strips td { height: 56px; }
+}
+@media (min-width: 1700px) { .ui-content { max-width: 1480px; } }
 
 @media (max-width: 899px) {
   .strips { padding-left: 12px; }

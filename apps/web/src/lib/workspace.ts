@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import prisma from "./db";
 
 /**
@@ -142,8 +143,8 @@ function backupState(jobs: ProjectRow["backupJobs"], now: Date) {
   };
 }
 
-/** All of a workspace's projects with their status, plus the cross-project views. */
-export async function loadWorkspace(workspaceId: string) {
+/** All of a workspace's projects with their status, plus the cross-project views. A page and the sidebar share one load. */
+export const loadWorkspace = cache(async (workspaceId: string) => {
   const now = new Date();
   const rows = await queryProjects(workspaceId);
 
@@ -226,7 +227,7 @@ export async function loadWorkspace(workspaceId: string) {
     comingUp,
     lastScan: lastScan && formatWhen(lastScan, now),
   };
-}
+});
 
 export type WorkspaceProject = Awaited<ReturnType<typeof loadWorkspace>>["projects"][number];
 

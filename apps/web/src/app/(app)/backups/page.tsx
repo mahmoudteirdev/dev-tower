@@ -13,6 +13,8 @@ import { RefreshWhileRunning, RunBackupButton, SnapshotsTable, StartDrillButton,
 
 const DAY_MS = 24 * 3600_000;
 
+const DOING: Record<string, string> = { dump: "Dumping", encrypt: "Encrypting", upload: "Uploading" };
+
 export default async function BackupsPage() {
   const { workspace } = await requireWorkspace();
   const now = new Date();
@@ -77,6 +79,7 @@ export default async function BackupsPage() {
       attention: integrity !== "verified" && integrity !== "running" && integrity !== "drilling",
       failed: r.status === "FAILED" || drill?.status === "FAILED",
       running: r.status === "RUNNING" || drill?.status === "RUNNING",
+      step: r.status === "RUNNING" ? (DOING[r.stage ?? ""] ?? "Connecting") : null,
       drillable: uploaded.length > 0 && !!r.tables && drill?.status !== "RUNNING",
       source: dests.find((d) => d.target === (uploaded.find((s) => s.target === "local") ?? uploaded[0])?.target)?.label ?? null,
     };

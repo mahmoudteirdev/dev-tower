@@ -8,6 +8,7 @@ import { plural } from "@/components/project-issues";
 import { StepUpDialog, stepUpRequest, type StepUpProof } from "@/components/StepUpDialog";
 import { Alert, Badge, Button, Dialog, IconButton, Pager, usePages, type BadgeTone } from "@/components/ui";
 import { LIST_CAP } from "@/lib/format";
+import { startBackup } from "@/lib/start-backup";
 
 export type Integrity = "running" | "failed" | "drilling" | "verified" | "drill-failed" | "partial" | "not-drilled";
 
@@ -37,6 +38,8 @@ export interface SnapshotRow {
   attention: boolean;
   failed: boolean;
   running: boolean;
+  /** What a running backup is doing now. */
+  step: string | null;
   drillable: boolean;
   source: string | null;
 }
@@ -66,15 +69,10 @@ export function RunBackupButton({ jobId, label, primary = true }: { jobId?: stri
   async function run() {
     setBusy(true);
     setError("");
-    const res = await fetch("/api/backups/run", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(jobId ? { jobId } : {}),
-    });
-    const data = (await res.json().catch(() => ({}))) as { runIds?: string[]; error?: string };
+    const { runIds, error } = await startBackup(jobId);
     setBusy(false);
-    if (!res.ok) return setError(data.error ?? "Couldn't start the backup.");
-    if (jobId && data.runIds?.[0]) router.push(`/backups/runs/${data.runIds[0]}`);
+    if (error) return setError(error);
+    if (jobId && runIds?.[0]) router.push(`/backups/runs/${runIds[0]}`);
     else router.refresh();
   }
 
@@ -207,7 +205,7 @@ function Copies({ row, columns }: { row: SnapshotRow; columns: { target: string;
   const sent = columns.filter((c) => row.targets[c.target]);
   const reached = sent.filter((c) => row.targets[c.target]!.ok);
   const refused = sent.filter((c) => !row.targets[c.target]!.ok);
-  if (!sent.length) return <span className="c-muted">{row.running ? "Still running" : "None"}</span>;
+  if (!sent.length) return <span className="c-muted">{row.step ?? "None"}</span>;
   return (
     <>
       {reached.map((c) => c.label).join(", ")}
