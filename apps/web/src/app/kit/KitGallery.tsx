@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowClockwise, Copy, Play, X } from "@phosphor-icons/react/dist/ssr";
-import { useCallback, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Alert,
   Badge,
@@ -9,12 +9,8 @@ import {
   Dialog,
   Field,
   IconButton,
-  Kpi,
-  Meter,
   OtpInput,
-  Panel,
   RouteTabs,
-  SecretValue,
   Steps,
   Strip,
   StripList,
@@ -28,9 +24,10 @@ import { StepUpDialog, type StepUpFailure, type StepUpProof } from "@/components
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Panel title={title}>
-      <div className="dt-stage">{children}</div>
-    </Panel>
+    <section className="ui-col">
+      <h2 className="t-sub">{title}</h2>
+      {children}
+    </section>
   );
 }
 
@@ -46,10 +43,6 @@ export function KitGallery() {
   const [email, setEmail] = useState("");
   const [typedName, setTypedName] = useState("");
 
-  // Demo value only; real values come from the vault after step-up.
-  const [secret, setSecret] = useState<{ value: string; until: number } | null>(null);
-  const hideSecret = useCallback(() => setSecret(null), []);
-
   // Demo verifier: 123456 is the right code; a Passkey proof is accepted as is.
   // In the app, onVerify sends the proof with the real request (stepUpRequest).
   async function demoVerify(proof: StepUpProof): Promise<StepUpFailure | void> {
@@ -58,7 +51,6 @@ export function KitGallery() {
       return { error: "Code didn't match. (Demo: the code is 123456.)" };
     }
     setDialog(null);
-    setSecret({ value: "sk_test_DEMO-not-a-real-key", until: Date.now() + 30_000 });
   }
 
   function checkCode(c: string) {
@@ -114,70 +106,62 @@ export function KitGallery() {
       </table>
 
       <Section title="Button">
-        <Button variant="primary">Run backup</Button>
-        <Button>Re-scan</Button>
-        <Button variant="ghost">Cancel</Button>
-        <Button variant="danger">Restore</Button>
-        <Button variant="vault">Verify and reveal</Button>
-        <Button size="sm" variant="vault">Reveal</Button>
-        <Button size="sm" variant="danger">Restore</Button>
-        <Button size="touch">Touch 44</Button>
-        <Button variant="primary" disabled>Run backup</Button>
-        <Button size="sm" disabled>Locked 60 s</Button>
-        <Button
-          variant="primary"
-          icon={<Play className="dt-icon" aria-hidden />}
-          loading={backingUp}
-          loadingLabel="Backing up…"
-          onClick={() => {
-            setBackingUp(true);
-            setTimeout(() => setBackingUp(false), 2500);
-          }}
-        >
-          Run backup
-        </Button>
-        <Button loading loadingLabel="Scanning…" icon={<ArrowClockwise className="dt-icon" aria-hidden />}>
-          Re-scan
-        </Button>
+        <div className="dt-stage">
+          <Button variant="primary">Run backup</Button>
+          <Button>Re-scan</Button>
+          <Button variant="ghost">Cancel</Button>
+          <Button variant="danger">Restore</Button>
+          <Button variant="lock">Verify and reveal</Button>
+          <Button size="sm" variant="lock">Reveal</Button>
+          <Button size="sm" variant="danger">Restore</Button>
+          <Button size="touch">Touch 44</Button>
+          <Button variant="primary" disabled>Run backup</Button>
+          <Button size="sm" disabled>Locked 60 s</Button>
+          <Button
+            variant="primary"
+            icon={<Play className="dt-icon" aria-hidden />}
+            loading={backingUp}
+            loadingLabel="Backing up…"
+            onClick={() => {
+              setBackingUp(true);
+              setTimeout(() => setBackingUp(false), 2500);
+            }}
+          >
+            Run backup
+          </Button>
+          <Button loading loadingLabel="Scanning…" icon={<ArrowClockwise className="dt-icon" aria-hidden />}>
+            Re-scan
+          </Button>
+        </div>
       </Section>
 
       <Section title="Icon button">
-        <IconButton label="Copy STRIPE_SECRET_KEY" icon={<Copy className="dt-icon" aria-hidden />} />
-        <IconButton label="Re-scan shop-api" icon={<ArrowClockwise className="dt-icon" aria-hidden />} />
-        <IconButton label="Close" size="touch" icon={<X className="dt-icon" aria-hidden />} />
+        <div className="dt-stage">
+          <IconButton label="Copy STRIPE_SECRET_KEY" icon={<Copy className="dt-icon" aria-hidden />} />
+          <IconButton label="Re-scan shop-api" icon={<ArrowClockwise className="dt-icon" aria-hidden />} />
+          <IconButton label="Close" size="touch" icon={<X className="dt-icon" aria-hidden />} />
+        </div>
       </Section>
 
       <Section title="Badge">
-        <Badge tone="ok">Healthy</Badge>
-        <Badge tone="warn">Differs</Badge>
-        <Badge tone="danger">Leak</Badge>
-        <Badge>Paused</Badge>
-        <Badge env="local" />
-        <Badge env="preview" />
-        <Badge env="production" />
+        <div className="dt-stage">
+          <Badge tone="ok">Healthy</Badge>
+          <Badge tone="warn">Differs</Badge>
+          <Badge tone="danger">Leak</Badge>
+          <Badge>Paused</Badge>
+        </div>
       </Section>
 
-      <Panel title="Alert">
+      <Section title="Alert">
         <div className="dt-stack" style={{ padding: 16 }}>
           <Alert tone="danger" title="Backup to S3 failed" body="Access denied on bucket dt-backups. Next retry at 14:30 UTC; the last good backup stays restorable." action={<Button size="sm">Retry now</Button>} />
           <Alert tone="warn" title="DATABASE_URL differs between preview and production" body="Check that preview isn't writing to the production database." />
           <Alert tone="ok" title="Restore drill passed" body="Row counts match on all 14 tables." />
-          <Alert tone="vault" title="Save your Recovery Kit" body="Without it, nobody can decrypt your backups if you lose your Passkey." action={<Button size="sm" variant="vault">Create kit</Button>} />
+          <Alert tone="lock" title="Save your Recovery Kit" body="Without it, nobody can decrypt your backups if you lose your Passkey." action={<Button size="sm" variant="lock">Create kit</Button>} />
         </div>
-      </Panel>
+      </Section>
 
-      <Panel title="Panel with actions" actions={<Button size="sm">Export CSV</Button>}>
-        <p className="t-sm c-muted" style={{ padding: 16 }}>No history yet. Changes appear here after the first scan.</p>
-      </Panel>
-
-      <div className="ui-kpis">
-        <Kpi label="Backups" value="13 / 14" hint="1 failed today" href="/backups" />
-        <Kpi label="Projects" value="9" hint="2 drifting" />
-        <Kpi label="Monthly cost" value={<span title="Neon doesn't report cost on the free tier">—</span>} hint="Storage not connected" />
-        <Kpi label="Alerts" value="0" hint="Nothing needs you right now" />
-      </div>
-
-      <Panel title="Tabs">
+      <Section title="Tabs">
         <div style={{ padding: "0 16px 16px" }}>
           <Tabs
             idPrefix="kit"
@@ -205,9 +189,9 @@ export function KitGallery() {
             />
           </div>
         </div>
-      </Panel>
+      </Section>
 
-      <Panel title="Field and TOTP code">
+      <Section title="Field and TOTP code">
         <div className="ui-grid2" style={{ padding: 16, gap: 16 }}>
           <Field label="Project name" placeholder="acme-prod" />
           <Field label="Project name" placeholder="acme-prod" help="Required to confirm." />
@@ -229,15 +213,17 @@ export function KitGallery() {
             </span>
           </div>
         </div>
-      </Panel>
-
-      <Section title="Dialog">
-        <Button variant="vault" onClick={() => setDialog("stepup")}>Verify and reveal</Button>
-        <Button variant="primary" onClick={() => setDialog("invite")}>Invite member</Button>
-        <Button variant="danger" onClick={() => setDialog("confirm")}>Restore backup…</Button>
       </Section>
 
-      <Panel title="Steps">
+      <Section title="Dialog">
+        <div className="dt-stage">
+          <Button variant="lock" onClick={() => setDialog("stepup")}>Verify and reveal</Button>
+          <Button variant="primary" onClick={() => setDialog("invite")}>Invite member</Button>
+          <Button variant="danger" onClick={() => setDialog("confirm")}>Restore backup…</Button>
+        </div>
+      </Section>
+
+      <Section title="Steps">
         <div style={{ padding: 16, maxWidth: 520 }}>
           <Steps
             label="Recovery Kit"
@@ -250,31 +236,9 @@ export function KitGallery() {
             ]}
           />
         </div>
-      </Panel>
+      </Section>
 
-      <Panel title="Secret value">
-        <SecretValue
-          name="STRIPE_SECRET_KEY"
-          env="production"
-          value={secret?.value}
-          revealedUntil={secret?.until}
-          onExpire={hideSecret}
-          actions={
-            secret ? (
-              <IconButton label="Copy STRIPE_SECRET_KEY" icon={<Copy className="dt-icon" aria-hidden />} />
-            ) : (
-              <Button size="sm" variant="vault" onClick={() => setDialog("stepup")}>
-                Reveal
-              </Button>
-            )
-          }
-        />
-        <SecretValue name="DATABASE_URL" env="preview" actions={<Button size="sm" variant="vault">Reveal</Button>} />
-        <SecretValue name="RESEND_API_KEY" env="production" status="missing" />
-        <SecretValue name="UPSTASH_REDIS_REST_TOKEN_WITH_A_VERY_LONG_NAME" env="local" status="failed" />
-      </Panel>
-
-      <Panel title="Terminal">
+      <Section title="Terminal">
         <div style={{ padding: 16 }}>
           <Terminal label="dt scan output">
             <span className="p">$</span> dt scan ~/code{"\n"}
@@ -285,19 +249,13 @@ export function KitGallery() {
             <span className="v">secrets redacted</span> <span className="d">· 0 values left this machine</span>
           </Terminal>
         </div>
-      </Panel>
+      </Section>
 
-      <Panel title="Meter and workspace switcher">
-        <div className="ui-grid2" style={{ padding: 16, gap: 24 }}>
-          <div className="dt-stack">
-            <Meter label="Projects" value={5} max={10} valueText="5 of 10" />
-            <Meter label="Seats" value={9} max={10} valueText="9 of 10 · 90%" />
-          </div>
-          <div style={{ maxWidth: 240 }}>
-            <WorkspaceSwitcher workspace="Personal" plan="Studio" count={3} />
-          </div>
+      <Section title="Workspace switcher">
+        <div style={{ maxWidth: 240 }}>
+          <WorkspaceSwitcher workspace="Personal" plan="Studio" count={3} />
         </div>
-      </Panel>
+      </Section>
 
       <StepUpDialog
         open={dialog === "stepup"}

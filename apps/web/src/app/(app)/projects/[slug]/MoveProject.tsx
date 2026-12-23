@@ -27,7 +27,7 @@ export function MoveProject({ projectId, name, targets }: { projectId: string; n
         onClose={() => setPhase((p) => (p === "pick" ? "closed" : p))}
         tone="plain"
         title={`Move ${name}`}
-        primary={{ label: "Verify and move", variant: "vault", disabled: !target }}
+        primary={{ label: "Verify and move", variant: "lock", disabled: !target }}
         onConfirm={() => setPhase("verify")}
       >
         <div className="ui-col" style={{ gap: 8 }}>

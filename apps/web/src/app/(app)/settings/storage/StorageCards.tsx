@@ -168,7 +168,7 @@ export function StorageCards({ hasKit, canEdit, server, googleReady, s3, drive }
               <Field label="Access key ID" value={values.accessKeyId} onChange={set("accessKeyId")} spellCheck={false} autoComplete="off" />
               <Field label="Secret access key" type="password" pasteOnly value={values.secretAccessKey} onChange={set("secretAccessKey")} help="Paste it. The key needs s3:PutObject and s3:GetObject on this bucket." />
               <span className="ui-row" style={{ gap: 8 }}>
-                <Button type="submit" variant="vault" disabled={!ready}>{form === "keys" ? "Verify and replace" : "Verify and connect"}</Button>
+                <Button type="submit" variant="lock" disabled={!ready}>{form === "keys" ? "Verify and replace" : "Verify and connect"}</Button>
                 <Button variant="ghost" onClick={close}>Cancel</Button>
               </span>
             </form>

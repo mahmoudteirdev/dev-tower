@@ -195,7 +195,7 @@ export function ShutDown(props: Props) {
               {backupDone ? (
                 <Button variant="primary" loading={busy === "done"} onClick={() => send(props.databases.length ? { action: "backup-done" } : { action: "backup", keepFor }, "done")}>Continue</Button>
               ) : (
-                <Button variant="vault" disabled={running || !props.canDrill} loading={running} loadingLabel="Backing up…" onClick={() => setVerifying("backup")}>
+                <Button variant="lock" disabled={running || !props.canDrill} loading={running} loadingLabel="Backing up…" onClick={() => setVerifying("backup")}>
                   {finalRuns.length ? "Verify and run it again" : "Verify and run final backup"}
                 </Button>
               )}

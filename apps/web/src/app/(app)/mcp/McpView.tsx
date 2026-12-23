@@ -132,7 +132,7 @@ export function McpView({
                 ) : (
                   <>
                     <Button size="sm" variant="ghost" onClick={() => setRevoking(t.id)} aria-label={`Revoke ${t.label}`}>Revoke</Button>
-                    {t.expired && <Button size="sm" variant="vault" onClick={() => setVerify({ kind: "renew", token: t })}>Verify and renew</Button>}
+                    {t.expired && <Button size="sm" variant="lock" onClick={() => setVerify({ kind: "renew", token: t })}>Verify and renew</Button>}
                   </>
                 )}
               </span>
@@ -174,13 +174,13 @@ export function McpView({
               </span>
             </div>
             <span>
-              <Button variant="vault" disabled={name.trim().length < 2 || picked.length === 0} onClick={() => setVerify({ kind: "mint" })}>
+              <Button variant="lock" disabled={name.trim().length < 2 || picked.length === 0} onClick={() => setVerify({ kind: "mint" })}>
                 Verify and create token
               </Button>
             </span>
             {minted && (
               <Alert
-                tone="vault"
+                tone="lock"
                 title="Token created, copy it now"
                 body={
                   <>

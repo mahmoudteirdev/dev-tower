@@ -69,7 +69,7 @@ export function CliApprove({ code, device, where, initial }: { code: string; dev
       </div>
       {error && <Alert tone="danger" title={error} />}
       <span className="ui-row" style={{ gap: 8 }}>
-        <Button variant="vault" onClick={() => setVerify(true)}>Verify and approve</Button>
+        <Button variant="lock" onClick={() => setVerify(true)}>Verify and approve</Button>
         <Button variant="ghost" loading={busy} loadingLabel="Denying…" onClick={deny}>Deny</Button>
       </span>
       <StepUpDialog open={verify} onClose={() => setVerify(false)} reason={`Approving the CLI on ${device}`} onVerify={approve} />

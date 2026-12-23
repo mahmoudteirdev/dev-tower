@@ -12,13 +12,13 @@ export type Integrity = "running" | "failed" | "drilling" | "verified" | "drill-
 
 /** "Verified" only ever means a restore drill passed. */
 const INTEGRITY: Record<Integrity, { label: string; tone: BadgeTone; row?: string }> = {
-  running: { label: "Running", tone: "plain" },
+  running: { label: "Running", tone: "neutral" },
   failed: { label: "Failed", tone: "danger", row: "is-danger-soft" },
-  drilling: { label: "Drilling", tone: "plain" },
+  drilling: { label: "Drilling", tone: "neutral" },
   verified: { label: "Verified", tone: "ok" },
   "drill-failed": { label: "Drill failed", tone: "danger", row: "is-danger-soft" },
   partial: { label: "Partial", tone: "warn", row: "is-warn" },
-  "not-drilled": { label: "Not drilled", tone: "plain" },
+  "not-drilled": { label: "Not drilled", tone: "neutral" },
 };
 
 export interface SnapshotRow {
@@ -308,7 +308,7 @@ function DrillFlow({ run, onClose }: { run: SnapshotRow | null; onClose: () => v
           phase !== "running"
             ? prod
               ? { label: "Verify and restore production", variant: "danger", disabled: typed.trim() !== run.project }
-              : { label: "Verify and start drill", variant: "vault" }
+              : { label: "Verify and start drill", variant: "lock" }
             : { label: "Done", loading: !done, loadingLabel: prod ? "Restoring…" : "Drilling…" }
         }
         onConfirm={phase !== "running" ? () => setPhase("verify") : close}

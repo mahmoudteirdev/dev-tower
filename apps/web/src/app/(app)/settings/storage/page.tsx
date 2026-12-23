@@ -66,7 +66,7 @@ export default async function StoragePage({ searchParams }: { searchParams: Prom
         <Alert tone={result.tone} title={result.title} body={result.body} />
       ) : !kit?.confirmedAt && (
         <Alert
-          tone="vault"
+          tone="lock"
           title="Save your Recovery Kit"
           body="Until then, only this server can open the files in your storage."
           action={<Link className="dt-btn dt-btn-sm" href="/backups/recovery-kit">{kit ? "Confirm kit" : "Create kit"}</Link>}

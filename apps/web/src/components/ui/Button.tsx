@@ -1,7 +1,7 @@
 import { Lock } from "@phosphor-icons/react/dist/ssr";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 
-export type ButtonVariant = "default" | "primary" | "ghost" | "danger" | "vault";
+export type ButtonVariant = "default" | "primary" | "ghost" | "danger" | "lock";
 export type ButtonSize = "sm" | "md" | "touch";
 
 export interface ButtonProps extends ComponentPropsWithRef<"button"> {
@@ -13,7 +13,7 @@ export interface ButtonProps extends ComponentPropsWithRef<"button"> {
   loadingLabel?: string;
 }
 
-/** `dt-btn`. One `primary` per view. `vault` = the action will ask for step-up, so it leads with a lock. */
+/** `dt-btn`. One `primary` per view. `lock` = the action will ask for step-up, so it leads with a lock. */
 export function Button({
   variant = "default",
   size = "md",
@@ -35,7 +35,7 @@ export function Button({
     .filter(Boolean)
     .join(" ");
 
-  const lead = variant === "vault" ? <Lock className="dt-icon" aria-hidden /> : icon;
+  const lead = variant === "lock" ? <Lock className="dt-icon" aria-hidden /> : icon;
 
   return (
     <button

@@ -54,8 +54,6 @@ values in `tokens.ts` for the phone. The theme follows the system unless
 - Every text colour is at least 4.5:1 on every ground it's used on.
 - There is no purple. A secret or a locked action shows a lock and a word.
 - Colour never carries a message alone.
-- `beacon-*` and `vault-*` are old names for `accent-*` and neutral. Don't use them
-  in new code; they go in the redesign's last stage.
 
 ## Type
 

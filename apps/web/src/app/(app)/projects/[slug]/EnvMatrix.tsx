@@ -9,7 +9,7 @@ const ENVS: Env[] = ["local", "preview", "production"];
 const MASK = "••••••••";
 
 const STATUS = {
-  same: { label: "Same", tone: "plain", cell: "is-same", row: undefined },
+  same: { label: "Same", tone: "neutral", cell: "is-same", row: undefined },
   differs: { label: "Differs", tone: "warn", cell: "is-diff", row: "is-warn" },
   missing: { label: "Missing", tone: "danger", cell: "is-same", row: "is-danger-soft" },
 } as const;
@@ -156,7 +156,7 @@ export function EnvMatrix({ projectId, rows, scanned }: { projectId: string; row
                       ) : (
                         <Button
                           size="sm"
-                          variant="vault"
+                          variant="lock"
                           data-reveal={row.key}
                           aria-label={`Reveal ${row.key}`}
                           onClick={() => setAsking(row.key)}

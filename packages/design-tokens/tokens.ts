@@ -23,15 +23,6 @@ export const devTowerTokens = {
       "danger-soft": "#54302f",
       "on-danger": "#2a0f0b",
       // Old names, kept until every screen has moved to the new ones (redesign stage R9).
-      "beacon": "#a5d8e6",
-      "on-beacon": "#0e2127",
-      "beacon-ink": "#a5d8e6",
-      "beacon-soft": "#2b4c57",
-      "vault": "#edf3f2",
-      "vault-soft": "#2a4249",
-      "env-local": "{ink-muted}",
-      "env-preview": "{ok}",
-      "env-production": "{accent}",
     },
     light: {
       "bg": "#dfe7e7",
@@ -55,15 +46,6 @@ export const devTowerTokens = {
       "danger-soft": "#f6d6d1",
       "on-danger": "#ffffff",
       // Old names, kept until every screen has moved to the new ones (redesign stage R9).
-      "beacon": "#0d566e",
-      "on-beacon": "#ffffff",
-      "beacon-ink": "#0d566e",
-      "beacon-soft": "#c5dde4",
-      "vault": "#13262b",
-      "vault-soft": "#ffffff",
-      "env-local": "{ink-muted}",
-      "env-preview": "{ok}",
-      "env-production": "{accent}",
     },
   },
   font: {

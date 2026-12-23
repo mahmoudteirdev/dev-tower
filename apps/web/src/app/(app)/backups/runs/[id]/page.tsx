@@ -139,7 +139,7 @@ export default async function BackupRunPage({ params }: { params: Promise<{ id: 
                 <Strip key={d.id} tone={d.status === "FAILED" ? "danger-soft" : undefined}>
                   <span className="strip-name">{d.target === "production" ? "Production restore" : "Restore drill"}</span>
                   <span className="c-muted">{formatWhen(d.startedAt, now)}</span>
-                  <Badge tone={d.status === "PASSED" ? "ok" : d.status === "RUNNING" ? "plain" : "danger"}>{d.status === "PASSED" ? "Passed" : d.status === "RUNNING" ? "Running" : "Failed"}</Badge>
+                  <Badge tone={d.status === "PASSED" ? "ok" : d.status === "RUNNING" ? "neutral" : "danger"}>{d.status === "PASSED" ? "Passed" : d.status === "RUNNING" ? "Running" : "Failed"}</Badge>
                   <span>
                     {d.status === "PASSED"
                       ? `${d.tables} tables, ${d.rows?.toLocaleString("en-US")} rows, counts match`

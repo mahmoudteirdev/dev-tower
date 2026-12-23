@@ -118,7 +118,7 @@ export function AccountView({
         </p>
         {!hasKit ? (
           <Alert
-            tone="vault"
+            tone="lock"
             title="Create a Recovery Kit first"
             body="Only its 24 words open the export."
             action={<Link className="dt-btn dt-btn-sm" href="/backups/recovery-kit">Create kit</Link>}
@@ -161,7 +161,7 @@ export function AccountView({
             ) : (
               <span>
                 <Button
-                  variant={inc.secrets ? "vault" : "default"}
+                  variant={inc.secrets ? "lock" : "default"}
                   loading={ex === "busy"}
                   loadingLabel="Preparing…"
                   onClick={() => (inc.secrets ? setEx("verify") : prepare())}

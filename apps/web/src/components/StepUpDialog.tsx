@@ -117,7 +117,7 @@ export function StepUpDialog({ open, onClose, reason, onVerify }: StepUpDialogPr
       title="Verify it's you"
       primary={{
         label: "Verify",
-        variant: "vault",
+        variant: "lock",
         disabled: code.length !== 6 || locked || busy === "passkey",
         loading: busy === "code",
         loadingLabel: "Checking…",

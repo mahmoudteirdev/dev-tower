@@ -5,10 +5,10 @@
 
 export type PlanId = "HOBBY" | "PRO" | "STUDIO";
 
-export const PLANS: Record<PlanId, { name: string; priceCents: number; projects: number | null; seats: number; clientWorkspaces: boolean; drills: string }> = {
-  HOBBY: { name: "Hobby", priceCents: 0, projects: 3, seats: 1, clientWorkspaces: false, drills: "none" },
-  PRO: { name: "Pro", priceCents: 1200, projects: null, seats: 1, clientWorkspaces: false, drills: "monthly" },
-  STUDIO: { name: "Studio", priceCents: 2900, projects: null, seats: 3, clientWorkspaces: true, drills: "weekly" },
+export const PLANS: Record<PlanId, { name: string; priceCents: number; projects: number | null; seats: number; clientWorkspaces: boolean }> = {
+  HOBBY: { name: "Hobby", priceCents: 0, projects: 3, seats: 1, clientWorkspaces: false },
+  PRO: { name: "Pro", priceCents: 1200, projects: null, seats: 1, clientWorkspaces: false },
+  STUDIO: { name: "Studio", priceCents: 2900, projects: null, seats: 3, clientWorkspaces: true },
 };
 
 export const PLAN_ORDER: PlanId[] = ["HOBBY", "PRO", "STUDIO"];

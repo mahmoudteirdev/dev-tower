@@ -151,7 +151,7 @@ export function RecoveryKitFlow({ email, kit }: Props) {
                   body="Its words can't be shown again. Make a new kit; backups already locked to the old one can still be opened with the server's key."
                 />
               )}
-              <Button variant="vault" onClick={() => setVerifying(true)}>
+              <Button variant="lock" onClick={() => setVerifying(true)}>
                 Verify and create kit
               </Button>
             </div>

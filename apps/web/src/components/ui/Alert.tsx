@@ -1,9 +1,9 @@
 import { CheckCircle, Lock, Warning, WarningCircle } from "@phosphor-icons/react/dist/ssr";
 import type { ReactNode } from "react";
 
-export type AlertTone = "ok" | "warn" | "danger" | "vault";
+export type AlertTone = "ok" | "warn" | "danger" | "lock";
 
-const ICONS = { ok: CheckCircle, warn: Warning, danger: WarningCircle, vault: Lock };
+const ICONS = { ok: CheckCircle, warn: Warning, danger: WarningCircle, lock: Lock };
 
 export interface AlertProps {
   tone: AlertTone;

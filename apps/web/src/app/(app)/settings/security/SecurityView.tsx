@@ -183,7 +183,7 @@ export function SecurityView({
             <div style={{ flex: "1 1 240px", maxWidth: 320 }}>
               <Field label="Device name" placeholder="e.g. YubiKey 5C" value={newName} onChange={(e) => setNewName(e.target.value)} />
             </div>
-            <Button variant="vault" onClick={() => setVerify({ kind: "add" })}>
+            <Button variant="lock" onClick={() => setVerify({ kind: "add" })}>
               Verify and add Passkey
             </Button>
             <Button variant="ghost" onClick={() => setAdding(false)}>
@@ -296,7 +296,7 @@ export function SecurityView({
             ) : null}
             {(!pair || expired || pair.status === "paired") && (
               <span>
-                <Button variant="vault" onClick={() => setVerify({ kind: "pair" })}>
+                <Button variant="lock" onClick={() => setVerify({ kind: "pair" })}>
                   {pair ? "Verify and get a new code" : "Verify and show code"}
                 </Button>
               </span>

@@ -1,9 +1,7 @@
 const { devTowerTokens: t } = require("@dev-tower/design-tokens");
 const plugin = require("tailwindcss/plugin");
 
-// The names the redesign is removing (stage R9); new screens can't use them.
-const OLD = /beacon|vault|^env-/;
-const names = Object.keys(t.color.light).filter((n) => !OLD.test(n));
+const names = Object.keys(t.color.light);
 /** "#0d566e" as "13 86 110", so classes like bg-accent/80 work. */
 const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ");
 const vars = (theme) => Object.fromEntries(names.map((n) => [`--${n}`, channels(t.color[theme][n])]));

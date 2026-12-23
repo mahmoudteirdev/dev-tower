@@ -109,7 +109,7 @@ export function LeakResponse({ slug, name, flagged, repo, scanned, opened, resol
                     <span className="t-label c-muted">Rotate</span>
                     {k.state === "SKIPPED" ? (
                       <span className="ui-row">
-                        <Badge tone="plain">Not in history</Badge>
+                        <Badge>Not in history</Badge>
                         {!resolved && <Button size="sm" variant="ghost" loading={busy === `skip-${k.key}`} onClick={() => act({ action: "skip", key: k.key, skip: false }, `skip-${k.key}`)}>Undo</Button>}
                       </span>
                     ) : k.state === "TODO" ? (
@@ -130,7 +130,7 @@ export function LeakResponse({ slug, name, flagged, repo, scanned, opened, resol
                   <div className="ui-col" style={{ gap: 4 }}>
                     <span className="t-label c-muted">Update {k.envs.length} {k.envs.length === 1 ? "environment" : "environments"}</span>
                     {k.state === "ROTATED" ? (
-                      <Button size="sm" variant="vault" onClick={() => setPasting(k)}>Paste new value</Button>
+                      <Button size="sm" variant="lock" onClick={() => setPasting(k)}>Paste new value</Button>
                     ) : k.state === "UPDATED" || k.state === "DEAD" ? (
                       <Badge tone="ok">{k.envs.join(", ")}</Badge>
                     ) : (
@@ -258,7 +258,7 @@ function PasteValue({ slug, row, onClose, onDone }: { slug: string; row: LeakKey
         open
         onClose={close}
         title={<>New value for <code className="t-code">{row.key}</code></>}
-        primary={{ label: "Verify and save", variant: "vault", disabled: row.groups.some((_, i) => !values[i]?.trim()) }}
+        primary={{ label: "Verify and save", variant: "lock", disabled: row.groups.some((_, i) => !values[i]?.trim()) }}
         onConfirm={() => setPhase("verify")}
       >
         <p className="t-sm" style={{ margin: 0 }}>

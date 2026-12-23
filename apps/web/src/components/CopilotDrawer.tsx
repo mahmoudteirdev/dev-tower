@@ -82,7 +82,7 @@ export function CopilotDrawer({ id, open, onClose, providers }: { id: string; op
       <div className="dt-chat" style={{ flex: 1, overflow: "auto" }} aria-live="polite">
         {providers.length === 0 && (
           <Alert
-            tone="vault"
+            tone="lock"
             title="Add a model key to use Copilot"
             body="Bring your own Claude, Gemini or OpenAI key. It's sealed in your vault."
             action={<Link className="dt-btn dt-btn-sm" href="/settings/ai" onClick={onClose}>AI providers</Link>}

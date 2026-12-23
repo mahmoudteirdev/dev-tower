@@ -9,8 +9,8 @@ export interface DialogProps {
   /** Called on Esc, Cancel, or when the dialog closes for any other reason. */
   onClose: () => void;
   title: ReactNode;
-  /** `vault` (default) for step-up and invite: leads with a lock. `plain` for other confirms. */
-  tone?: "vault" | "plain";
+  /** `lock` (default) for step-up and invite: leads with a lock. `plain` for other confirms. */
+  tone?: "lock" | "plain";
   icon?: ReactNode;
   children: ReactNode;
   primary: {
@@ -34,7 +34,7 @@ export function Dialog({
   open,
   onClose,
   title,
-  tone = "vault",
+  tone = "lock",
   icon,
   children,
   primary,
@@ -67,7 +67,7 @@ export function Dialog({
     <dialog ref={ref} className="dt-dialog" aria-labelledby={titleId} onClose={onClose}>
       <form onSubmit={submit}>
         <div className="dt-dialog-head">
-          {icon ?? (tone === "vault" && <Lock className="dt-icon" aria-hidden />)}
+          {icon ?? (tone === "lock" && <Lock className="dt-icon" aria-hidden />)}
           <h2 id={titleId}>{title}</h2>
         </div>
         <div className="dt-dialog-body">{children}</div>

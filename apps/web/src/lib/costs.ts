@@ -77,7 +77,6 @@ export async function loadCosts(workspaceId: string, now = new Date()) {
   }));
 
   return {
-    monthLabel: `${now.toLocaleString("en-US", { month: "long", timeZone: "UTC" }).toUpperCase()} ${now.getUTCFullYear()} · DAY ${day} OF ${daysInMonth}`,
     monthName: now.toLocaleString("en-US", { month: "long", timeZone: "UTC" }),
     months,
     projected,

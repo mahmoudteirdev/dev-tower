@@ -261,7 +261,7 @@ export function TeamView({
         open={invite === "form"}
         onClose={() => setInvite((p) => (p === "form" ? "closed" : p))}
         title={`Invite to ${current.name}`}
-        primary={{ label: "Verify and send invite", variant: "vault", disabled: !validEmail(email) }}
+        primary={{ label: "Verify and send invite", variant: "lock", disabled: !validEmail(email) }}
         onConfirm={() => setInvite("verify")}
       >
         <div className="ui-col" style={{ gap: 12 }}>

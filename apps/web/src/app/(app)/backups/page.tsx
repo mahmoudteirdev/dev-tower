@@ -127,7 +127,7 @@ export default async function BackupsPage() {
         />
       ) : !kit?.confirmedAt && (
         <Alert
-          tone="vault"
+          tone="lock"
           title="Save your Recovery Kit"
           body={
             kit
@@ -171,7 +171,7 @@ export default async function BackupsPage() {
                   </span>
                 )}
                 <span className="c-muted">{d.driver && `${plural(stats?._count ?? 0, "snapshot")}, ${formatBytes(stats?._sum.encryptedBytes ?? 0)}`}</span>
-                <Badge tone={d.driver ? "ok" : "plain"}>{d.driver ? "Connected" : "Not set up"}</Badge>
+                <Badge tone={d.driver ? "ok" : "neutral"}>{d.driver ? "Connected" : "Not set up"}</Badge>
               </Strip>
             );
           })}
