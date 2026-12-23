@@ -12,7 +12,7 @@
 
 ## Table of Contents
 
-- [About The Project 👨‍💻](#about-the-project-)
+- [About The Project 👨‍💻](#about-the-project-%E2%80%8D)
 - [Visual Preview 📸](#visual-preview-)
 - [System Architecture 🗺️](#system-architecture-%EF%B8%8F)
 - [Tools & Tech Stack 🧰](#tools--tech-stack-)
