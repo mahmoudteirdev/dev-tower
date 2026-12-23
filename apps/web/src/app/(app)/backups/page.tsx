@@ -3,9 +3,9 @@ import { PageHeader } from "@/components/PageHeader";
 import { plural } from "@/components/project-issues";
 import { Alert, Badge, Strip, StripList } from "@/components/ui";
 import { requireWorkspace } from "@/lib/access";
-import { drillDatabaseUrl, pgToolsVersion } from "@/lib/backups";
+import { drillDatabaseUrl, pgToolsVersion, stillWorking } from "@/lib/backups";
 import prisma from "@/lib/db";
-import { formatBytes } from "@/lib/format";
+import { formatBytes, LIST_CAP } from "@/lib/format";
 import { destinationsFor } from "@/lib/storage";
 import { fingerprint, formatWhen, loadWorkspace } from "@/lib/workspace";
 import { RefreshWhileRunning, RunBackupButton, SnapshotsTable, StartDrillButton, type Integrity, type SnapshotRow } from "./BackupsClient";
@@ -19,7 +19,7 @@ export default async function BackupsPage() {
     prisma.backupRun.findMany({
       where: { job: { project: { workspaceId: workspace.id } } },
       orderBy: { startedAt: "desc" },
-      take: 50,
+      take: LIST_CAP,
       include: {
         job: { include: { project: { select: { name: true } }, resource: { select: { name: true } } } },
         snapshots: true,
@@ -86,6 +86,8 @@ export default async function BackupsPage() {
   const lastFailed = ws.projects.filter((p) => !p.backups.stale && p.backups.last?.failed);
   const drillsFailed = drills30.length - passed;
   const anyRunning = rows.some((r) => r.running);
+  const startedAt = runs.flatMap((r) => (r.status === "RUNNING" ? [r.startedAt] : r.drills[0]?.status === "RUNNING" ? [r.drills[0].startedAt] : []));
+  const note = startedAt.map((d) => stillWorking(d, now)).find(Boolean) ?? "";
 
   return (
     <>
@@ -152,7 +154,7 @@ export default async function BackupsPage() {
         </StripList>
       )}
 
-      <SnapshotsTable rows={rows} columns={columns} />
+      <SnapshotsTable rows={rows} columns={columns} note={note} />
 
       <section className="ui-col" style={{ gap: 12 }}>
         <h2 className="t-heading">Where backups go</h2>

@@ -3,10 +3,11 @@
 import { Copy } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { plural } from "@/components/project-issues";
 import { StepUpDialog, stepUpRequest, type StepUpProof } from "@/components/StepUpDialog";
-import { Alert, Badge, Button, Dialog, IconButton, type BadgeTone } from "@/components/ui";
+import { Alert, Badge, Button, Dialog, IconButton, Pager, usePages, type BadgeTone } from "@/components/ui";
+import { LIST_CAP } from "@/lib/format";
 
 export type Integrity = "running" | "failed" | "drilling" | "verified" | "drill-failed" | "partial" | "not-drilled";
 
@@ -40,14 +41,19 @@ export interface SnapshotRow {
   source: string | null;
 }
 
-/** Re-renders the server page every 2 s while a backup or drill is running. */
+/**
+ * Re-renders the server page while a backup or drill is running, 2 s after the
+ * last refresh came back. A refresh cancels the one before it, so on a fixed
+ * timer a server slower than that would never update the page.
+ */
 export function RefreshWhileRunning({ running }: { running: boolean }) {
   const router = useRouter();
+  const [refreshing, startRefresh] = useTransition();
   useEffect(() => {
-    if (!running) return;
-    const timer = setInterval(() => router.refresh(), 2000);
-    return () => clearInterval(timer);
-  }, [running, router]);
+    if (!running || refreshing) return;
+    const timer = setTimeout(() => startRefresh(() => router.refresh()), 2000);
+    return () => clearTimeout(timer);
+  }, [running, refreshing, router]);
   return null;
 }
 
@@ -92,10 +98,12 @@ const FILTERS = [
   { label: "Failed", test: (r: SnapshotRow) => r.failed },
 ];
 
-export function SnapshotsTable({ rows, columns }: { rows: SnapshotRow[]; columns: { target: string; label: string }[] }) {
+/** `note`: what to say while a backup or drill takes long; empty otherwise. */
+export function SnapshotsTable({ rows, columns, note }: { rows: SnapshotRow[]; columns: { target: string; label: string }[]; note: string }) {
   const [filter, setFilter] = useState("All");
   const [drillRun, setDrillRun] = useState<SnapshotRow | null>(null);
   const shown = rows.filter(FILTERS.find((f) => f.label === filter)!.test);
+  const paged = usePages(shown, filter);
 
   return (
     <section className="ui-col" style={{ gap: 12 }}>
@@ -114,6 +122,7 @@ export function SnapshotsTable({ rows, columns }: { rows: SnapshotRow[]; columns
             </button>
           ))}
         </div>}
+        <span className="t-sm c-muted" role="status">{note}</span>
       </div>
       {shown.length === 0 ? (
         <div className="ui-col" style={{ gap: 2 }}>
@@ -141,7 +150,7 @@ export function SnapshotsTable({ rows, columns }: { rows: SnapshotRow[]; columns
               </tr>
             </thead>
             <tbody role="rowgroup">
-              {shown.map((r) => (
+              {paged.rows.map((r) => (
                 <tr key={r.runId} role="row" className={INTEGRITY[r.integrity].row}>
                   <td role="cell">
                     <Link href={`/backups/runs/${r.runId}`} className="strip-name ui-cell-link" title={`${r.project}, ${r.database}, run #${r.number}`}>
@@ -187,6 +196,7 @@ export function SnapshotsTable({ rows, columns }: { rows: SnapshotRow[]; columns
           </table>
         </div>
       )}
+      <Pager {...paged.pager} label="Snapshots" cap={LIST_CAP} />
       <DrillFlow run={drillRun} onClose={() => setDrillRun(null)} />
     </section>
   );

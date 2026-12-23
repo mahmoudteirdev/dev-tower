@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { plural } from "@/components/project-issues";
-import { Alert, Button, Dialog, Field, Strip, StripList } from "@/components/ui";
+import { Alert, Button, Dialog, Field, Pager, Strip, StripList, usePages } from "@/components/ui";
 import type { CostsSummary } from "@/lib/costs";
 
 function money(cents: number, exact = false) {
@@ -33,6 +33,7 @@ export function CostsView({ costs, projects, providers, tips }: Props) {
   const [adding, setAdding] = useState<false | string>(false);
   const [removing, setRemoving] = useState<string | null>(null);
   const saved = useRef(budget);
+  const entries = usePages(costs.entries);
 
   // Budget updates the header and chart line as you type; it saves after a pause.
   useEffect(() => {
@@ -201,7 +202,7 @@ export function CostsView({ costs, projects, providers, tips }: Props) {
                 </tr>
               </thead>
               <tbody role="rowgroup">
-                {costs.entries.map((e) => (
+                {entries.rows.map((e) => (
                   <tr key={e.id} role="row">
                     <td role="cell" className="strip-name">{e.provider}</td>
                     <td role="cell">{e.label}</td>
@@ -225,6 +226,7 @@ export function CostsView({ costs, projects, providers, tips }: Props) {
               </tbody>
             </table>
           </div>
+          <Pager {...entries.pager} label="Costs" />
           <span className="t-sm c-muted">Removing an older cost keeps it in the months it was paid.</span>
         </section>
       )}

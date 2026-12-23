@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Badge, Button } from "@/components/ui";
+import { Badge, Button, Pager, usePages } from "@/components/ui";
 import { Issues, type ProjectIssue } from "./project-issues";
 import { needsYou, STATUS_WORD, stripTone } from "./project-status";
 
@@ -52,6 +52,7 @@ export function ProjectsTable({ rows, variant, issues = {} }: { rows: ProjectRow
   const shown = rows.filter(
     (r) => test(r) && (hosting === "Any" || r.hosting === hosting) && r.name.toLowerCase().includes(q.trim().toLowerCase()),
   );
+  const paged = usePages(shown, JSON.stringify([filter, hosting, q]));
   const filtered = filter !== "All" || hosting !== "Any" || q !== "";
 
   function clear() {
@@ -119,7 +120,7 @@ export function ProjectsTable({ rows, variant, issues = {} }: { rows: ProjectRow
               </tr>
             </thead>
             <tbody role="rowgroup">
-              {shown.map((r) => {
+              {paged.rows.map((r) => {
                 const waiting = needsYou(r);
                 const tone = stripTone(r);
                 const failed = !!r.lastBackup?.failed;
@@ -175,6 +176,7 @@ export function ProjectsTable({ rows, variant, issues = {} }: { rows: ProjectRow
           </Button>
         </div>
       )}
+      <Pager {...paged.pager} label="Projects" />
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireWorkspace } from "@/lib/access";
-import { backupTargets, drillDatabaseUrl } from "@/lib/backups";
+import { backupTargets, drillDatabaseUrl, stillWorking } from "@/lib/backups";
 import prisma from "@/lib/db";
 import { formatBytes } from "@/lib/format";
 import { atLeast } from "@/lib/members";
@@ -43,6 +43,9 @@ export default async function ShutDownPage({ params }: { params: Promise<{ slug:
     };
   });
 
+  const startedAt = runs.flatMap((r) => (r.status === "RUNNING" || r.drills[0]?.status === "RUNNING" ? [r.startedAt] : []));
+  const note = startedAt.map((d) => stillWorking(d, now)).find(Boolean) ?? "";
+
   return (
     <ShutDown
       slug={p.slug}
@@ -55,6 +58,7 @@ export default async function ShutDownPage({ params }: { params: Promise<{ slug:
       items={items.map((i) => ({ ...i, choice: choiceFor(i, saved) }))}
       databases={[...new Set(targets.map((t) => t.resource.name))]}
       finalRuns={finalRuns}
+      note={note}
       canDrill={!!drillDatabaseUrl()}
       keepFor={s?.keepFor ?? "1 year"}
       keys={keysToRevoke(p, items, saved)}

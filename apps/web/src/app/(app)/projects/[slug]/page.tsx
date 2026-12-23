@@ -5,6 +5,7 @@ import { stripTone } from "@/components/project-status";
 import { Alert, Badge, Strip, StripList } from "@/components/ui";
 import { requireWorkspace } from "@/lib/access";
 import prisma from "@/lib/db";
+import { LIST_CAP } from "@/lib/format";
 import { atLeast, loadMemberships, readOnlyReason } from "@/lib/members";
 import { formatWhen, loadWorkspace, projectRow } from "@/lib/workspace";
 import { MoveProject } from "./MoveProject";
@@ -25,7 +26,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const now = new Date();
   const viewer = !atLeast(workspace.role, "DEVELOPER");
   const [events, readOnly, memberships] = await Promise.all([
-    viewer ? Promise.resolve([]) : prisma.projectEvent.findMany({ where: { projectId: project.id }, orderBy: { createdAt: "desc" }, take: 50 }),
+    viewer ? Promise.resolve([]) : prisma.projectEvent.findMany({ where: { projectId: project.id }, orderBy: { createdAt: "desc" }, take: LIST_CAP }),
     readOnlyReason(workspace, project.id),
     loadMemberships(user.id),
   ]);

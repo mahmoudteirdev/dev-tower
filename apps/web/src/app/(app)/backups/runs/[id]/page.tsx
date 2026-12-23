@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge, Strip, StripList } from "@/components/ui";
 import { requireWorkspace } from "@/lib/access";
-import { describeRun } from "@/lib/backups";
+import { describeRun, stillWorking } from "@/lib/backups";
 import { serverDestinations } from "@/lib/storage";
 import prisma from "@/lib/db";
 import { formatBytes } from "@/lib/format";
@@ -63,7 +63,7 @@ export default async function BackupRunPage({ params }: { params: Promise<{ id: 
         <div className="ui-col" style={{ gap: 4 }}>
           <Link href="/backups" className="t-sm">← Backups</Link>
           <h1 className="t-title">Backup #{run.number} of {project.name} {OUTCOME[run.status]}</h1>
-          <p className="t-body" style={{ margin: 0, maxWidth: "68ch" }}>{what}</p>
+          <p className="t-body" role="status" style={{ margin: 0, maxWidth: "68ch" }}>{what}</p>
         </div>
         {!running && <RunBackupButton jobId={run.jobId} label="Retry now" primary={run.status !== "OK"} />}
       </div>
@@ -144,7 +144,7 @@ export default async function BackupRunPage({ params }: { params: Promise<{ id: 
                     {d.status === "PASSED"
                       ? `${d.tables} tables, ${d.rows?.toLocaleString("en-US")} rows, counts match`
                       : d.status === "RUNNING"
-                        ? d.target === "production" ? "Backing up the current data, then restoring production…" : "Restoring into a scratch database…"
+                        ? `${d.target === "production" ? "Backing up the current data, then restoring production…" : "Restoring into a scratch database…"} ${stillWorking(d.startedAt, now)}`
                         : d.error}
                   </span>
                 </Strip>

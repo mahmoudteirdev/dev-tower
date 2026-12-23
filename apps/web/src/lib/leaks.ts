@@ -20,7 +20,9 @@ export function isSecret(redactedView: string) {
 
 /** The open incident for a project, created with every secret's current values on first visit. */
 export async function openIncident(projectId: string) {
-  const open = await prisma.leakIncident.findFirst({ where: { projectId, status: "OPEN" }, include: { keys: true } });
+  const findOpen = (db: Pick<typeof prisma, "leakIncident">) =>
+    db.leakIncident.findFirst({ where: { projectId, status: "OPEN" }, include: { keys: true } });
+  const open = await findOpen(prisma);
   if (open) return open;
 
   const secrets = await prisma.encryptedSecret.findMany({
@@ -36,12 +38,19 @@ export async function openIncident(projectId: string) {
     }
     byKey.set(s.key, entry);
   }
-  return prisma.leakIncident.create({
-    data: {
-      projectId,
-      keys: { create: [...byKey].map(([key, v]) => ({ key, leakedVals: v.vals, leakedHashes: v.hashes })) },
-    },
-    include: { keys: true },
+  // Two visits at once must share one incident: the project's row is the lock, so the second waits and finds the first's.
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`select id from dt_project where id = ${projectId} for update`;
+    return (
+      (await findOpen(tx)) ??
+      tx.leakIncident.create({
+        data: {
+          projectId,
+          keys: { create: [...byKey].map(([key, v]) => ({ key, leakedVals: v.vals, leakedHashes: v.hashes })) },
+        },
+        include: { keys: true },
+      })
+    );
   });
 }
 

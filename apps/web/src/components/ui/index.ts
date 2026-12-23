@@ -5,6 +5,7 @@ export * from "./Dialog";
 export * from "./Field";
 export * from "./IconButton";
 export * from "./OtpInput";
+export * from "./Pager";
 export * from "./Skeleton";
 export * from "./Steps";
 export * from "./Strip";

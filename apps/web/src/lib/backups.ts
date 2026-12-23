@@ -223,9 +223,14 @@ function databaseUrlFor(
   return { url: decryptSecret(secret.encryptedVal, masterKey), envKey, envName: env.name };
 }
 
+/** What to say once a backup or restore has run for 10 seconds: it goes on without the page. Empty before that. */
+export function stillWorking(startedAt: Date, now = new Date()) {
+  return now.getTime() - startedAt.getTime() > 10_000 ? "Still working. You can leave; it keeps going." : "";
+}
+
 /** What happened in a run, for the run page and the phone's incident screen. */
-export function describeRun(run: { status: string; stage: string | null }, failedLabels: string[]) {
-  return run.status === "RUNNING" ? "This backup is still running."
+export function describeRun(run: { status: string; stage: string | null; startedAt: Date }, failedLabels: string[]) {
+  return run.status === "RUNNING" ? stillWorking(run.startedAt) || "This backup is running."
     : run.status === "OK" ? "The dump was encrypted on this server and every destination accepted it."
     : run.stage === "upload" && run.status === "PARTIAL" ? `The dump was encrypted, but ${failedLabels.join(" and ")} didn't accept it. The other copies are fine and stay restorable.`
     : run.stage === "upload" ? "The dump was encrypted, but no destination accepted it. You have no copy from this run; earlier good backups stay restorable."

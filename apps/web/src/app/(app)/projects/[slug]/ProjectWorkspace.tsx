@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { plural } from "@/components/project-issues";
-import { Badge, Button, Strip, StripList, TabPanel, Tabs } from "@/components/ui";
-import { formatBytes } from "@/lib/format";
+import { Badge, Button, Pager, Strip, StripList, TabPanel, Tabs, usePages } from "@/components/ui";
+import { formatBytes, LIST_CAP } from "@/lib/format";
 import type { WorkspaceProject } from "@/lib/workspace";
 import { EnvMatrix } from "./EnvMatrix";
 
@@ -61,6 +61,7 @@ export function ProjectWorkspace({ project: p, history, viewer = false }: { proj
   const tab = tabs.some((t) => t.id === hash) ? hash : viewer ? "overview" : "env";
   const [historyKind, setHistoryKind] = useState<string | null>(null);
   const shownHistory = history.filter((h) => !historyKind || h.kind === historyKind);
+  const pagedHistory = usePages(shownHistory, historyKind ?? "");
   const unreachable = p.dataHosts.filter((d) => d.status !== "HEALTHY").length;
 
   return (
@@ -166,7 +167,7 @@ export function ProjectWorkspace({ project: p, history, viewer = false }: { proj
                   </tr>
                 </thead>
                 <tbody role="rowgroup">
-                  {shownHistory.map((h) => (
+                  {pagedHistory.rows.map((h) => (
                     <tr key={h.id} role="row">
                       <td role="cell">{h.what}</td>
                       <td role="cell" className="c-muted">{h.when}</td>
@@ -179,6 +180,7 @@ export function ProjectWorkspace({ project: p, history, viewer = false }: { proj
               </table>
             </div>
           )}
+          <Pager {...pagedHistory.pager} label="History" cap={LIST_CAP} />
           <p className="t-sm c-muted" style={{ margin: 0 }}>
             Values are never stored here: a fingerprint is the first and last 4 characters of the value&apos;s SHA-256, enough
             to tell versions apart.

@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { StepUpDialog, stepUpRequest, type StepUpFailure, type StepUpProof } from "@/components/StepUpDialog";
-import { Alert, Badge, Button, Field, Strip, StripList, Terminal } from "@/components/ui";
+import { Alert, Badge, Button, Field, Pager, Strip, StripList, Terminal, usePages } from "@/components/ui";
+import { LIST_CAP } from "@/lib/format";
 
 export type McpTokenRow = {
   id: string;
@@ -47,6 +48,7 @@ export function McpView({
 }) {
   const router = useRouter();
   const [error, setError] = useState<string>();
+  const calls = usePages(audit);
   const [name, setName] = useState("");
   const [picked, setPicked] = useState<string[]>(["topology:read", "db.links:read", "backups:read"]);
   const [days, setDays] = useState<(typeof EXPIRY)[number]>(30);
@@ -241,7 +243,7 @@ export function McpView({
                   </tr>
                 </thead>
                 <tbody role="rowgroup">
-                  {audit.map((a) => (
+                  {calls.rows.map((a) => (
                     <tr key={a.id} role="row">
                       <td role="cell"><code className="t-codesm">{a.tool}</code></td>
                       <td role="cell" className="c-muted">{a.when}</td>
@@ -254,6 +256,7 @@ export function McpView({
                 </tbody>
               </table>
             </div>
+            <Pager {...calls.pager} label="MCP calls" cap={LIST_CAP} />
             <span className="t-sm c-muted">Every call is kept for 90 days.</span>
           </>
         )}

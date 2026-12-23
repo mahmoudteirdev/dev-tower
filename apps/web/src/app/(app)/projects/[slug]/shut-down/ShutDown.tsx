@@ -29,6 +29,8 @@ interface Props {
   items: (ShutdownItem & { choice: Choice })[];
   databases: string[];
   finalRuns: FinalRun[];
+  /** What to say while the final backup takes long; empty otherwise. */
+  note: string;
   canDrill: boolean;
   keepFor: string;
   keys: { key: string; keptWith: string | null; console: { name: string; url: string } | null }[];
@@ -171,6 +173,7 @@ export function ShutDown(props: Props) {
                     />
                   </div>
                 ))}
+                {props.note && <span className="t-sm c-muted">{props.note}</span>}
                 {backupOk && <span className="ui-sr-only">Final backup finished. Row counts match.</span>}
               </div>
             )}

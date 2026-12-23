@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { plural } from "@/components/project-issues";
 import { requireAccess } from "@/lib/access";
 import prisma from "@/lib/db";
+import { LIST_CAP } from "@/lib/format";
 import { MCP_AUDIT_DAYS, MCP_SCOPES } from "@/lib/mcp";
 import { formatWhen } from "@/lib/workspace";
 import { McpView, type McpAuditRow, type McpTokenRow } from "./McpView";
@@ -39,7 +40,7 @@ export default async function McpPage() {
       orderBy: { createdAt: "desc" },
       select: { id: true, label: true, scopes: true, expiresAt: true, lastUsedAt: true, _count: { select: { mcpCalls: { where: { result: "EXPIRED" } } } } },
     }),
-    prisma.mcpAuditLog.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 50 }),
+    prisma.mcpAuditLog.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: LIST_CAP }),
   ]);
 
   const tokenRows: McpTokenRow[] = tokens.map((t) => {

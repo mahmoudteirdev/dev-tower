@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { StepUpDialog, stepUpRequest, type StepUpProof } from "@/components/StepUpDialog";
-import { Alert, Button, Dialog, Field, Strip, StripList } from "@/components/ui";
+import { Alert, Button, Dialog, Field, Pager, Strip, StripList, usePages } from "@/components/ui";
 
 type Role = "OWNER" | "ADMIN" | "DEVELOPER" | "VIEWER";
 
@@ -70,6 +70,7 @@ export function TeamView({
 }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState<string | null>(null);
+  const people = usePages(members);
   const [error, setError] = useState<string>();
   const [announce, setAnnounce] = useState("");
   const [creating, setCreating] = useState(false);
@@ -158,7 +159,7 @@ export function TeamView({
               </tr>
             </thead>
             <tbody role="rowgroup">
-              {members.map((m) => (
+              {people.rows.map((m) => (
                 <tr role="row" key={m.id}>
                   <td role="cell">
                     <span className="ui-col" style={{ gap: 0, overflowWrap: "anywhere" }}>
@@ -193,6 +194,7 @@ export function TeamView({
             </tbody>
           </table>
         </div>
+        <Pager {...people.pager} label="People" />
       </section>
 
       <section className="ui-col" style={{ gap: 12 }}>

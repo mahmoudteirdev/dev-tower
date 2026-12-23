@@ -4,6 +4,7 @@ import {
   type SecurityGateResult,
 } from "@dev-tower/core";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { auth } from "./auth";
 import prisma from "./db";
 
@@ -166,6 +167,15 @@ export function securityErrorResponse(err: unknown) {
       },
       { status: err.status },
     );
+  }
+  // The body was missing a field or wasn't JSON: the caller's mistake, not the server's.
+  if (err instanceof z.ZodError) {
+    const issue = err.issues[0];
+    return NextResponse.json({ error: `${issue?.path.join(".") || "Request"}: ${issue?.message}`, code: "BAD_REQUEST" }, { status: 400 });
+  }
+  if (err instanceof SyntaxError) {
+    console.error("[SecurityGate] Unreadable JSON:", err);
+    return NextResponse.json({ error: "The request isn't valid JSON.", code: "BAD_REQUEST" }, { status: 400 });
   }
   console.error("[SecurityGate] Unexpected error:", err);
   return NextResponse.json({ error: "Internal server error" }, { status: 500 });

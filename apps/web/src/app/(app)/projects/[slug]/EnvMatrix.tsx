@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { StepUpDialog, stepUpRequest, type StepUpProof } from "@/components/StepUpDialog";
-import { Badge, Button } from "@/components/ui";
+import { Badge, Button, Pager, usePages } from "@/components/ui";
 import type { EnvName as Env, EnvRow } from "@/lib/workspace";
 
 const ENVS: Env[] = ["local", "preview", "production"];
@@ -34,6 +34,7 @@ export function EnvMatrix({ projectId, rows, scanned }: { projectId: string; row
   const [revealed, setRevealed] = useState<Revealed | null>(null);
   const [left, setLeft] = useState(0);
   const [announce, setAnnounce] = useState("");
+  const paged = usePages(rows);
   const tableRef = useRef<HTMLTableElement>(null);
   // Where focus goes after the next render: the countdown after a reveal, Reveal after re-masking.
   const focusNext = useRef<string | null>(null);
@@ -121,7 +122,7 @@ export function EnvMatrix({ projectId, rows, scanned }: { projectId: string; row
               </tr>
             </thead>
             <tbody role="rowgroup">
-              {rows.map((row) => {
+              {paged.rows.map((row) => {
                 const s = STATUS[row.status];
                 const open = revealed?.key === row.key;
                 return (
@@ -172,6 +173,7 @@ export function EnvMatrix({ projectId, rows, scanned }: { projectId: string; row
           </table>
         </div>
       )}
+      <Pager {...paged.pager} label="Env keys" />
       <span className="ui-sr-only" aria-live="polite">
         {announce}
       </span>
