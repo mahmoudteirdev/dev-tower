@@ -4,9 +4,6 @@ Dev Tower is a control tower for a developer's projects. The look comes from the
 flight-strip board in a tower: one strip per flight, cells in fixed places, and a
 strip that needs the controller pushed out of line.
 
-This replaces the look of the boards in `Dev-Tower/design-canvas`. The handoff
-spec in `Dev-Tower/handoff` still decides behaviour.
-
 ## Rules
 
 - **One strip per thing.** A project, a run or a device is one full-width strip

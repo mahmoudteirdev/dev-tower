@@ -15,3 +15,5 @@ coverage/
 /apps/*/backups/
 .vercel/
 /apps/web/.pg/
+# Written again by every `next dev`
+/apps/web/AGENTS.md

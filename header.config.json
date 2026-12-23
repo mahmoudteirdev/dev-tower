@@ -1,0 +1,30 @@
+{
+  "name": "Dev Tower",
+  "nativeName": "",
+  "tagline": "One place to see every project you run: its databases, its secrets, its costs, and the last backup that really restored",
+  "theme": "blue",
+  "chips": ["Next.js 16", "Neon Postgres", "Expo 58", "dt CLI", "MCP"],
+  "floating": ["DRILL PASSED", "LEAK STOPPED", "KEYS MASKED"],
+  "ticker": [
+    "BACKUPS THAT ARE RESTORED TO PROVE THEY WORK",
+    "SECRETS ENCRYPTED WITH AES-256-GCM",
+    "PASSKEY AND 2FA FOR EVERYONE",
+    "A PRE-COMMIT HOOK THAT STOPS LEAKS",
+    "24 WORDS OPEN YOUR BACKUPS WITHOUT US"
+  ],
+  "letter": "",
+  "colors": {
+    "deep": "#102024",
+    "ink": "#17282D",
+    "end": "#2B4C57",
+    "glow": "#2F5C6B",
+    "line": "#38515A",
+    "soft": "#A5D8E6",
+    "accent": "#F0CD6A"
+  },
+  "mark": {
+    "strokes": ["M20 21 H28", "M15 31.5 H33", "M10 42 H38"],
+    "strokeWidth": 6.5,
+    "dot": { "cx": 24, "cy": 8, "r": 5.5 }
+  }
+}
