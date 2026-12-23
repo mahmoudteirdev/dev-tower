@@ -43,6 +43,6 @@ export const config = {
   // recover, session-ended: for people without a session.
   // product, pricing, security, docs, status, privacy: the public site (whole path segments only).
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|sign-in|kit|invite|cli/|(?:recover|session-ended|product|pricing|security|docs|status|privacy)(?:/|$)).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|sign-in|kit|invite|cli/|(?:recover|session-ended|product|pricing|security|docs|status|privacy)(?:/|$)).*)",
   ],
 };
