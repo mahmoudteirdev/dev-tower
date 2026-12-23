@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { z } from "zod";
-import { assertDrillable, backupTargets, createBackupRuns, executeBackupRun, executeDrill } from "@/lib/backups";
+import { assertDrillable, backupTargets, createBackupRuns, executeBackupRun, executeDrill, withHeartbeat } from "@/lib/backups";
 import prisma from "@/lib/db";
 import { currentWorkspace, requireProject } from "@/lib/members";
 import { requireEnforcedSecurity, SecurityGateError, securityErrorResponse } from "@/lib/security-gate";
@@ -80,7 +80,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
         const { runIds, newRunIds } = await createBackupRuns(ws, { projectId: p.id, final: true });
         await prisma.shutdown.update({ where: { id: s.id }, data: { keepFor: body.keepFor, backupRunIds: runIds } });
         await event("Shut down: started the final backup", `web · ${method === "passkey" ? "Passkey" : "code"}`);
-        after(() => backupAndDrill(user.id, newRunIds));
+        after(() => withHeartbeat(newRunIds, () => backupAndDrill(user.id, newRunIds)));
         return NextResponse.json({ runIds });
       }
       case "backup-done": {

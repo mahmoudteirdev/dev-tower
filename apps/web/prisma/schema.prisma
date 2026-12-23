@@ -436,7 +436,7 @@ model BackupRun {
   jobId           String
   job             BackupJob        @relation(fields: [jobId], references: [id], onDelete: Cascade)
   status          String // RUNNING | OK | PARTIAL | FAILED
-  stage           String? // where it failed: tools | connect | dump | encrypt | upload
+  stage           String? // where it failed: tools | connect | dump | encrypt | upload | interrupted
   error           String?
   log             String           @default("") @db.Text
   plaintextSha256 String?
@@ -445,6 +445,8 @@ model BackupRun {
   tables          Json?
   kitId           String?
   startedAt       DateTime         @default(now())
+  /// Written every 15 s while it runs. Too old means the server died.
+  aliveAt         DateTime         @default(now())
   finishedAt      DateTime?
   snapshots       BackupSnapshot[]
   drills          RestoreDrill[]
@@ -471,6 +473,8 @@ model RestoreDrill {
   error       String?
   log         String    @default("") @db.Text
   startedAt   DateTime  @default(now())
+  /// Written every 15 s while it runs, like BackupRun's.
+  aliveAt     DateTime  @default(now())
   finishedAt  DateTime?
 
   @@index([runId, startedAt])

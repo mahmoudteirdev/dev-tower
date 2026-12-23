@@ -82,7 +82,8 @@ export default async function BackupRunPage({ params }: { params: Promise<{ id: 
             <dd>{run.kitId ? `The app's key or Recovery Kit ${run.kitId}` : "The app's key only, no Recovery Kit"}</dd>
           </>
         )}
-        <dt>Steps</dt>
+        {/* Nobody knows how far an interrupted run got. */}
+        {run.stage !== "interrupted" && <><dt>Steps</dt>
         <dd>
           <ol className="dt-pipeline" style={{ margin: 0, padding: 0, listStyle: "none" }}>
             {STEPS.map((step, i) => {
@@ -96,7 +97,7 @@ export default async function BackupRunPage({ params }: { params: Promise<{ id: 
               );
             })}
           </ol>
-        </dd>
+        </dd></>}
       </dl>
 
       {run.snapshots.length > 0 && (
@@ -126,7 +127,7 @@ export default async function BackupRunPage({ params }: { params: Promise<{ id: 
             ))}
           </StripList>
         </section>
-      ) : (
+      ) : run.stage !== "interrupted" && (
         <section className="ui-col" style={{ gap: 12 }}>
           <h2 className="t-heading">Restores</h2>
           {run.drills.length === 0 ? (
@@ -154,7 +155,7 @@ export default async function BackupRunPage({ params }: { params: Promise<{ id: 
         </section>
       )}
 
-      {(run.error || run.log) && (
+      {run.stage !== "interrupted" && (run.error || run.log) && (
         <section className="ui-col" style={{ gap: 12 }}>
           <h2 className="t-heading">Log</h2>
           {run.error && <p className="t-body c-danger" style={{ margin: 0, overflowWrap: "anywhere" }}>{run.error}</p>}

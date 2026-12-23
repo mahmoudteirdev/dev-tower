@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "dt_backup_run" ADD COLUMN     "aliveAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
+-- AlterTable
+ALTER TABLE "dt_restore_drill" ADD COLUMN     "aliveAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;
