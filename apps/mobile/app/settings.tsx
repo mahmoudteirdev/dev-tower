@@ -1,16 +1,20 @@
 import { router } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { View } from "react-native";
+import { Switch, View } from "react-native";
+import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
+import { Screen, Skeleton } from "@/components/ui/screen";
+import { Text } from "@/components/ui/text";
+import { usePalette } from "@/lib/palette";
 import { ApiError } from "../src/api";
 import { unlockMethod } from "../src/device";
 import { useLoad, type Prefs, type Settings as SettingsData } from "../src/load";
 import { registerPush } from "../src/push";
 import { useSession } from "../src/session";
-import { Badge, Banner, Button, Card, Row, Screen, Skeleton, T, s } from "../src/ui";
 
 function ago(iso: string) {
   const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
-  return d < 1 ? "today" : `${d} d ago`;
+  return d < 1 ? "today" : d === 1 ? "yesterday" : `${d} days ago`;
 }
 
 export default function Settings() {
@@ -22,14 +26,14 @@ export default function Settings() {
   const [pushNote, setPushNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [armed, setArmed] = useState(false);
-  const [unlock, setUnlock] = useState("Face ID + 2FA");
+  const [unlock, setUnlock] = useState("Face ID and a 2FA code");
   const disarm = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     if (data) setPrefs(data.prefs);
   }, [data]);
   useEffect(() => {
-    void unlockMethod().then((m) => setUnlock(m?.biometric ? `${m.label} + 2FA` : "Passcode + 2FA"));
+    void unlockMethod().then((m) => setUnlock(m?.biometric ? `${m.label} and a 2FA code` : "your passcode and a 2FA code"));
     return () => clearTimeout(disarm.current);
   }, []);
 
@@ -75,60 +79,68 @@ export default function Settings() {
   }
 
   return (
-    <Screen>
-      <View style={s.between}>
-        <T.Title>Settings</T.Title>
-        <Button label="Done" variant="ghost" onPress={() => router.back()} />
-      </View>
-      {error ? <Banner tone="danger">{error}</Banner> : null}
-      {note ? <Banner>{note}</Banner> : null}
+    <Screen title={data ? "This phone is paired" : "Settings"} onBack={() => (router.canGoBack() ? router.back() : router.replace("/"))}>
+      {error ? <Notice tone="danger">{error}</Notice> : null}
+      {note ? <Notice>{note}</Notice> : null}
       {!data && !error ? <Skeleton /> : null}
 
       {data && prefs ? (
         <>
-          <Card>
-            <View style={s.between}>
-              <View style={{ flex: 1 }}>
-                <T.Heading>{data.user.name}</T.Heading>
-                <T.Muted>{data.user.email}</T.Muted>
-              </View>
-              <Badge label="AAL2" tone="ok" />
-            </View>
-          </Card>
+          <Text>
+            {data.device.label} was paired {ago(data.device.pairedAt)} with {data.user.email}.
+          </Text>
 
-          <T.Label>Notifications</T.Label>
-          <Card>
-            <Row title="Leaks and shared hosts" detail="Always immediate" value locked />
-            <Row title="Failed backups" detail="Immediate" value={prefs.backups} onChange={(v) => void save({ backups: v })} />
-            {data.device.pushRegistered ? (
-              <T.Muted>Push is on for this phone.</T.Muted>
-            ) : (
+          <View className="gap-3">
+            <Text variant="heading">Push alerts</Text>
+            {data.device.pushRegistered ? null : (
               <>
-                <Button label="Turn on push" variant="secondary" busy={busy} onPress={() => void turnOnPush()} />
-                {pushNote ? <T.Muted>{pushNote}</T.Muted> : null}
+                <Text>{pushNote ?? "Push is off on this phone."}</Text>
+                <Button busy={busy} onPress={() => void turnOnPush()}>
+                  <Text>Turn on push</Text>
+                </Button>
               </>
             )}
-          </Card>
+            <Setting title="Leaks and shared hosts" detail="Always on" value />
+            <Setting title="Failed backups" value={prefs.backups} onChange={(v) => void save({ backups: v })} />
+            <Setting
+              title="Project names on the lock screen"
+              detail={prefs.projectNames ? "Key names and values never show there" : "Alerts say only that something needs you"}
+              value={prefs.projectNames}
+              onChange={(v) => void save({ projectNames: v })}
+            />
+          </View>
 
-          <T.Label>On the lock screen</T.Label>
-          <Card>
-            <T.Muted>Never key names or values.</T.Muted>
-            <Row title="Project name" detail={prefs.projectNames ? "“Leak · acme-api”" : "“Dev Tower · Something needs your attention.”"} value={prefs.projectNames} onChange={(v) => void save({ projectNames: v })} />
-          </Card>
+          <View className="gap-3">
+            <Text variant="heading">Vault</Text>
+            <Text>Opens with {unlock}. Locks after 5 minutes, or when you leave the app.</Text>
+          </View>
 
-          <T.Label>Security</T.Label>
-          <Card>
-            <Row title="Vault unlock" detail={unlock} />
-            <Row title="Auto-lock vault" detail="After 5 min" />
-          </Card>
-
-          <T.Label>This device</T.Label>
-          <Card>
-            <Row title={data.device.label} detail={`Paired ${ago(data.device.pairedAt)}`} />
-            <Button label={armed ? "Tap again to unpair · signs out now" : "Unpair this phone"} variant="danger" busy={busy} onPress={() => void unpair()} />
-          </Card>
+          <Button variant={armed ? "danger" : "outline"} busy={busy} onPress={() => void unpair()}>
+            <Text>{armed ? "Tap again to unpair and sign out" : "Unpair this phone"}</Text>
+          </Button>
         </>
       ) : null}
     </Screen>
+  );
+}
+
+/** A switch with its name. Without `onChange` it's fixed. */
+function Setting({ title, detail, value, onChange }: { title: string; detail?: string; value: boolean; onChange?: (v: boolean) => void }) {
+  const palette = usePalette();
+  return (
+    <View className="min-h-11 flex-row items-center gap-3">
+      <View className="flex-1">
+        <Text>{title}</Text>
+        {detail ? <Text variant="muted">{detail}</Text> : null}
+      </View>
+      <Switch
+        accessibilityLabel={title}
+        value={value}
+        disabled={!onChange}
+        onValueChange={onChange}
+        trackColor={{ true: palette.accent, false: palette["line-control"] }}
+        thumbColor={value ? palette["on-accent"] : palette.surface}
+      />
+    </View>
   );
 }

@@ -1,24 +1,22 @@
 import * as Linking from "expo-linking";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { RefreshControl, TextInput, View } from "react-native";
+import { View } from "react-native";
+import { Button } from "@/components/ui/button";
+import { CodeField, Field } from "@/components/ui/field";
+import { Notice } from "@/components/ui/notice";
+import { Screen, Skeleton } from "@/components/ui/screen";
+import { Strip, StripList } from "@/components/ui/strip";
+import { Text } from "@/components/ui/text";
 import { ApiError } from "../../src/api";
 import { unlockMethod } from "../../src/device";
 import { useLoad, type LeakData, type LeakKeyState } from "../../src/load";
 import { useSession } from "../../src/session";
 import { signFor } from "../../src/step-up";
-import { c, type Tone } from "../../src/theme";
-import { Badge, Banner, Button, Card, Screen, Skeleton, T, s } from "../../src/ui";
 
 type Key = NonNullable<LeakData["incident"]>["keys"][number];
 
-const BADGE: Record<LeakKeyState, [string, Tone]> = {
-  TODO: ["TODO", "danger"],
-  ROTATED: ["ROTATED", "warn"],
-  UPDATED: ["REPLACED", "warn"],
-  DEAD: ["DEAD ✓", "ok"],
-  SKIPPED: ["NOT IN HISTORY", "muted"],
-};
+const STATE: Record<LeakKeyState, string> = { TODO: "To rotate", ROTATED: "Rotated", UPDATED: "Replaced", DEAD: "Old key dead", SKIPPED: "Not in history" };
 const handled = (k: Key) => k.state === "DEAD" || k.state === "SKIPPED";
 
 /** Rotate, replace and check each leaked key. Closing the response and cleaning Git history stay on the web. */
@@ -87,116 +85,100 @@ export default function Leak() {
     }
   }
 
+  const name = data?.project.name ?? project;
+  const next = keys.find((k) => !handled(k))?.key;
+
   return (
-    <Screen refresh={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.beacon} />}>
-      <Button label="‹ Back" variant="ghost" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
-      <View style={s.between}>
-        <T.Title style={{ flex: 1 }}>Leak · {data?.project.name ?? project}</T.Title>
-        {incident ? <Badge label={left ? "URGENT" : "RESOLVED"} tone={left ? "danger" : "ok"} /> : null}
-      </View>
-
-      {error ? <Banner tone="danger">{error}</Banner> : null}
-      {problem ? <Banner tone="danger">{problem}</Banner> : null}
+    <Screen
+      title={!data ? "Leak response" : !incident ? `No open leak in ${name}` : left ? `${left} ${left === 1 ? "key" : "keys"} in ${name} may be public` : `Every key in ${name} is handled`}
+      onBack={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+      refreshing={refreshing}
+      onRefresh={refresh}
+    >
+      {error ? <Notice tone="danger">{error}</Notice> : null}
+      {problem && !sheet ? <Notice tone="danger">{problem}</Notice> : null}
       {!data && !error ? <Skeleton /> : null}
-
-      {data && !incident ? (
-        <Card>
-          <T.Heading>No open leak response</T.Heading>
-          <T.Muted>.env is in .gitignore and nothing is waiting here.</T.Muted>
-        </Card>
-      ) : null}
+      {data && !incident ? <Text>.env is in .gitignore and nothing is waiting here.</Text> : null}
 
       {incident ? (
         <>
-          <T.Muted>Opened {incident.opened}</T.Muted>
-          <T.Label>
-            Rotate each key · {keys.length - left} of {keys.length}
-          </T.Label>
+          <Text>Opened {incident.opened}. Any key that reached Git counts as public.</Text>
 
-          {keys.map((k) => {
-            const [label, tone] = BADGE[k.state];
-            const provider = k.console?.name ?? "the provider";
-            return (
-              <Card key={k.key} tone={k.state === "TODO" ? "danger" : undefined}>
-                <View style={s.between}>
-                  <T.Heading style={{ flex: 1, fontFamily: "monospace" }}>{k.key}</T.Heading>
-                  <Badge label={busy === k.key && k.state !== "TODO" ? "CHECKING" : label} tone={busy === k.key && k.state !== "TODO" ? "vault" : tone} />
-                </View>
-
-                {k.state === "TODO" ? (
-                  <>
-                    <T.Muted>Make a new key at {provider} and revoke the old one.</T.Muted>
-                    <Button label={k.console ? `Open ${k.console.name} ↗` : "I've rotated it"} busy={busy === k.key} onPress={() => void openProvider(k)} />
-                  </>
-                ) : null}
-
-                {k.state === "ROTATED" && !k.sameEverywhere ? (
-                  <T.Muted>This key had different values per environment. Replace it on the web, one value each.</T.Muted>
-                ) : null}
-
-                {k.state === "ROTATED" && k.sameEverywhere && sheet !== k.key ? (
-                  <>
-                    <T.Muted>Rotated at {provider}. Paste the new value so Dev Tower can replace the old one.</T.Muted>
-                    <Button label="Paste new value" onPress={() => (setSheet(k.key), setValue(""), setTotp(""), setProblem(null))} />
-                  </>
-                ) : null}
-
-                {sheet === k.key && k.state === "ROTATED" ? (
-                  <View style={{ gap: 8 }}>
-                    <T.Heading>Update {k.key}</T.Heading>
-                    <T.Muted>
-                      New value from {provider} · Written to {k.envs.join(", ")}. {method} confirms it's you.
-                    </T.Muted>
-                    <TextInput
-                      style={s.input}
-                      value={value}
-                      onChangeText={setValue}
-                      placeholder="New value"
-                      placeholderTextColor={c["ink-subtle"]}
-                      secureTextEntry
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      accessibilityLabel={`New value for ${k.key}`}
-                    />
-                    <TextInput
-                      style={s.input}
-                      value={totp}
-                      onChangeText={(v) => setTotp(v.replace(/\D/g, "").slice(0, 6))}
-                      placeholder="6-digit code"
-                      placeholderTextColor={c["ink-subtle"]}
-                      keyboardType="number-pad"
-                      textContentType="oneTimeCode"
-                      autoComplete="one-time-code"
-                      accessibilityLabel="Authenticator code"
-                    />
-                    <Button label={busy === k.key ? "Checking old key…" : `Confirm with ${method}`} busy={busy === k.key} onPress={() => void update(k.key)} />
-                    <Button label="Cancel" variant="ghost" onPress={() => setSheet(null)} />
+          <StripList label="Leaked keys">
+            {keys.map((k) => {
+              const provider = k.console?.name ?? "the provider";
+              const checking = busy === k.key && k.state !== "TODO";
+              // One main action on the screen: the open form, else the first key still waiting.
+              const main = !sheet && k.key === next ? "default" : "outline";
+              return (
+                <Strip key={k.key} tone={k.state === "UPDATED" && k.check?.includes("still accepts") ? "danger-soft" : undefined}>
+                  <View>
+                    <Text variant="code">{k.key}</Text>
+                    <Text variant="muted">{checking ? "Checking…" : STATE[k.state]}</Text>
                   </View>
-                ) : null}
 
-                {k.state === "UPDATED" ? (
-                  <>
-                    <T.Muted>New value is live everywhere. {k.check ? `Old key: ${k.check}.` : ""}</T.Muted>
-                    <Button label="Check again" variant="secondary" busy={busy === k.key} onPress={() => void step(k.key, { action: "check" })} />
-                    <Button label={`I revoked it at ${provider}`} variant="ghost" disabled={busy === k.key} onPress={() => void step(k.key, { action: "confirm" })} />
-                  </>
-                ) : null}
+                  {k.state === "TODO" ? (
+                    <>
+                      <Text>Make a new key at {provider} and revoke the old one.</Text>
+                      <Button variant={main} busy={busy === k.key} onPress={() => void openProvider(k)}>
+                        <Text>{k.console ? `Open ${k.console.name}` : "I've rotated it"}</Text>
+                      </Button>
+                    </>
+                  ) : null}
 
-                {k.state === "DEAD" ? <T.Muted>Old key: {k.check ?? "dead"}. New one live everywhere.</T.Muted> : null}
-                {k.state === "SKIPPED" ? <T.Muted>Marked on the web as never in Git history.</T.Muted> : null}
-              </Card>
-            );
-          })}
+                  {k.state === "ROTATED" && !k.sameEverywhere ? <Text>This key had different values per environment. Replace it on the web, one value each.</Text> : null}
 
-          <Card>
-            <T.Muted>Cleaning Git history needs your laptop. It waits for you in the web leak response.</T.Muted>
-            <Button label="Mark keys as handled" variant={left ? "secondary" : "primary"} disabled={!!left} onPress={() => setDone(true)} />
-            <T.Muted>{left ? `${left} key${left === 1 ? "" : "s"} still live` : "Every old key is dead."}</T.Muted>
-          </Card>
-          {done && !left ? (
-            <Banner tone="ok">Keys handled. Closing the response and cleaning Git history wait for you on the web.</Banner>
-          ) : null}
-          {webLeak ? <Button label="Open the web leak response ↗" variant="ghost" onPress={() => void Linking.openURL(webLeak)} /> : null}
+                  {k.state === "ROTATED" && k.sameEverywhere && sheet !== k.key ? (
+                    <Button variant={main} onPress={() => (setSheet(k.key), setValue(""), setTotp(""), setProblem(null))}>
+                      <Text>Paste the new value</Text>
+                    </Button>
+                  ) : null}
+
+                  {sheet === k.key && k.state === "ROTATED" ? (
+                    <View className="gap-3">
+                      <Text>It replaces the old value in {k.envs.join(", ")}.</Text>
+                      <Field label={`New value for ${k.key}`} value={value} onChangeText={setValue} secureTextEntry autoCapitalize="none" autoCorrect={false} />
+                      <CodeField value={totp} onChange={setTotp} />
+                      {problem ? <Notice tone="danger">{problem}</Notice> : null}
+                      <Button busy={busy === k.key} onPress={() => void update(k.key)}>
+                        <Text>{busy === k.key ? "Checking the old key…" : `Confirm with ${method}`}</Text>
+                      </Button>
+                      <Button variant="ghost" onPress={() => (setSheet(null), setProblem(null))}>
+                        <Text>Cancel</Text>
+                      </Button>
+                    </View>
+                  ) : null}
+
+                  {k.state === "UPDATED" ? (
+                    <>
+                      <Text>The new value is in place.{k.check ? ` Old key: ${k.check}.` : ""}</Text>
+                      <Button variant={main} busy={busy === k.key} onPress={() => void step(k.key, { action: "check" })}>
+                        <Text>Check the old key again</Text>
+                      </Button>
+                      <Button variant="ghost" disabled={busy === k.key} onPress={() => void step(k.key, { action: "confirm" })}>
+                        <Text>I revoked it at {provider}</Text>
+                      </Button>
+                    </>
+                  ) : null}
+
+                  {k.state === "DEAD" && k.check ? <Text>Old key: {k.check}.</Text> : null}
+                </Strip>
+              );
+            })}
+          </StripList>
+
+          <View className="gap-3">
+            <Text>Cleaning Git history needs your laptop, so you close the response on the web.</Text>
+            {done && !left ? <Notice tone="ok">Keys handled. Closing the response and cleaning Git history wait for you on the web.</Notice> : null}
+            <Button variant={left ? "outline" : "default"} disabled={!!left} onPress={() => setDone(true)}>
+              <Text>Mark keys as handled</Text>
+            </Button>
+            {webLeak ? (
+              <Button variant="ghost" onPress={() => void Linking.openURL(webLeak)}>
+                <Text>Open the response on the web</Text>
+              </Button>
+            ) : null}
+          </View>
         </>
       ) : null}
     </Screen>

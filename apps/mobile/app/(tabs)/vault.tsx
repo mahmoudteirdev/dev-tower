@@ -1,13 +1,18 @@
 import * as Clipboard from "expo-clipboard";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AppState, RefreshControl, TextInput, View } from "react-native";
+import { AppState, View } from "react-native";
+import { Button } from "@/components/ui/button";
+import { Choices } from "@/components/ui/choice";
+import { CodeField } from "@/components/ui/field";
+import { Notice } from "@/components/ui/notice";
+import { Screen, Skeleton } from "@/components/ui/screen";
+import { Strip, StripList } from "@/components/ui/strip";
+import { Text } from "@/components/ui/text";
 import { ApiError } from "../../src/api";
 import { unlockMethod } from "../../src/device";
 import { useLoad, type VaultData } from "../../src/load";
 import { useSession } from "../../src/session";
 import { signFor, type StepUp } from "../../src/step-up";
-import { c } from "../../src/theme";
-import { Badge, Banner, Button, Card, Chip, Screen, Skeleton, T, s } from "../../src/ui";
 
 const ENVS = [
   ["production", "Production"],
@@ -137,106 +142,85 @@ export default function Vault() {
     }
   }
 
-  return (
-    <Screen refresh={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.beacon} />}>
-      <View style={s.between}>
-        <T.Title>Vault</T.Title>
-        {isOpen ? <Badge label={`UNLOCKED · ${mmss(unlocked.until - now)}`} tone="ok" /> : <Badge label="LOCKED" tone="vault" />}
-      </View>
+  const clears = copied ? Math.max(0, Math.ceil((copied.clearAt - now) / 1000)) : 0;
 
-      {error ? <Banner tone="danger">{error}</Banner> : null}
-      {problem ? <Banner tone="danger">{problem}</Banner> : null}
+  return (
+    <Screen
+      title={!project ? "Vault" : isOpen ? `${project.name} is open for ${mmss(unlocked.until - now)}` : "The vault is locked"}
+      refreshing={refreshing}
+      onRefresh={refresh}
+    >
+      {error ? <Notice tone="danger">{error}</Notice> : null}
+      {problem ? <Notice tone="danger">{problem}</Notice> : null}
       {copied ? (
-        <Banner tone="ok">
-          {copied.key} copied · Clipboard clears in {Math.max(0, Math.ceil((copied.clearAt - now) / 1000))} s
-        </Banner>
+        <Notice tone="ok">
+          {copied.key} copied. The clipboard clears in {clears} s.
+        </Notice>
       ) : null}
       {!data && !error ? <Skeleton /> : null}
-
-      {data && !data.projects.length ? (
-        <Card>
-          <T.Heading>No projects yet</T.Heading>
-          <T.Muted>Add one on the web or with dt scan.</T.Muted>
-        </Card>
-      ) : null}
+      {data && !data.projects.length ? <Text>No projects yet. Run dt scan in a project folder on your laptop to add one.</Text> : null}
 
       {data && project ? (
         <>
           {data.projects.length > 1 ? (
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-              {data.projects.map((p) => (
-                <Chip key={p.slug} label={p.name} selected={p.slug === slug} onPress={() => (setSlug(p.slug), setProof(null), setTotp(""))} />
-              ))}
-            </View>
+            <Choices label="Project" options={data.projects.map((p) => [p.slug, p.name] as const)} value={project.slug} onPick={(v) => (setSlug(v), setProof(null), setTotp(""))} />
           ) : null}
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            {ENVS.map(([e, label]) => (
-              <Chip key={e} label={label} selected={env === e} onPress={() => setEnv(e)} />
-            ))}
-          </View>
-          <T.Muted>{project.name} · values stay masked; copy puts them on the clipboard only.</T.Muted>
-
-          <Card>
-            {keys.length ? (
-              keys.map((key) => (
-                <View key={key} style={[s.between, { minHeight: 44 }]}>
-                  <View style={{ flex: 1 }}>
-                    <T.Body numberOfLines={1} style={{ fontFamily: "monospace" }}>
-                      {key}
-                    </T.Body>
-                    <T.Muted>••••••••••••</T.Muted>
-                  </View>
-                  <View style={{ width: 96 }}>
-                    <Button
-                      label={copied?.key === key ? `${Math.max(0, Math.ceil((copied.clearAt - now) / 1000))} s` : "Copy"}
-                      variant="secondary"
-                      disabled={!isOpen}
-                      onPress={() => void copy(key)}
-                    />
-                  </View>
-                </View>
-              ))
-            ) : (
-              <T.Muted>No keys in {ENVS.find(([e]) => e === env)![1].toLowerCase()}.</T.Muted>
-            )}
-          </Card>
 
           {!isOpen ? (
-            <Card tone="vault">
-              <T.Heading>Unlock vault</T.Heading>
-              <T.Muted>{method}, then your TOTP code</T.Muted>
-              {unlocked ? <T.Muted>Opening this project locks {unlocked.project}.</T.Muted> : null}
+            <View className="gap-3">
+              <Text>
+                Open {project.name} with {method} and a 2FA code. It locks again after 5 minutes, or when you leave the app.
+                {unlocked ? ` This locks ${unlocked.project}.` : ""}
+              </Text>
               {!proof ? (
-                <Button label={`Use ${method}`} busy={busy} onPress={() => void confirmDevice()} />
+                <Button busy={busy} onPress={() => void confirmDevice()}>
+                  <Text>Use {method}</Text>
+                </Button>
               ) : (
                 <>
-                  <Badge label={`${method.toUpperCase()} VERIFIED`} tone="ok" />
-                  <TextInput
-                    style={s.input}
-                    value={totp}
-                    onChangeText={(v) => setTotp(v.replace(/\D/g, "").slice(0, 6))}
-                    placeholder="6-digit code"
-                    placeholderTextColor={c["ink-subtle"]}
-                    keyboardType="number-pad"
-                    textContentType="oneTimeCode"
-                    autoComplete="one-time-code"
-                    accessibilityLabel="Authenticator code"
-                  />
-                  <Button label="Unlock for 5 minutes" busy={busy} disabled={totp.length !== 6} onPress={() => void unlock()} />
+                  <CodeField value={totp} onChange={setTotp} />
+                  <Button busy={busy} disabled={totp.length !== 6} onPress={() => void unlock()}>
+                    <Text>Unlock for 5 minutes</Text>
+                  </Button>
                 </>
               )}
-              <T.Muted>Re-locks when the app goes to the background.</T.Muted>
-            </Card>
-          ) : (
+            </View>
+          ) : null}
+
+          <View className="gap-3">
+            <Choices label="Environment" options={ENVS} value={env} onPick={setEnv} />
+            {keys.length ? (
+              <StripList label="Keys">
+                {keys.map((key) => (
+                  <Strip key={key}>
+                    <View className="flex-row items-center gap-3">
+                      <Text variant="code" className="flex-1">
+                        {key}
+                      </Text>
+                      <Button variant="outline" className="min-w-20 px-3" disabled={!isOpen} accessibilityLabel={`Copy ${key}`} onPress={() => void copy(key)}>
+                        <Text>{copied?.key === key ? "Copied" : "Copy"}</Text>
+                      </Button>
+                    </View>
+                  </Strip>
+                ))}
+              </StripList>
+            ) : (
+              <Text>No keys in {ENVS.find(([e]) => e === env)![1].toLowerCase()}.</Text>
+            )}
+            <Text variant="muted">Values never show here. Copy puts one on the clipboard for {data.clipboardSeconds} seconds.</Text>
+          </View>
+
+          {isOpen ? (
             <Button
-              label="Lock now"
-              variant="secondary"
+              variant="outline"
               onPress={() => {
                 setOpen(null);
                 void request("/api/mobile/vault/lock", { body: {} }).catch(() => undefined);
               }}
-            />
-          )}
+            >
+              <Text>Lock now</Text>
+            </Button>
+          ) : null}
         </>
       ) : null}
     </Screen>

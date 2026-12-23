@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
+import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
+import { Text } from "@/components/ui/text";
 import { unlockMethod } from "./device";
 import type { BackupData } from "./load";
 import { useSession } from "./session";
 import { signFor } from "./step-up";
-import { type Tone } from "./theme";
-import { Badge, Banner, Button, Card, T } from "./ui";
 
 type Run = NonNullable<BackupData["run"]>;
 
@@ -13,8 +14,8 @@ type Run = NonNullable<BackupData["run"]>;
 export function Pipeline({ run, destinations }: { run: Run; destinations: string[] }) {
   const lines = run.timeline.map((t) => t.what);
   const steps: { label: string; state: "done" | "failed" | "waiting" }[] = [
-    { label: "dump", state: lines.some((l) => l.startsWith("dump ok")) ? "done" : "waiting" },
-    { label: "encrypt", state: lines.some((l) => l.startsWith("encrypt ok")) ? "done" : "waiting" },
+    { label: "Dump", state: lines.some((l) => l.startsWith("dump ok")) ? "done" : "waiting" },
+    { label: "Encrypt", state: lines.some((l) => l.startsWith("encrypt ok")) ? "done" : "waiting" },
     ...(run.uploads.length ? run.uploads.map((u) => u.label) : destinations).map((label) => {
       const u = run.uploads.find((x) => x.label === label);
       return { label, state: u ? (u.ok ? "done" : "failed") : ("waiting" as const) } as const;
@@ -25,11 +26,15 @@ export function Pipeline({ run, destinations }: { run: Run; destinations: string
     const first = steps.find((s) => s.state === "waiting");
     if (first) first.state = "failed";
   }
-  const tone: Record<string, Tone> = { done: "ok", failed: "danger", waiting: "muted" };
+  const word = { done: "Done", failed: "Failed", waiting: run.status === "RUNNING" ? "Waiting" : "Not reached" };
+  const color = { done: "text-ok", failed: "text-danger", waiting: "text-ink-muted" };
   return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+    <View className="gap-1">
       {steps.map((s) => (
-        <Badge key={s.label} label={`${s.label}${s.state === "done" ? " ✓" : s.state === "failed" ? " ✕" : ""}`} tone={tone[s.state]} />
+        <View key={s.label} className="flex-row justify-between gap-3">
+          <Text className="flex-1">{s.label}</Text>
+          <Text className={color[s.state]}>{word[s.state]}</Text>
+        </View>
       ))}
     </View>
   );
@@ -63,14 +68,18 @@ export function RunBackupSheet({ backup, onStarted, onCancel }: { backup: Backup
 
   const to = backup.destinations.length ? backup.destinations.join(" and ") : "no destination yet";
   return (
-    <Card tone="vault">
-      <T.Heading>Run backup for {backup.project.name}?</T.Heading>
-      <T.Muted>
-        Dumps {backup.source ?? "the database"}, encrypts on the server worker with AES-256-GCM, uploads to {to}.
-      </T.Muted>
-      {problem ? <Banner tone="danger">{problem}</Banner> : null}
-      <Button label={`Confirm with ${method}`} busy={busy} onPress={() => void confirm()} />
-      <Button label="Cancel" variant="ghost" disabled={busy} onPress={onCancel} />
-    </Card>
+    <View className="gap-3">
+      <Text variant="heading">Back up {backup.project.name} now?</Text>
+      <Text>
+        The server dumps the {backup.source ? `${backup.source} ` : ""}database, encrypts it and uploads it to {to}.
+      </Text>
+      {problem ? <Notice tone="danger">{problem}</Notice> : null}
+      <Button busy={busy} onPress={() => void confirm()}>
+        <Text>Confirm with {method}</Text>
+      </Button>
+      <Button variant="ghost" disabled={busy} onPress={onCancel}>
+        <Text>Cancel</Text>
+      </Button>
+    </View>
   );
 }

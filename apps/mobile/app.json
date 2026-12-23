@@ -5,14 +5,14 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "dev.devtower.mobile"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0e1013",
+        "backgroundColor": "#17282d",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -43,6 +43,6 @@
       "expo-notifications"
     ],
     "scheme": "devtower",
-    "backgroundColor": "#0e1013"
+    "backgroundColor": "#17282d"
   }
 }

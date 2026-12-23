@@ -2,15 +2,16 @@ import "../global.css";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { usePalette } from "@/lib/palette";
 import { SessionProvider, useSession } from "../src/session";
-import { c } from "../src/theme";
 
 function Routes() {
   const { ready, session } = useSession();
+  const palette = usePalette();
   if (!ready) return null;
   const paired = !!session;
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.bg } }}>
       <Stack.Protected guard={paired} redirectTo="sign-in">
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="alerts" />
@@ -30,7 +31,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <SessionProvider>
-        <StatusBar style="light" />
+        <StatusBar style="auto" />
         <Routes />
       </SessionProvider>
     </SafeAreaProvider>

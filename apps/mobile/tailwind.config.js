@@ -15,6 +15,9 @@ const text = (name) => {
   return [fontSize, { lineHeight, fontWeight: String(fontWeight), ...spacing }];
 };
 
+// NativeWind sets this while bundling. Its platformSelect() can't hold a list of fonts.
+const MONO = { ios: "Menlo", android: "monospace" }[process.env.NATIVEWIND_OS] ?? "ui-monospace, Menlo, Consolas, monospace";
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
@@ -26,6 +29,7 @@ module.exports = {
       colors: Object.fromEntries(names.map((n) => [n, `rgb(var(--${n}) / <alpha-value>)`])),
       // Page titles are 22/28 on a phone, as on the web's phone width.
       fontSize: { title: text("heading"), sub: text("subheading"), body: text("body"), sm: text("body-sm"), label: text("label"), code: text("code") },
+      fontFamily: { mono: MONO },
       borderRadius: { sm: t.radius["radius-sm"], md: t.radius["radius-md"], lg: t.radius["radius-lg"] },
     },
   },

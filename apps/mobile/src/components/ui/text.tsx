@@ -9,16 +9,23 @@ const textVariants = cva("text-ink", {
     variant: {
       default: "text-body",
       title: "text-title",
+      heading: "text-sub",
+      // What a strip is about: as bold as a heading, but not one.
+      name: "text-sub",
+      label: "text-label",
       muted: "text-sm text-ink-muted",
+      // Only for things people copy or compare: keys, hashes, times.
+      code: "font-mono text-code",
     },
   },
   defaultVariants: { variant: "default" },
 });
 
-/** Lets a Button colour the text inside it. */
+/** Lets a Button or a red strip colour the text inside it. */
 export const TextClassContext = createContext<string | undefined>(undefined);
 
 export function Text({ className, variant, ...props }: ComponentProps<typeof RNText> & VariantProps<typeof textVariants>) {
   const inherited = useContext(TextClassContext);
-  return <RNText className={cn(textVariants({ variant }), inherited, className)} role={variant === "title" ? "heading" : undefined} {...props} />;
+  const heading = variant === "title" || variant === "heading";
+  return <RNText className={cn(textVariants({ variant }), inherited, className)} role={heading ? "heading" : undefined} {...props} />;
 }

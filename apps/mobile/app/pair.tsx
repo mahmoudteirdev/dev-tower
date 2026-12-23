@@ -2,19 +2,31 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import * as Linking from "expo-linking";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Platform, TextInput, View } from "react-native";
+import { Platform, View } from "react-native";
+import { Button } from "@/components/ui/button";
+import { CodeField, Field } from "@/components/ui/field";
+import { Notice } from "@/components/ui/notice";
+import { Screen } from "@/components/ui/screen";
+import { Text } from "@/components/ui/text";
 import { ApiError, call, parsePairLink } from "../src/api";
 import { confirmWithDevice, deviceName, devicePublicKey, unlockMethod } from "../src/device";
 import { registerPush } from "../src/push";
 import { useSession } from "../src/session";
-import { c, radius } from "../src/theme";
-import { Banner, Button, Card, Screen, T, s } from "../src/ui";
 
 type Link = { code: string; api: string };
 type Preview = { email: string; name: string; expiresIn: number };
 type Step = "scan" | "enter" | "confirm" | "done" | "blocked" | "expired";
 
 const canScan = Platform.OS !== "web";
+
+const TITLE = {
+  scan: "Scan the pairing code",
+  enter: "Type the pairing code",
+  confirm: "Pair this phone?",
+  expired: "That code expired",
+  blocked: "Finish setup on the web first",
+  done: "This phone is paired",
+} as const;
 
 export default function Pair() {
   const { signIn } = useSession();
@@ -105,101 +117,77 @@ export default function Pair() {
   }
 
   return (
-    <Screen>
-      <T.Title>Pair this phone</T.Title>
-      {error ? <Banner tone="danger">{error}</Banner> : null}
+    <Screen title={TITLE[step]} onBack={step === "scan" || step === "enter" ? () => router.back() : undefined}>
+      {error ? <Notice tone="danger">{error}</Notice> : null}
 
       {step === "scan" ? <Scan busy={busy} onLink={(l) => !scanned.current && ((scanned.current = true), void open(l))} onEnter={() => setStep("enter")} /> : null}
 
       {step === "enter" ? (
-        <Card>
-          <T.Muted>On the web, open Settings › Security › Pair a phone and type the code shown under the QR.</T.Muted>
-          {!canScan ? <T.Muted>Scanning works in the app on your phone.</T.Muted> : null}
-          <T.Label>Server</T.Label>
-          <TextInput
-            style={s.input}
-            value={api}
-            onChangeText={setApi}
-            placeholder="https://devtower.example.com"
-            placeholderTextColor={c["ink-subtle"]}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="url"
-            accessibilityLabel="Server"
-          />
-          <T.Label>Pairing code</T.Label>
-          <TextInput
-            style={s.input}
-            value={code}
-            onChangeText={setCode}
-            placeholder="ABCD-EFGH"
-            placeholderTextColor={c["ink-subtle"]}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            accessibilityLabel="Pairing code"
-          />
-          <Button label="Continue" busy={busy} disabled={!api.trim() || !code.trim()} onPress={() => void open({ api: api.trim(), code: code.trim() })} />
-          {canScan ? <Button label="Scan instead" variant="ghost" onPress={() => setStep("scan")} /> : null}
-        </Card>
+        <View className="gap-4">
+          <Text>On the web, open Settings › Security, choose Pair a phone and type the code under the QR.{canScan ? "" : " Scanning works in the app on your phone."}</Text>
+          <Field label="Server" value={api} onChangeText={setApi} placeholder="https://devtower.example.com" autoCapitalize="none" autoCorrect={false} keyboardType="url" />
+          <Field label="Pairing code" value={code} onChangeText={setCode} placeholder="ABCD-EFGH" autoCapitalize="characters" autoCorrect={false} />
+          <Button busy={busy} disabled={!api.trim() || !code.trim()} onPress={() => void open({ api: api.trim(), code: code.trim() })}>
+            <Text>Continue</Text>
+          </Button>
+          {canScan ? (
+            <Button variant="ghost" onPress={() => setStep("scan")}>
+              <Text>Scan instead</Text>
+            </Button>
+          ) : null}
+        </View>
       ) : null}
 
       {step === "confirm" && preview ? (
-        <Card>
-          <T.Muted>Code found · expires in {left} s</T.Muted>
-          <T.Heading>Pair with {preview.email}?</T.Heading>
-          <T.Muted>
-            {method?.biometric
-              ? "This phone gets Pulse, alerts, Face ID vault unlock and remote backups. Values stay masked."
-              : "This phone gets Pulse, alerts and remote backups. The vault will unlock with your device passcode plus a 2FA code. Values stay masked."}
-          </T.Muted>
-          <T.Label>2FA code</T.Label>
-          <TextInput
-            style={[s.input, { letterSpacing: 4 }]}
-            value={totp}
-            onChangeText={(v) => setTotp(v.replace(/\D/g, "").slice(0, 6))}
-            placeholder="123456"
-            placeholderTextColor={c["ink-subtle"]}
-            keyboardType="number-pad"
-            textContentType="oneTimeCode"
-            autoComplete="one-time-code"
-            accessibilityLabel="2FA code"
-          />
-          <Button
-            label={method?.biometric ? `Confirm with ${method.label}` : method ? "Confirm with passcode + code" : "Confirm with code"}
-            busy={busy}
-            onPress={() => void confirm()}
-          />
-          <Button label="Cancel" variant="ghost" onPress={() => setStep(canScan ? "scan" : "enter")} />
-        </Card>
+        <View className="gap-4">
+          <View className="gap-1">
+            <Text variant="name">{preview.email}</Text>
+            <Text>
+              {method?.biometric
+                ? `This phone gets Pulse, alerts and remote backups, and ${method.label} unlocks the vault. Values stay masked.`
+                : "This phone gets Pulse, alerts and remote backups. The vault unlocks with your device passcode and a 2FA code. Values stay masked."}
+            </Text>
+          </View>
+          <CodeField value={totp} onChange={setTotp} />
+          <Button busy={busy} onPress={() => void confirm()}>
+            <Text>{method?.biometric ? `Confirm with ${method.label}` : method ? "Confirm with passcode" : "Pair this phone"}</Text>
+          </Button>
+          <Button variant="ghost" onPress={() => setStep(canScan ? "scan" : "enter")}>
+            <Text>Cancel</Text>
+          </Button>
+          <Text variant="muted">The pairing code expires in {left} seconds.</Text>
+        </View>
       ) : null}
 
       {step === "expired" ? (
-        <Card tone="warn">
-          <T.Heading>That code expired</T.Heading>
-          <T.Muted>On the web, press New code. Codes last 120 s so a photo of one can't be reused.</T.Muted>
-          <Button label={canScan ? "Scan the new code" : "Enter the new code"} onPress={() => (setCode(""), setStep(canScan ? "scan" : "enter"))} />
-        </Card>
+        <View className="gap-4">
+          <Text>On the web, press New code. Codes last 120 seconds so a photo of one can&apos;t be reused.</Text>
+          <Button onPress={() => (setCode(""), setStep(canScan ? "scan" : "enter"))}>
+            <Text>{canScan ? "Scan the new code" : "Type the new code"}</Text>
+          </Button>
+        </View>
       ) : null}
 
       {step === "blocked" ? (
-        <Card tone="danger">
-          <T.Heading>Pairing blocked</T.Heading>
-          <T.Muted>This account hasn't finished Passkey + 2FA on the web, so it hasn't reached AAL2. Finish setup on the web, then pair again.</T.Muted>
-          <Button label="Open on the web" variant="secondary" onPress={() => void Linking.openURL(link?.api ?? api)} />
-        </Card>
+        <View className="gap-4">
+          <Text>This account needs a Passkey and 2FA before a phone can join it. Set them up on the web, then pair again.</Text>
+          <Button onPress={() => void Linking.openURL(link?.api ?? api)}>
+            <Text>Open on the web</Text>
+          </Button>
+        </View>
       ) : null}
 
       {step === "done" && paired ? (
-        <Card tone="ok">
-          <T.Heading>{deviceName()} paired · AAL2</T.Heading>
-          <T.Muted>Paired. This phone is listed in Settings › Security on the web.</T.Muted>
-          {method?.biometric ? <T.Muted>{method.label} will unlock the vault on this device.</T.Muted> : null}
-          {paired.push ? <T.Muted>Push is off: {paired.push}</T.Muted> : <T.Muted>Push alerts are on.</T.Muted>}
-          <Button label="Open Pulse" onPress={() => void signIn({ api: paired.api, token: paired.token })} />
-        </Card>
+        <View className="gap-4">
+          <Text>
+            It&apos;s listed as {deviceName()} in Settings › Security on the web.{method?.biometric ? ` ${method.label} unlocks the vault here.` : ""}
+          </Text>
+          <Text>{paired.push ? `Push is off. ${paired.push}` : "Push alerts are on."}</Text>
+          <Button onPress={() => void signIn({ api: paired.api, token: paired.token })}>
+            <Text>Open Pulse</Text>
+          </Button>
+        </View>
       ) : null}
-
-      {step === "scan" || step === "enter" ? <Button label="Back" variant="ghost" onPress={() => router.back()} /> : null}
     </Screen>
   );
 }
@@ -208,10 +196,10 @@ function Scan({ busy, onLink, onEnter }: { busy: boolean; onLink: (l: Link) => v
   const [perm, ask] = useCameraPermissions();
   const [bad, setBad] = useState(false);
   return (
-    <View style={{ gap: 12 }}>
-      <T.Muted>On the web, open Settings › Security › Pair a phone and point the camera at the code.</T.Muted>
+    <View className="gap-3">
+      <Text>On the web, open Settings › Security, choose Pair a phone and point the camera at the code.</Text>
       {perm?.granted ? (
-        <View style={{ aspectRatio: 1, borderRadius: radius.lg, overflow: "hidden", borderWidth: 1, borderColor: c.line }}>
+        <View className="aspect-square overflow-hidden rounded-lg">
           <CameraView
             style={{ flex: 1 }}
             facing="back"
@@ -228,13 +216,18 @@ function Scan({ busy, onLink, onEnter }: { busy: boolean; onLink: (l: Link) => v
           />
         </View>
       ) : (
-        <Card>
-          <T.Muted>Dev Tower needs the camera to scan the pairing code.</T.Muted>
-          <Button label="Allow camera" onPress={() => void ask()} />
-        </Card>
+        <Button onPress={() => void ask()}>
+          <Text>Allow camera</Text>
+        </Button>
       )}
-      <T.Muted>{bad ? "That isn't a Dev Tower pairing code." : busy ? "Checking the code…" : "Looking for a pairing code… codes expire after 120 s."}</T.Muted>
-      <Button label="Enter code instead" variant="secondary" onPress={onEnter} />
+      {perm?.granted ? (
+        <Text variant="muted" aria-live="polite">
+          {bad ? "That isn't a Dev Tower pairing code." : busy ? "Checking the code…" : "Looking for a code. Each one lasts 120 seconds."}
+        </Text>
+      ) : null}
+      <Button variant="outline" onPress={onEnter}>
+        <Text>Type the code instead</Text>
+      </Button>
     </View>
   );
 }

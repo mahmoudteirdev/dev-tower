@@ -1,11 +1,15 @@
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { TextInput, View } from "react-native";
+import { View } from "react-native";
+import { Button } from "@/components/ui/button";
+import { Choices } from "@/components/ui/choice";
+import { Field } from "@/components/ui/field";
+import { Notice } from "@/components/ui/notice";
+import { Screen } from "@/components/ui/screen";
+import { Text } from "@/components/ui/text";
 import { Pipeline, RunBackupSheet } from "../../src/backup";
 import type { AssistantReply, BackupData, Projects } from "../../src/load";
 import { useSession } from "../../src/session";
-import { c } from "../../src/theme";
-import { Badge, Banner, Button, Card, Chip, Screen, T, s } from "../../src/ui";
 
 type Message = { role: "user" | "assistant"; text: string; provider?: string; redacted?: number };
 
@@ -87,41 +91,38 @@ export default function Assistant() {
 
   const run = following ? (backup?.run ?? null) : null;
   return (
-    <Screen>
-      <View style={s.between}>
-        <T.Title>AI</T.Title>
-        <Badge label="SECRETS REDACTED" tone="ok" />
-      </View>
-      {problem ? <Banner tone="danger">{problem}</Banner> : null}
+    <Screen title="Copilot">
+      {problem ? <Notice tone="danger">{problem}</Notice> : null}
 
-      {!messages.length ? <T.Muted>Ask about your projects, backups and drift. Values are never sent to the model.</T.Muted> : null}
+      {!messages.length ? <Text>Ask about your projects, backups and drift. Values are redacted before anything reaches the model.</Text> : null}
       {messages.map((m, i) =>
         m.role === "user" ? (
-          <View key={i} style={{ alignSelf: "flex-end", maxWidth: "85%", backgroundColor: c["beacon-soft"], borderRadius: 12, padding: 12 }}>
-            <T.Body>{m.text}</T.Body>
+          <View key={i} className="max-w-[85%] self-end rounded-md bg-accent-soft px-4 py-3">
+            <Text>{m.text}</Text>
           </View>
         ) : (
-          <Card key={i}>
-            <T.Label>Copilot · {m.provider}</T.Label>
-            <T.Body>{m.text}</T.Body>
-            <T.Muted>
-              {m.redacted ? `${m.redacted} value${m.redacted === 1 ? "" : "s"} redacted · ` : ""}0 secrets sent
-            </T.Muted>
-          </Card>
+          <View key={i} className="gap-1">
+            <Text selectable>{m.text}</Text>
+            <Text variant="muted">
+              {m.provider}, {m.redacted ? `${m.redacted} ${m.redacted === 1 ? "value" : "values"} redacted` : "nothing to redact"}
+            </Text>
+          </View>
         ),
       )}
-      {busy ? <T.Muted>Copilot is thinking…</T.Muted> : null}
+      {busy ? (
+        <Text variant="muted" aria-live="polite">
+          Copilot is thinking…
+        </Text>
+      ) : null}
 
       {picking ? (
-        <Card>
-          <T.Heading>Back up which project?</T.Heading>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            {picking.map((p) => (
-              <Chip key={p.slug} label={p.name} selected={false} onPress={() => (setPicking(null), void loadBackup(p.slug).catch((e: Error) => setProblem(e.message)))} />
-            ))}
-          </View>
-          <Button label="Cancel" variant="ghost" onPress={() => setPicking(null)} />
-        </Card>
+        <View className="gap-3">
+          <Text variant="heading">{picking.length ? "Back up which project?" : "There are no projects to back up yet."}</Text>
+          <Choices label="Project" options={picking.map((p) => [p.slug, p.name] as const)} onPick={(v) => (setPicking(null), void loadBackup(v).catch((e: Error) => setProblem(e.message)))} />
+          <Button variant="ghost" onPress={() => setPicking(null)}>
+            <Text>Cancel</Text>
+          </Button>
+        </View>
       ) : null}
 
       {backup && !following ? (
@@ -137,49 +138,32 @@ export default function Assistant() {
             }}
           />
         ) : (
-          <Banner>
-            {backup.source ? "Viewers can't start backups." : `No database is linked to ${backup.project.name}. Run dt scan in its folder.`}
-          </Banner>
+          <Notice>{backup.source ? "Viewers can't start backups." : `No database is linked to ${backup.project.name}. Run dt scan in its folder.`}</Notice>
         )
       ) : null}
 
       {backup && run ? (
-        <Card>
-          <View style={s.between}>
-            <T.Heading style={{ flex: 1 }}>
-              Backup · {backup.project.name} · #{run.number}
-            </T.Heading>
-            <Badge
-              label={run.status === "RUNNING" ? "RUNNING" : run.status === "OK" ? "VERIFIED" : "FAILED"}
-              tone={run.status === "RUNNING" ? "vault" : run.status === "OK" ? "ok" : "danger"}
-            />
-          </View>
+        <View className="gap-3">
+          <Text variant="heading">
+            {run.status === "RUNNING" ? `Backing up ${backup.project.name}` : `The backup of ${backup.project.name} ${run.status === "OK" ? "was uploaded" : run.status === "PARTIAL" ? "had problems" : "failed"}`}
+          </Text>
           <Pipeline run={run} destinations={backup.destinations} />
-          {run.status !== "RUNNING" ? <T.Muted>{run.what}</T.Muted> : null}
-          {run.fingerprint ? (
-            <T.Muted style={{ fontFamily: "monospace" }}>
-              sha256:{run.fingerprint}
-              {run.size ? ` · ${run.size}` : ""}
-            </T.Muted>
-          ) : null}
-        </Card>
+          {run.status !== "RUNNING" ? <Text>{run.what}</Text> : null}
+          {run.fingerprint ? <Text variant="code">sha256:{run.fingerprint}</Text> : null}
+        </View>
       ) : null}
 
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        <Chip label="Run backup now" selected={false} onPress={() => void runBackup()} />
-        <Chip label="Explain drift" selected={false} onPress={() => void send(DRIFT)} />
+      <View className="gap-3">
+        <Choices
+          label="Suggestions"
+          options={[["backup", "Run backup now"], ["drift", "Explain drift"]]}
+          onPick={(v) => (v === "backup" ? void runBackup() : void send(DRIFT))}
+        />
+        <Field label="Message" value={input} onChangeText={setInput} multiline maxLength={4000} textAlignVertical="top" className="min-h-24 py-3" />
+        <Button busy={busy} disabled={!input.trim()} onPress={() => void send(input)}>
+          <Text>Send</Text>
+        </Button>
       </View>
-      <TextInput
-        style={[s.input, { minHeight: 88, textAlignVertical: "top", paddingTop: 12 }]}
-        value={input}
-        onChangeText={setInput}
-        placeholder="Ask Copilot…"
-        placeholderTextColor={c["ink-subtle"]}
-        multiline
-        maxLength={4000}
-        accessibilityLabel="Message to Copilot"
-      />
-      <Button label="Send" busy={busy} disabled={!input.trim()} onPress={() => void send(input)} />
     </Screen>
   );
 }

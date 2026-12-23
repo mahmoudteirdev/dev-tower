@@ -1,11 +1,12 @@
 import "server-only";
 
+import { needsYou, STATUS_WORD, stripTone } from "@/components/project-status";
 import { syncAlerts } from "./alerts";
 import prisma from "./db";
 import { atLeast, loadMemberships } from "./members";
 import { readPrefs } from "./push";
 import { verifyDeviceBearerToken } from "./security-gate";
-import { formatWhen, loadWorkspace, type WorkspaceProject } from "./workspace";
+import { formatWhen, loadWorkspace, projectRow, type WorkspaceProject } from "./workspace";
 
 /**
  * What the paired phone reads. It has a MOBILE device token, not a session, and
@@ -29,9 +30,9 @@ function age(d: Date, now: Date) {
   return `${Math.floor(min / (24 * 60))} d`;
 }
 
-/** "5 d", "19 h" or "Expired", with a tone: 7 days or less danger, 14 or less warn. */
+/** "5 days", "19 hours" or "Expired", with a tone: 7 days or less danger, 14 or less warn. */
 function due(days: number) {
-  const label = days < 0 ? "Expired" : days < 1 ? `${Math.max(1, Math.round(days * 24))} h` : `${Math.floor(days)} d`;
+  const label = days < 0 ? "Expired" : days < 1 ? plural(Math.max(1, Math.round(days * 24)), "hour") : plural(Math.floor(days), "day");
   return { label, tone: days <= 7 ? "danger" : days <= 14 ? "warn" : "muted" };
 }
 
@@ -61,7 +62,7 @@ export async function pulse(workspaceId: string, role: string) {
       id: `leak:${p.slug}`,
       critical: true,
       tone: "danger" as const,
-      title: `Leak · ${p.name}`,
+      title: p.name,
       body: ".env isn't in .gitignore",
       detail: "Add it to .gitignore before your next commit. If it was already pushed, treat its keys as public and rotate them.",
       webPath: `/projects/${p.slug}/leak-response`,
@@ -71,9 +72,9 @@ export async function pulse(workspaceId: string, role: string) {
       id: `host:${s.host}`,
       critical: true,
       tone: "danger" as const,
-      title: "Shared database host",
-      body: s.host,
-      detail: `${s.projects.join(" and ")} use the same host. A leak in one exposes the others.`,
+      title: s.projects.join(" and "),
+      body: `Share the database host ${s.host}`,
+      detail: "A leak in one exposes the others.",
       webPath: "/graph",
       action: "Open graph on the web",
     })),
@@ -81,10 +82,10 @@ export async function pulse(workspaceId: string, role: string) {
       id: `backup:${p.slug}`,
       critical: !!p.backups.last?.failed,
       tone: (p.backups.last?.failed ? "danger" : "warn") as PulseAlert["tone"],
-      title: `${p.backups.last?.failed ? "Backup failed" : "No recent backup"} · ${p.name}`,
-      body: p.backups.last?.failed ? `Last run ${p.backups.last.when}` : "Nothing in the last 48 hours",
+      title: p.name,
+      body: p.backups.last?.failed ? `The last backup failed (${p.backups.last.when})` : "No backup in the last 48 hours",
       detail: p.backups.last?.failed
-        ? "The last backup didn't reach every destination. Open it on the web to see which one and retry."
+        ? "The last backup didn't reach every destination. Open it to see why, and retry."
         : "No backup reached a destination in the last 48 hours.",
       webPath: `/projects/${p.slug}#backups`,
       action: "View details",
@@ -93,7 +94,7 @@ export async function pulse(workspaceId: string, role: string) {
       id: `drift:${p.slug}`,
       critical: false,
       tone: "warn" as const,
-      title: `Drift · ${p.name}`,
+      title: p.name,
       body: `${plural(p.driftKeys.length, "key")} ${p.driftKeys.length === 1 ? "differs" : "differ"} between environments`,
       // Client viewers get counts, never key names (as on the web).
       detail: viewer
@@ -104,7 +105,7 @@ export async function pulse(workspaceId: string, role: string) {
     })),
   ];
 
-  const issues = projects.filter((p) => p.status !== "HEALTHY").length;
+  const issues = projects.filter((p) => needsYou(projectRow(p))).length;
   const lastGood = projects
     .filter((p) => p.backups.lastGood)
     .sort((a, b) => +b.backups.lastGood! - +a.backups.lastGood!)[0];
@@ -133,14 +134,14 @@ export async function alerts(userId: string, workspaceId: string) {
     checkedAt: now.toISOString(),
     upcoming: upcoming.map((a) => {
       const d = due((a.dueAt!.getTime() - now.getTime()) / DAY_MS);
-      return { key: a.key, when: d.label, tone: d.tone, title: `${a.kind} · ${a.subject}`, body: a.title };
+      return { key: a.key, when: d.label, tone: d.tone, title: a.subject || a.kind, body: a.subject ? `${a.kind}: ${a.title}` : a.title };
     }),
     active: active.map((a) => ({
       key: a.key,
       when: age(opened.get(a.key) ?? now, now),
       tone: tone(a.severity),
-      title: `${a.kind} · ${a.subject}`,
-      body: a.title,
+      title: a.subject || a.kind,
+      body: a.subject ? `${a.kind}: ${a.title}` : a.title,
     })),
     resolved: resolved.map((r) => ({
       key: r.key,
@@ -157,7 +158,7 @@ function chain(p: WorkspaceProject) {
   return parts.join(" → ") || "Nothing linked yet";
 }
 
-/** Projects: one row each, with what the expanded card shows. */
+/** Projects: one row each, with what the open strip shows. The words and tones are the web's. */
 export async function projects(workspaceId: string) {
   const ws = await loadWorkspace(workspaceId);
   return {
@@ -166,9 +167,9 @@ export async function projects(workspaceId: string) {
       slug: p.slug,
       name: p.name,
       chain: chain(p),
-      status: p.status,
-      tone: p.tone,
-      backup: p.backups.last ? `${p.backups.last.when} · ${p.backups.last.failed ? "failed" : "verified"}` : "None yet",
+      status: p.status === "HEALTHY" && p.backups.last?.failed ? "Backup failed" : STATUS_WORD[p.status],
+      tone: stripTone(projectRow(p)) ?? "ok",
+      backup: p.backups.last ? `${p.backups.last.failed ? "Failed" : "Uploaded"} ${p.backups.last.when}` : "None yet",
       drift: p.driftKeys.length ? plural(p.driftKeys.length, "key") : "None",
     })),
   };

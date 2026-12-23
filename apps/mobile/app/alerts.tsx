@@ -1,10 +1,13 @@
 import { router } from "expo-router";
 import { useCallback, useState } from "react";
-import { RefreshControl, View } from "react-native";
-import { useLoad, type Alerts as AlertsData } from "../src/load";
+import { View } from "react-native";
+import { Choices } from "@/components/ui/choice";
+import { Notice } from "@/components/ui/notice";
+import { Screen, Skeleton } from "@/components/ui/screen";
+import { Strip, StripList, type StripTone } from "@/components/ui/strip";
+import { Text } from "@/components/ui/text";
+import { useLoad, type AlertItem, type Alerts as AlertsData } from "../src/load";
 import { useSession } from "../src/session";
-import { asTone, c, toneColor } from "../src/theme";
-import { Banner, Button, Card, Chip, Screen, Skeleton, T, s } from "../src/ui";
 
 type Tab = "upcoming" | "active" | "resolved";
 const TABS: { key: Tab; label: string }[] = [
@@ -13,6 +16,12 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "resolved", label: "Resolved" },
 ];
 
+const stripTone = (a: AlertItem): StripTone =>
+  a.tone === "danger" ? (a.when === "Expired" || /(^|:)leak:/.test(a.key) ? "danger" : "danger-soft") : a.tone === "warn" ? "warn" : undefined;
+
+/** An active alert says how long it's been open, an upcoming one how long is left. */
+const when = (tab: Tab, w: string) => (tab === "active" ? (w === "now" ? "Just now" : `${w} ago`) : tab === "upcoming" && w !== "Expired" ? `In ${w}` : w);
+
 export default function Alerts() {
   const { request } = useSession();
   const load = useCallback(() => request<AlertsData>("/api/mobile/alerts"), [request]);
@@ -20,37 +29,36 @@ export default function Alerts() {
   const [tab, setTab] = useState<Tab>("active");
   const rows = data?.[tab] ?? [];
 
+  const n = data?.active.length ?? 0;
+
   return (
-    <Screen refresh={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.beacon} />}>
-      <View style={s.between}>
-        <T.Title>Alerts</T.Title>
-        <Button label="Done" variant="ghost" onPress={() => router.back()} />
-      </View>
-      <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-        {TABS.map((t) => (
-          <Chip key={t.key} label={`${t.label} · ${data?.[t.key].length ?? "–"}`} selected={tab === t.key} onPress={() => setTab(t.key)} />
-        ))}
-      </View>
-      {error ? <Banner tone="danger">{error}</Banner> : null}
+    <Screen
+      title={!data ? "Alerts" : n ? `${n} ${n === 1 ? "alert needs" : "alerts need"} you` : "Nothing needs you right now"}
+      onBack={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+      refreshing={refreshing}
+      onRefresh={refresh}
+    >
+      <Choices label="Show" options={TABS.map((t) => [t.key, data ? `${t.label} ${data[t.key].length}` : t.label] as const)} value={tab} onPick={setTab} />
+      {error ? <Notice tone="danger">{error}</Notice> : null}
       {!data && !error ? <Skeleton /> : null}
-      {data ? (
-        <Card>
-          {rows.length ? (
-            rows.map((a) => (
-              <View key={a.key} style={{ flexDirection: "row", gap: 12, minHeight: 44, paddingVertical: 4 }}>
-                <T.Muted style={{ width: 56, color: toneColor[asTone(a.tone)].fg }}>{a.when}</T.Muted>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <T.Body>{a.title}</T.Body>
-                  <T.Muted>{a.body}</T.Muted>
-                </View>
+      {data && rows.length ? (
+        <StripList label={tab}>
+          {rows.map((a) => (
+            <Strip key={a.key} tone={stripTone(a)}>
+              <View>
+                <Text variant="name">
+                  {a.title}
+                </Text>
+                <Text>{a.body}</Text>
+                {tab !== "resolved" ? <Text variant="muted">{when(tab, a.when)}</Text> : null}
               </View>
-            ))
-          ) : (
-            <T.Muted>{tab === "active" ? "Nothing needs you right now." : tab === "upcoming" ? "Nothing expires soon." : "Nothing resolved in the last 30 days."}</T.Muted>
-          )}
-        </Card>
+            </Strip>
+          ))}
+        </StripList>
       ) : null}
-      <T.Muted>Upcoming alerts are predictions from usage trends and expiry dates. Change rules on the web: Alerts → Rules.</T.Muted>
+      {data && !rows.length ? (
+        <Text>{tab === "active" ? "Leaks, shared hosts and failed backups show here." : tab === "upcoming" ? "Nothing expires soon." : "Nothing resolved in the last 30 days."}</Text>
+      ) : null}
     </Screen>
   );
 }

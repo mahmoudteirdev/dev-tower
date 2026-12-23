@@ -1,11 +1,14 @@
 import { useCallback, useState } from "react";
-import { Pressable, RefreshControl, TextInput, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Field } from "@/components/ui/field";
+import { Notice } from "@/components/ui/notice";
+import { Screen, Skeleton } from "@/components/ui/screen";
+import { Strip, StripList, type StripTone } from "@/components/ui/strip";
+import { Text } from "@/components/ui/text";
 import { useLoad, type Projects as ProjectsData } from "../../src/load";
 import { clock, useSession } from "../../src/session";
-import { asTone, c } from "../../src/theme";
-import { Badge, Banner, Card, Screen, Skeleton, T, s } from "../../src/ui";
 
-const STATUS: Record<string, string> = { HEALTHY: "Healthy", LEAK: "Leak", "SHARED HOST": "Shared host", DRIFT: "Drift", STALE: "Stale" };
+const stripTone = (tone: string): StripTone => (tone === "danger" || tone === "danger-soft" || tone === "warn" ? tone : undefined);
 
 export default function Projects() {
   const { cached } = useSession();
@@ -18,54 +21,56 @@ export default function Projects() {
   const shown = all.filter((p) => p.name.toLowerCase().includes(q.trim().toLowerCase()));
   const offline = data?.offlineSince ?? null;
 
+  const waiting = all.filter((p) => stripTone(p.tone)).length;
+
   return (
-    <Screen refresh={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.beacon} />}>
-      <T.Title>Projects{data ? ` · ${all.length}` : ""}</T.Title>
-      {offline ? <Banner>Offline · showing data from {clock(offline)}</Banner> : null}
-      {error ? <Banner tone="danger">{error}</Banner> : null}
-      <TextInput
-        style={s.input}
-        value={q}
-        onChangeText={setQ}
-        placeholder="Search projects"
-        placeholderTextColor={c["ink-subtle"]}
-        autoCapitalize="none"
-        autoCorrect={false}
-        accessibilityLabel="Search projects"
-      />
+    <Screen
+      title={!data ? "Projects" : !all.length ? "No projects yet" : `${all.length} ${all.length === 1 ? "project" : "projects"}${waiting ? `, ${waiting} ${waiting === 1 ? "needs" : "need"} you` : ""}`}
+      refreshing={refreshing}
+      onRefresh={refresh}
+    >
+      {offline ? <Notice>Offline. Showing data from {clock(offline)}.</Notice> : null}
+      {error ? <Notice tone="danger">{error}</Notice> : null}
       {!data && !error ? <Skeleton /> : null}
+      {all.length ? <Field label="Search projects" value={q} onChangeText={setQ} autoCapitalize="none" autoCorrect={false} /> : null}
       {data && !shown.length ? (
-        <Card>
-          <T.Heading>{q.trim() ? `No projects match "${q.trim()}"` : "No projects yet"}</T.Heading>
-          <T.Muted>Run dt scan on your laptop to add it.</T.Muted>
-        </Card>
+        <Text>{q.trim() ? `No projects match "${q.trim()}".` : "Run dt scan in a project folder on your laptop to add it."}</Text>
       ) : null}
-      {shown.map((p) => {
-        const expanded = open === p.slug;
-        return (
-          <Card key={p.slug}>
-            <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setOpen(expanded ? null : p.slug)} style={[s.between, { minHeight: 44 }]}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <T.Heading numberOfLines={1}>{p.name}</T.Heading>
-                <T.Muted numberOfLines={1}>{p.chain}</T.Muted>
-              </View>
-              <Badge label={STATUS[p.status] ?? p.status} tone={asTone(p.tone)} />
-            </Pressable>
-            {expanded ? (
-              <View style={{ gap: 4 }}>
-                <View style={s.between}>
-                  <T.Muted>Last backup</T.Muted>
-                  <T.Body>{p.backup}</T.Body>
-                </View>
-                <View style={s.between}>
-                  <T.Muted>Env drift</T.Muted>
-                  <T.Body>{p.drift}</T.Body>
-                </View>
-              </View>
-            ) : null}
-          </Card>
-        );
-      })}
+      {shown.length ? (
+        <StripList label="Projects">
+          {shown.map((p) => {
+            const expanded = open === p.slug;
+            return (
+              <Strip key={p.slug} tone={stripTone(p.tone)}>
+                <Pressable role="button" aria-expanded={expanded} onPress={() => setOpen(expanded ? null : p.slug)} className="min-h-11 flex-row items-center gap-3">
+                  <View className="flex-1">
+                    <Text variant="name">
+                      {p.name}
+                    </Text>
+                    <Text variant="muted">{p.chain}</Text>
+                  </View>
+                  <Text>{p.status}</Text>
+                </Pressable>
+                {expanded ? (
+                  <View className="gap-1">
+                    <Fact name="Last backup" value={p.backup} />
+                    <Fact name="Env drift" value={p.drift} />
+                  </View>
+                ) : null}
+              </Strip>
+            );
+          })}
+        </StripList>
+      ) : null}
     </Screen>
+  );
+}
+
+function Fact({ name, value }: { name: string; value: string }) {
+  return (
+    <View className="flex-row justify-between gap-3">
+      <Text variant="muted">{name}</Text>
+      <Text className="flex-1 text-right">{value}</Text>
+    </View>
   );
 }
