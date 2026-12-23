@@ -18,16 +18,18 @@ function within<T>(ms: number, work: Promise<T>) {
 }
 
 async function check(): Promise<{ name: string; detail: string; state: State; note?: string }[]> {
-  const started = Date.now();
+  let ms = 0;
   let db: State = "OPERATIONAL";
   let stuck = 0;
   try {
+    // Neon sleeps when nobody uses it. This wakes it; only the next answer says how fast it is.
     await within(5000, prisma.$queryRaw`select 1`);
+    const started = Date.now();
     stuck = await within(5000, prisma.backupRun.count({ where: { status: "RUNNING", startedAt: { lt: new Date(started - STUCK_MS) } } }));
+    ms = Date.now() - started;
   } catch {
     db = "DOWN";
   }
-  const ms = Date.now() - started;
   return [
     { name: "Web app and API", detail: "Sign-in, the vault, the CLI, the phone app and MCP", state: "OPERATIONAL" },
     { name: "Database", detail: "Projects, the encrypted vault and the audit log", state: db === "DOWN" ? "DOWN" : ms > 2000 ? "DEGRADED" : "OPERATIONAL", note: db === "DOWN" ? "Not answering" : ms > 2000 ? "Slow to answer" : undefined },
