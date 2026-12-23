@@ -12,8 +12,7 @@ import { cancelPendingRecoveries, lockOutOldAccess, redeemRecoveryCode } from ".
 
 export function getTrustedOrigins(): string[] {
   const candidates = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
+    ...(process.env.NODE_ENV === "production" ? [] : ["http://localhost:3000", "http://127.0.0.1:3000"]),
     process.env.BETTER_AUTH_URL,
     process.env.NEXT_PUBLIC_APP_URL,
     process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
@@ -85,7 +84,7 @@ export const auth = betterAuth({
       : process.env.VERCEL_URL
         ? `https://${process.env.VERCEL_URL}`
         : "http://localhost:3000"),
-  secret: process.env.BETTER_AUTH_SECRET || "dev-tower-local-secret-change-in-production",
+  secret: process.env.BETTER_AUTH_SECRET,
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
@@ -111,6 +110,8 @@ export const auth = betterAuth({
   ],
   rateLimit: {
     enabled: true,
+    // Shared by every server: on Vercel each one has its own short-lived memory.
+    storage: "database",
     customRules: {
       "/email-otp/send-verification-otp": { window: 60, max: 3 },
       "/sign-in/email-otp": { window: 60, max: 5 },

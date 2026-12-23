@@ -101,6 +101,17 @@ model Verification {
   @@map("verification")
 }
 
+/// Better Auth's sign-in limits: one row per address and path.
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  /// Milliseconds since 1970.
+  lastRequest BigInt
+
+  @@map("rateLimit")
+}
+
 model TwoFactor {
   id                      String    @id
   secret                  String
