@@ -57,12 +57,14 @@ values in `tokens.ts` for the phone. The theme follows the system unless
 
 ## Type
 
-Geist for everything. Geist Mono only for what people copy or compare: commands,
+Geist for everything in the app. The public site sets its headlines in Archivo, bold
+and slightly narrow (88% width). Geist Mono only for what people copy or compare: commands,
 env keys, hosts, hashes.
 
 | Size / line | Weight | Use |
 |---|---|---|
-| 56 / 60 | 600 | The public site's headline |
+| 44 to 92 | 700, Archivo | The home page's headline |
+| 34 to 68 | 700, Archivo | Other headlines on the public site |
 | 32 / 40 (22 / 28 on a phone) | 600 | Page title |
 | 22 / 28 | 600 | Dialog titles, key figures |
 | 16 / 24 | 600 | Strip names, panel titles |

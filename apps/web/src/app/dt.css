@@ -283,20 +283,24 @@ button.ui-cmdk-item { width: 100%; border: 0; background: transparent; font-fami
 }
 
 /* ---------- Public site ---------- */
-.s-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; width: 100%; }
+.s-site { min-height: 100vh; display: flex; flex-direction: column; position: relative; }
+.s-wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; width: 100%; }
 .s-nav { display: flex; align-items: center; gap: 8px 24px; min-height: 72px; flex-wrap: wrap; }
 .s-nav nav { display: flex; gap: 24px; margin-right: auto; }
-.s-nav a:not(.dt-btn) { color: var(--ink-muted); text-decoration: none; font-size: 14px; }
+.s-nav a:not(.dt-btn) { color: var(--ink-muted); text-decoration: none; font-size: 15px; }
 .s-nav a:not(.dt-btn):hover, .s-nav a[aria-current="page"] { color: var(--ink); }
-.s-nav a.s-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 600; font-size: 16px; }
-.s-footer { padding: 32px 0 40px; }
-.s-footer .s-wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; }
-.s-footer a { color: var(--ink-muted); text-decoration: none; font-size: 14px; }
+.s-nav a.s-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font: 700 18px/1 var(--font-display); font-stretch: 112%; }
+.s-footer { background: var(--surface-sunken); padding: 64px 0 72px; }
+.s-footer .s-wrap { display: flex; flex-wrap: wrap; gap: 40px 96px; }
+.s-footer .s-brand { margin-right: auto; font: 700 40px/1 var(--font-display); font-stretch: 88%; letter-spacing: -0.02em; }
+.s-footer nav { display: flex; flex-direction: column; gap: 12px; }
+.s-footer a { color: var(--ink-muted); text-decoration: none; font-size: 15px; }
+.s-footer a.s-brand { color: var(--ink); }
 .s-footer a:hover { color: var(--ink); }
 
 /* Sections are set apart by space alone. */
 .s-page { display: flex; flex-direction: column; gap: 104px; padding-top: 72px; padding-bottom: 104px; }
-.s-h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.08; font-weight: 600; letter-spacing: -0.03em; margin: 0; max-width: 18em; text-wrap: balance; }
+.s-h1 { font-family: var(--font-display); font-stretch: 88%; font-size: clamp(38px, 5.2vw, 68px); line-height: 1.02; font-weight: 700; letter-spacing: -0.025em; margin: 0; max-width: 15em; text-wrap: balance; }
 .s-text { font-size: 16px; line-height: 26px; margin: 0; max-width: 68ch; text-wrap: pretty; }
 /* A question or a topic on the left, what there is to say about it on the right. */
 .s-topics { display: flex; flex-direction: column; gap: 40px; margin: 0; }
@@ -308,10 +312,6 @@ button.ui-cmdk-item { width: 100%; border: 0; background: transparent; font-fami
 .s-topic :is(ul, ol) { margin: 0; padding-left: 20px; max-width: 68ch; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 26px; }
 .s-topic ul { list-style: disc; } .s-topic ol { list-style: decimal; }
 .s-topic li::marker { color: var(--ink-muted); }
-
-/* The home page's board is the real Command Center; inert, so nothing in it takes focus. */
-.s-board { background: var(--surface-sunken); padding: 32px; overflow: hidden; pointer-events: none; user-select: none; }
-.s-board .ui-content { padding: 0; }
 
 /* Docs: nav beside a 760px article. */
 .s-docs { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 56px; padding-top: 40px; padding-bottom: 104px; align-items: start; }
@@ -330,11 +330,11 @@ button.ui-cmdk-item { width: 100%; border: 0; background: transparent; font-fami
   .s-page { gap: 64px; padding-top: 40px; padding-bottom: 64px; }
   .s-topics { gap: 32px; }
   .s-topic, .s-defs > div { grid-template-columns: minmax(0, 1fr); }
-  .s-board { margin-inline: -24px; padding: 24px; max-height: 560px; }
   .s-docs { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 24px; padding-bottom: 64px; }
   .s-docs-nav { position: static; flex-direction: row; flex-wrap: wrap; }
 }
 @media (max-width: 640px) {
+  .s-footer .s-brand { flex-basis: 100%; }
   .s-nav { padding-block: 12px; }
   .s-nav nav { order: 1; flex-basis: 100%; }
   .s-nav a.s-brand { margin-right: auto; }

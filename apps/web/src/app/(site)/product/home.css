@@ -1,0 +1,137 @@
+/* The home page. Its scene is a night airport in both themes; what's below it follows the theme. */
+.h-hero, .h-landing, .s-site:has(.h-hero) > header {
+  /* The dark values, written out: the build settles light-dark() at the root, so color-scheme alone can't switch them here. */
+  color-scheme: dark; --bg: #17282d; --surface: #20353b; --surface-raised: #2a4249; --line-control: #789097; --ink: #edf3f2; --ink-muted: #b9c8c8;
+  --ok: #8ed6a3; --warn: #f0cd6a; --danger: #ff9d8f; --accent: #ffd58a; --on-accent: #231503; --focus-ring: #ffd58a; color: var(--ink);
+}
+.s-site:has(.h-hero) > header { position: absolute; inset: 0 0 auto; z-index: 2; }
+
+/* The horizon is measured from the bottom, so the sky stretches and the airport doesn't. */
+.h-hero { --ground: 236px; position: relative; min-height: 900px; box-sizing: border-box; padding-top: 128px; overflow: hidden; background: url("./scene/stars.svg") top center / 1440px 400px repeat-x, linear-gradient(#0b1b24 0, #17333f calc((100% - var(--ground)) * .5), #35606a calc((100% - var(--ground)) * .76), #d79a68 calc((100% - var(--ground)) * .94), #ffd08a calc(100% - var(--ground))); }
+.h-hero > .s-wrap { position: relative; z-index: 1; }
+.h-title { font-family: var(--font-display); font-stretch: 88%; font-weight: 700; font-size: clamp(44px, 6.3vw, 92px); line-height: 1; letter-spacing: -0.025em; margin: 0; max-width: 7.8em; text-wrap: balance; }
+.h-intro { font-size: 20px; line-height: 30px; margin: 24px 0 32px; max-width: 30em; text-wrap: pretty; }
+.h-btn { height: 52px; padding: 0 24px; font-size: 16px; font-weight: 600; }
+.h-btn.dt-btn-primary, .h-btn.dt-btn-primary:hover { background: #ffd58a; border-color: #ffd58a; color: #231503; }
+.h-hero .h-btn:not(.dt-btn-primary) { background: rgb(12 26 32 / .8); }
+
+.h-ground { position: absolute; inset: auto 0 0; height: var(--ground); background: url("./scene/runway.svg") calc(50% - 110px) 0 / 950px 236px no-repeat, linear-gradient(#16282d, var(--bg)); }
+.h-ground::before { content: ""; position: absolute; inset: -120px 0 auto; height: 120px; background: url("./scene/hills.svg") center / 1440px 120px repeat-x; }
+
+.h-scene { position: absolute; right: max(24px, calc(50% - 660px)); bottom: 0; width: 640px; height: 806px; }
+.h-tower { position: absolute; right: 0; bottom: 116px; width: 460px; height: 690px; background: url("./scene/tower.svg") center / contain no-repeat; }
+.h-scene ul { list-style: none; margin: 0; padding: 0; }
+
+.h-plane { position: absolute; left: var(--x); top: var(--y); display: flex; align-items: flex-start; }
+.h-plane-body { flex: none; width: calc(60px * var(--size)); height: calc(60px * var(--size)); background: radial-gradient(closest-side, rgb(255 223 158 / .8), rgb(255 223 158 / 0)); }
+.h-tag { margin-top: -6px; padding: 5px 10px; border-radius: var(--radius-sm); background: rgb(11 27 36 / .88); font-size: 14px; line-height: 20px; white-space: nowrap; }
+.h-tag b { display: block; font-size: 15px; }
+.h-plane.is-danger .h-plane-body { background: radial-gradient(closest-side, rgb(255 125 107 / .95), rgb(255 106 85 / 0)); }
+.h-plane.is-danger b { color: var(--danger); } .h-plane.is-warn b { color: var(--warn); } .h-plane.is-ok b { color: var(--ok); }
+
+.h-lights { position: absolute; inset: 0; background: url("./scene/lights.svg") calc(50% - 110px) 0 / 950px 236px no-repeat; }
+.h-scene { isolation: isolate; }
+.h-beacon, .h-beam { position: absolute; left: 50%; top: 4.06%; }
+.h-beacon { width: 44px; height: 44px; margin: -22px; background: radial-gradient(closest-side, #fff, rgb(255 141 124 / .85) 25%, rgb(255 106 85 / 0)); }
+.h-beam { z-index: -1; width: 1000px; height: 170px; margin-top: -85px; clip-path: polygon(0 48%, 100% 0, 100% 100%, 0 52%); background: linear-gradient(90deg, rgb(255 223 158 / .36), rgb(255 223 158 / .13) 40%, rgb(255 223 158 / 0) 82%); transform-origin: 0 50%; transform: rotate(-5deg) rotateY(60deg); }
+.h-pause { position: absolute; z-index: 1; right: 24px; bottom: 20px; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px; border-radius: var(--radius-sm); background: rgb(12 26 32 / .8); font-size: 14px; color: var(--ink-muted); cursor: pointer; }
+.h-pause input { accent-color: #ffd58a; width: 16px; height: 16px; margin: 0; }
+.h-sweep, .h-blip { transform-box: view-box; transform-origin: 50% 50%; }
+
+/* Opening the page: the runway lights come on from the near end, the planes come into
+   view, and the leak is noticed last. After that the beacon turns and the planes drift. */
+@media (prefers-reduced-motion: no-preference) {
+  .h-lights { animation: h-lights 1600ms cubic-bezier(.3, .1, .5, 1) 250ms backwards; }
+  .h-scene .h-plane { --drift: 14px, -7px; animation: h-fly 2200ms cubic-bezier(.16, .8, .3, 1) backwards, h-drift 9s ease-in-out 2200ms infinite alternate; }
+  .h-scene .h-plane:nth-child(2) { --drift: -16px, 6px; animation-duration: 2600ms, 11s; }
+  .h-scene .h-plane:nth-child(3) { --drift: 20px, -9px; animation-duration: 1900ms, 13s; }
+  .h-scene .h-plane:nth-child(4) { --drift: 12px, 5px; animation-duration: 2900ms, 10s; }
+  .h-scene .is-danger .h-tag { animation: h-notice 260ms ease-out 2300ms backwards; }
+  .h-scene .is-danger .h-plane-body, .h-beacon { animation: h-pulse 2400ms ease-in-out 2300ms infinite; }
+  .h-beam { animation: h-turn 14s linear infinite, h-beam 7s linear infinite; }
+  .h-sweep { animation: h-sweep 7200ms linear infinite; }
+  .h-blip { animation: h-blip 7200ms linear infinite; }
+}
+.s-site:has(.h-pause :checked) :is(.h-hero, .h-radar) * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .h-pause { display: none; } }
+@keyframes h-lights { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
+@keyframes h-fly { from { transform: translate(-190px, 44px) scale(.7); opacity: 0; } }
+@keyframes h-drift { to { translate: var(--drift); } }
+@keyframes h-notice { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes h-pulse { 50% { filter: brightness(1.35); } 0%, 100% { filter: brightness(.85); } }
+@keyframes h-turn { from { transform: rotate(-5deg) rotateY(60deg); } to { transform: rotate(-5deg) rotateY(420deg); } }
+/* Dimmest when it points at you or away, twice a turn. */
+@keyframes h-beam { 0%, 100% { opacity: .4; } 16.7% { opacity: 0; } 41.7%, 91.7% { opacity: .7; } 66.7% { opacity: 1; } }
+@keyframes h-sweep { to { transform: rotate(360deg); } }
+/* A blip lights up as the sweep passes and fades until the next turn. */
+@keyframes h-blip { 0% { opacity: 1; } 100% { opacity: .45; } }
+
+/* Scrolling: strips leave the line, the shared database is found, the backup lands.
+   Browsers without scroll timelines show each one finished. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .h-sections .strip[class*=" is-"] { animation: h-slide-out linear both; animation-timeline: view(); animation-range: entry 100% cover 38%; }
+    .h-shared { stroke-dasharray: 1; animation: h-draw linear both; animation-timeline: view(); animation-range: cover 25% cover 48%; }
+    .h-landing-scene { view-timeline: --landing; }
+    .h-landing .h-plane-body { animation: h-land linear both; animation-timeline: --landing; animation-range: entry 0% cover 36%; }
+    .h-landing .h-tag { animation: h-notice linear both; animation-timeline: --landing; animation-range: cover 34% cover 39%; }
+  }
+}
+@keyframes h-slide-out { from { transform: none; background: var(--surface); color: var(--ink); } }
+@keyframes h-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes h-land { from { transform: var(--from, translate(32vw, -230px) scale(.25)); } }
+
+.s-h2 { font-family: var(--font-display); font-stretch: 88%; font-weight: 700; font-size: clamp(34px, 4.2vw, 56px); line-height: 1.04; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+.s-h3 { font-family: var(--font-display); font-stretch: 92%; font-weight: 700; font-size: 24px; line-height: 30px; letter-spacing: -0.01em; }
+.h-text { font-size: 18px; line-height: 29px; margin: 18px 0 0; max-width: 34em; color: var(--ink-muted); text-wrap: pretty; }
+.h-text a { color: var(--ink); }
+.h-sections { display: flex; flex-direction: column; gap: 136px; padding-block: 128px; }
+.h-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 48px 80px; align-items: center; }
+.h-split.is-flipped { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.h-radar { display: block; width: 100%; max-width: 480px; margin-inline: auto; font-family: var(--font-sans); }
+.h-steps { margin: 20px 0 0; padding-left: 24px; list-style: decimal; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 26px; max-width: 36em; }
+.h-steps li { padding-left: 6px; }
+.h-term { margin: 0; padding: 28px; font-size: 14px; line-height: 24px; }
+.h-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 56px; margin: 0; }
+.h-three dd { margin: 10px 0 0; font-size: 16px; line-height: 26px; }
+
+/* The second look at the runway: a backup coming down on it. */
+.h-landing { background: linear-gradient(#0b1b24, #1d3f4a); padding-top: 112px; overflow: clip; }
+.h-landing .s-h2 { max-width: 11em; }
+.h-landing-scene { position: relative; height: 420px; }
+.h-runway::before { content: ""; position: absolute; inset: -119px 0 auto; height: 120px; background: url("./scene/hills.svg") calc(50% + 500px) 0 / 1440px 120px repeat-x; filter: brightness(.62); }
+.h-runway { position: absolute; inset: auto 0 0; height: 236px; background: url("./scene/lights.svg") center 0 / 950px 236px no-repeat, url("./scene/runway.svg") center 0 / 950px 236px no-repeat, linear-gradient(#16282d, #102024); }
+.h-landing .h-plane { left: calc(50% - 98px); top: 68px; }
+.h-landing .h-tag { margin-top: 28px; }
+
+@media (max-width: 1179px) {
+  .h-hero { padding-bottom: 560px; min-height: 0; }
+  .h-title { font-size: clamp(44px, 8.6vw, 84px); }
+  .h-ground { --ground: 170px; background-position: calc(50% - 160px) 0, 0 0; }
+  .h-lights { background-position: calc(50% - 160px) 0; }
+  .h-hero { --ground: 170px; }
+  .h-scene { right: calc(50% - 320px); height: 540px; }
+  .h-tower { bottom: 70px; width: 320px; height: 480px; }
+  .h-scene .h-plane { top: calc(var(--y) * .72 - 90px); }
+}
+@media (max-width: 899px) {
+  .h-sections { gap: 88px; padding-block: 80px; }
+  .h-split, .h-split.is-flipped, .h-three { grid-template-columns: minmax(0, 1fr); }
+  .h-split.is-flipped > .h-radar { order: 1; }
+  .h-text { font-size: 17px; line-height: 27px; }
+  .h-term { padding: 20px; font-size: 13px; line-height: 22px; }
+  .h-landing { padding-top: 80px; }
+}
+/* Phones: the tower and the two projects that matter. */
+@media (max-width: 699px) {
+  .h-hero { padding-top: 136px; padding-bottom: 470px; }
+  .h-intro { font-size: 18px; line-height: 28px; }
+  .h-scene { inset: auto 0 0; width: auto; height: 460px; }
+  .h-tower { right: -40px; width: 266px; height: 400px; }
+  .h-scene .h-plane { left: 16px; top: 60px; }
+  .h-scene .h-plane.is-ok { top: 190px; }
+  .h-scene .h-plane.is-warn, .h-scene .h-plane:last-child { display: none; }
+  .h-landing .h-plane { left: 50%; flex-direction: column; align-items: center; transform: translateX(-50%); top: 0; }
+  .h-landing .h-tag { margin-top: -30px; }
+  .h-landing .h-plane-body { --from: translate(36vw, -10px) scale(.25); }
+}
