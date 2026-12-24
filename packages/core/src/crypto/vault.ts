@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes, scryptSync } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes, scryptSync } from "node:crypto";
 
 const ALGORITHM = "aes-256-gcm";
 const KEY_LEN = 32;
@@ -6,7 +6,8 @@ const IV_LEN = 12;
 const SALT_LEN = 16;
 
 export interface EncryptedPayload {
-  v: 1;
+  /** How the value's key is made. 1: its own scrypt. 2: one scrypt per master key, then HKDF. */
+  v: 1 | 2;
   salt: string;
   iv: string;
   tag: string;
@@ -21,6 +22,18 @@ export function deriveVaultKey(masterKey: string, salt: Buffer): Buffer {
     throw new Error("VAULT_MASTER_KEY must be at least 16 characters long.");
   }
   return scryptSync(masterKey, salt, KEY_LEN);
+}
+
+const ROOT_SALT = Buffer.from("dev-tower vault root v2");
+let root: { masterKey: string; key: Buffer } | null = null;
+
+/**
+ * A value's own key, from its own salt. scrypt is slow on purpose, so it runs once per
+ * master key and process; HKDF then makes each value's key from it almost for free.
+ */
+function deriveValueKey(masterKey: string, salt: Buffer): Buffer {
+  if (root?.masterKey !== masterKey) root = { masterKey, key: deriveVaultKey(masterKey, ROOT_SALT) };
+  return Buffer.from(hkdfSync("sha256", root.key, salt, "dev-tower vault value v2", KEY_LEN));
 }
 
 /**
@@ -58,7 +71,7 @@ export function decryptSecret(serialized: string, masterKey: string): string {
   }
 
   // An empty value encrypts to an empty ciphertext; the tag still authenticates it.
-  if (payload.v !== 1 || !payload.salt || !payload.iv || !payload.tag || typeof payload.ciphertext !== "string") {
+  if ((payload.v !== 1 && payload.v !== 2) || !payload.salt || !payload.iv || !payload.tag || typeof payload.ciphertext !== "string") {
     throw new Error("Unsupported or incomplete encrypted payload.");
   }
 
@@ -66,7 +79,7 @@ export function decryptSecret(serialized: string, masterKey: string): string {
   const iv = Buffer.from(payload.iv, "base64url");
   const tag = Buffer.from(payload.tag, "base64url");
   const ciphertext = Buffer.from(payload.ciphertext, "base64url");
-  const key = deriveVaultKey(masterKey, salt);
+  const key = payload.v === 2 ? deriveValueKey(masterKey, salt) : deriveVaultKey(masterKey, salt);
 
   const decipher = createDecipheriv(ALGORITHM, key, iv);
   decipher.setAuthTag(tag);

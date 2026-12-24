@@ -30,6 +30,18 @@ describe("AES-256-GCM Vault Crypto", () => {
     expect(decryptSecret(enc, masterKey)).toBe("");
   });
 
+  // Fixed samples, made outside this package. If one stops opening, values already stored are lost.
+  it.each([
+    [1, '{"v":1,"salt":"BwcHBwcHBwcHBwcHBwcHBw","iv":"CQkJCQkJCQkJCQkJ","tag":"bQzmAY0Z_lt3wnQAJBsX4Q","ciphertext":"40NuxvgkOFdlmnjUZjuiptrvcF2X"}'],
+    [2, '{"v":2,"salt":"BwcHBwcHBwcHBwcHBwcHBw","iv":"CQkJCQkJCQkJCQkJ","tag":"btpFeTN06rg3TVuwDh7SFQ","ciphertext":"-q8Z2ylrXVKQLJ7k6anUzWz3FPDT"}'],
+  ])("opens a value stored in format %i, and only with the right key", (_, stored) => {
+    expect(decryptSecret(stored, masterKey)).toBe("saved-value-for-tests");
+    expect(() => decryptSecret(stored, "wrong-master-key-123456")).toThrow();
+    // The wrong key before it must not stick.
+    expect(decryptSecret(stored, masterKey)).toBe("saved-value-for-tests");
+    expect(() => decryptSecret(stored.replace(/"v":\d/, '"v":3'), masterKey)).toThrow("Unsupported");
+  });
+
   it("computes deterministic sha256 hashes", () => {
     expect(sha256Hex("hello")).toBe(sha256Hex("hello"));
     expect(sha256Hex("hello")).not.toBe(sha256Hex("world"));
