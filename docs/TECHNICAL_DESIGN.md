@@ -38,8 +38,9 @@ sequenceDiagram
   API-->>Web: Value, hidden again after 30 seconds
 ```
 
-Each value has its own salt and IV. The key is derived with scrypt from `VAULT_MASTER_KEY`, which is never in the
-database. A SHA-256 hash is stored next to each value so environments can be compared without decrypting.
+Each value has its own salt, IV and key. scrypt turns `VAULT_MASTER_KEY`, which is never in the database, into a root
+key once per server; HKDF makes each value's key from that and its salt. Values stored before this (format 1) ran scrypt
+for each one. They still open, and the next scan moves them. A SHA-256 hash is stored next to each value so environments can be compared without decrypting.
 
 ## Backup and restore drill
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decryptSecret, encryptSecret, sha256Hex } from "../src/crypto/vault.js";
+import { decryptSecret, encryptSecret, isSlowFormat, sha256Hex } from "../src/crypto/vault.js";
 
 describe("AES-256-GCM Vault Crypto", () => {
   const masterKey = "super-strong-master-key-32-bytes!";
@@ -30,11 +30,20 @@ describe("AES-256-GCM Vault Crypto", () => {
     expect(decryptSecret(enc, masterKey)).toBe("");
   });
 
+  it("opens hundreds of values without making anyone wait", () => {
+    const stored = Array.from({ length: 200 }, (_, i) => encryptSecret(`value-${i}`, masterKey));
+    const started = performance.now();
+    expect(stored.map((s) => decryptSecret(s, masterKey))[199]).toBe("value-199");
+    expect(performance.now() - started).toBeLessThan(1000);
+    expect(stored.some(isSlowFormat)).toBe(false);
+  });
+
   // Fixed samples, made outside this package. If one stops opening, values already stored are lost.
   it.each([
     [1, '{"v":1,"salt":"BwcHBwcHBwcHBwcHBwcHBw","iv":"CQkJCQkJCQkJCQkJ","tag":"bQzmAY0Z_lt3wnQAJBsX4Q","ciphertext":"40NuxvgkOFdlmnjUZjuiptrvcF2X"}'],
     [2, '{"v":2,"salt":"BwcHBwcHBwcHBwcHBwcHBw","iv":"CQkJCQkJCQkJCQkJ","tag":"btpFeTN06rg3TVuwDh7SFQ","ciphertext":"-q8Z2ylrXVKQLJ7k6anUzWz3FPDT"}'],
-  ])("opens a value stored in format %i, and only with the right key", (_, stored) => {
+  ])("opens a value stored in format %i, and only with the right key", (v, stored) => {
+    expect(isSlowFormat(stored)).toBe(v === 1);
     expect(decryptSecret(stored, masterKey)).toBe("saved-value-for-tests");
     expect(() => decryptSecret(stored, "wrong-master-key-123456")).toThrow();
     // The wrong key before it must not stick.

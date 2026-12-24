@@ -1,4 +1,5 @@
-import { encryptSecret, redactEnvValue, sha256Hex } from "@dev-tower/core";
+import { encryptSecret, isSlowFormat, redactEnvValue, sha256Hex } from "@dev-tower/core";
+import type { Prisma } from "@prisma/client";
 import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/db";
@@ -197,53 +198,59 @@ export async function POST(request: Request) {
     }
 
     if (masterKey && body.envEntries.length > 0) {
-      const envCache = new Map<string, string>();
-      for (const entry of body.envEntries) {
-        let envId = envCache.get(entry.environment);
-        if (!envId) {
-          const env = await prisma.environment.upsert({
-            where: { projectId_name: { projectId: project.id, name: entry.environment } },
-            create: { projectId: project.id, name: entry.environment },
-            update: {},
-          });
-          envId = env.id;
-          envCache.set(entry.environment, envId);
-        }
-
-        const where = { environmentId_key: { environmentId: envId, key: entry.key } };
-        const valueHash = sha256Hex(entry.value);
-        const before = await prisma.encryptedSecret.findUnique({ where, select: { valueHash: true } });
-        if (before?.valueHash === valueHash) continue;
-
-        await prisma.encryptedSecret.upsert({
-          where,
-          create: {
-            environmentId: envId,
-            key: entry.key,
-            encryptedVal: encryptSecret(entry.value, masterKey),
-            valueHash,
-            redactedView: redactEnvValue(entry.key, entry.value),
-          },
-          update: {
-            encryptedVal: encryptSecret(entry.value, masterKey),
-            valueHash,
-            redactedView: redactEnvValue(entry.key, entry.value),
-          },
+      const envIds = new Map<string, string>();
+      for (const name of new Set(body.envEntries.map((e) => e.environment))) {
+        const env = await prisma.environment.upsert({
+          where: { projectId_name: { projectId: project.id, name } },
+          create: { projectId: project.id, name },
+          update: {},
         });
+        envIds.set(name, env.id);
+      }
+      const stored = await prisma.encryptedSecret.findMany({
+        where: { environmentId: { in: [...envIds.values()] } },
+        select: { id: true, environmentId: true, key: true, valueHash: true, encryptedVal: true },
+      });
+      const at = (environmentId: string, key: string) => `${environmentId} ${key}`;
+      const before = new Map(stored.map((s) => [at(s.environmentId, s.key), s]));
+      // A key listed twice in one file counts once, with its last value.
+      const entries = new Map(body.envEntries.map((e) => [at(envIds.get(e.environment)!, e.key), e]));
 
-        // History: who changed which key, with fingerprints only.
-        await prisma.projectEvent.create({
-          data: {
-            projectId: project.id,
-            actor,
-            via,
-            kind: "ENV",
-            what: `${before ? "Changed" : "Added"} ${entry.key}`,
-            environment: entry.environment,
-            fingerprint: before ? `${fingerprint(before.valueHash)} → ${fingerprint(valueHash)}` : `new · ${fingerprint(valueHash)}`,
-          },
+      const added: Prisma.EncryptedSecretCreateManyInput[] = [];
+      const updated: { id: string; encryptedVal: string; valueHash: string; redactedView: string }[] = [];
+      // History: who changed which key, with fingerprints only.
+      const history: Prisma.ProjectEventCreateManyInput[] = [];
+      for (const [where, entry] of entries) {
+        const old = before.get(where);
+        const valueHash = sha256Hex(entry.value);
+        const changed = old?.valueHash !== valueHash;
+        // The same value is stored again only to move it to the format that opens fast.
+        if (!changed && !isSlowFormat(old!.encryptedVal)) continue;
+        const data = { encryptedVal: encryptSecret(entry.value, masterKey), valueHash, redactedView: redactEnvValue(entry.key, entry.value) };
+        if (old) updated.push({ id: old.id, ...data });
+        else added.push({ environmentId: envIds.get(entry.environment)!, key: entry.key, ...data });
+        if (!changed) continue;
+        history.push({
+          projectId: project.id,
+          actor,
+          via,
+          kind: "ENV",
+          what: `${old ? "Changed" : "Added"} ${entry.key}`,
+          environment: entry.environment,
+          fingerprint: old ? `${fingerprint(old.valueHash)} → ${fingerprint(valueHash)}` : `new · ${fingerprint(valueHash)}`,
         });
       }
+      // All or nothing: a value is never saved without its line in History.
+      await prisma.$transaction([
+        // One statement however many values changed: Prisma would send one each, and a transaction has 5 seconds.
+        prisma.$executeRaw`
+          update dt_encrypted_secret s
+          set "encryptedVal" = v."encryptedVal", "valueHash" = v."valueHash", "redactedView" = v."redactedView", "updatedAt" = ${new Date()}
+          from jsonb_to_recordset(${JSON.stringify(updated)}::jsonb) as v(id text, "encryptedVal" text, "valueHash" text, "redactedView" text)
+          where s.id = v.id`,
+        prisma.encryptedSecret.createMany({ data: added }),
+        prisma.projectEvent.createMany({ data: history }),
+      ]);
     }
 
     // A scan can open a leak or a shared host: tell paired phones once the response is sent.

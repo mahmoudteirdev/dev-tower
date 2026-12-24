@@ -42,14 +42,14 @@ function deriveValueKey(masterKey: string, salt: Buffer): Buffer {
 export function encryptSecret(plaintext: string, masterKey: string): string {
   const salt = randomBytes(SALT_LEN);
   const iv = randomBytes(IV_LEN);
-  const key = deriveVaultKey(masterKey, salt);
+  const key = deriveValueKey(masterKey, salt);
 
   const cipher = createCipheriv(ALGORITHM, key, iv);
   const encrypted = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
   const tag = cipher.getAuthTag();
 
   const payload: EncryptedPayload = {
-    v: 1,
+    v: 2,
     salt: salt.toString("base64url"),
     iv: iv.toString("base64url"),
     tag: tag.toString("base64url"),
@@ -58,6 +58,9 @@ export function encryptSecret(plaintext: string, masterKey: string): string {
 
   return JSON.stringify(payload);
 }
+
+/** Stored in format 1, which is slow to open. Saving the value again moves it to format 2. */
+export const isSlowFormat = (serialized: string) => serialized.startsWith('{"v":1,');
 
 /**
  * Decrypts an AES-256-GCM encrypted payload produced by encryptSecret.

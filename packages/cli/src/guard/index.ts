@@ -44,11 +44,17 @@ const tryGit = (args: string[], cwd?: string) => {
 
 type CachedRules = GuardRules & { api: string };
 const rulesFile = () => join(home(), "guard-rules.json");
+const age = (rules: CachedRules) => Date.now() - Date.parse(rules.syncedAt ?? "");
+const isStale = (rules: CachedRules) => !(age(rules) < STALE_MS);
+function daysSince(rules: CachedRules) {
+  const days = Math.floor(age(rules) / (24 * 3600_000));
+  return days >= 1 ? `${days} ${days === 1 ? "day" : "days"} ago` : "at an unknown time";
+}
 
 export async function loadRules(force = false): Promise<CachedRules | null> {
   const cached = readJson<CachedRules>(rulesFile());
   const creds = readCredentials();
-  const fresh = cached && cached.api === apiUrl() && Date.now() - Date.parse(cached.syncedAt ?? "") < STALE_MS;
+  const fresh = cached && cached.api === apiUrl() && !isStale(cached);
   if (!creds || (fresh && !force)) return cached && cached.api === apiUrl() ? cached : null;
   try {
     const res = await call<GuardRules>("/api/cli/guard/rules", { timeoutMs: force ? 15_000 : 2_000 });
@@ -130,6 +136,8 @@ function report(root: string, result: { files: string[]; findings: Finding[]; ru
   const open = result.findings.filter((f) => !isAllowed(f, allow));
   const skipped = result.findings.length - open.length;
   if (!result.rules) say(c.dim("dt guard: key formats only. Run dt login, then dt guard install, to also catch your real vault values."));
+  // The last sync didn't get through. The commit goes on, but "clean" must not hide it.
+  else if (isStale(result.rules)) warn(`dt guard: vault values last synced ${daysSince(result.rules)}, so newer ones aren't checked`, "run dt guard install to sync now");
   if (!open.length) {
     ok(`dt guard: clean`, `${result.files.length} ${result.files.length === 1 ? "file" : "files"} · ${ms} ms${skipped ? ` · ${skipped} allowed` : ""}`);
     return true;
