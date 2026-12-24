@@ -15,12 +15,16 @@ export default async function GraphPage({ searchParams }: { searchParams: Promis
     orderBy: { name: "asc" },
     include: { resourceLinks: { include: { resource: true } } },
   });
-  // Newest finished run per database, across projects.
-  const runs = await prisma.backupRun.findMany({
-    where: { job: { project: { workspaceId: workspace.id } }, status: { not: "RUNNING" } },
-    orderBy: { startedAt: "desc" },
-    include: { job: { select: { resource: { select: { host: true } } } }, drills: { where: { status: "PASSED" }, take: 1 } },
-  });
+  // Newest finished run per database host, across projects.
+  const runs = await prisma.$queryRaw<{ host: string; status: string; startedAt: Date; drilled: boolean }[]>`
+    SELECT DISTINCT ON (res."host") res."host", r."status", r."startedAt",
+      EXISTS (SELECT 1 FROM "dt_restore_drill" d WHERE d."runId" = r."id" AND d."status" = 'PASSED') AS "drilled"
+    FROM "dt_backup_run" r
+    JOIN "dt_backup_job" j ON j."id" = r."jobId"
+    JOIN "dt_project" p ON p."id" = j."projectId"
+    JOIN "dt_infra_resource" res ON res."id" = j."resourceId"
+    WHERE p."workspaceId" = ${workspace.id} AND r."status" <> 'RUNNING'
+    ORDER BY res."host", r."startedAt" DESC`;
 
   // Every data host with the projects, env keys and intent flags that point at it.
   const dbs = new Map<string, GraphDb & { intentFlags: boolean[] }>();
@@ -52,9 +56,9 @@ export default async function GraphPage({ searchParams }: { searchParams: Promis
     const multi = db.projects.length > 1;
     db.intentional = multi && db.intentFlags.every(Boolean);
     db.shared = multi && !db.intentional;
-    const run = runs.find((x) => x.job.resource.host === db.host);
+    const run = runs.find((x) => x.host === db.host);
     db.backup = run
-      ? `${formatWhen(run.startedAt, now)}, ${run.status === "FAILED" ? "failed" : run.drills.length ? "verified" : "not drilled"}`
+      ? `${formatWhen(run.startedAt, now)}, ${run.status === "FAILED" ? "failed" : run.drilled ? "verified" : "not drilled"}`
       : null;
   }
 

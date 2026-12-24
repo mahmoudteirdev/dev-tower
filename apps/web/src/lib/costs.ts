@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import prisma from "./db";
 import { providerName } from "./workspace";
 
@@ -27,8 +28,9 @@ export function formatMoney(cents: number, exact = false) {
   })}`;
 }
 
-export async function loadCosts(workspaceId: string, now = new Date()) {
-  const [items, workspace, projectCount] = await Promise.all([
+/** The page and the sidebar's alert count share one read. */
+const readCosts = cache((workspaceId: string) =>
+  Promise.all([
     prisma.costItem.findMany({
       where: { workspaceId },
       include: { project: { select: { name: true, slug: true } } },
@@ -36,7 +38,11 @@ export async function loadCosts(workspaceId: string, now = new Date()) {
     }),
     prisma.workspace.findUniqueOrThrow({ where: { id: workspaceId }, select: { costBudgetCents: true } }),
     prisma.project.count({ where: { workspaceId, archivedAt: null } }),
-  ]);
+  ]),
+);
+
+export async function loadCosts(workspaceId: string, now = new Date()) {
+  const [items, workspace, projectCount] = await readCosts(workspaceId);
 
   const current = monthStart(now);
   const inMonth = (month: Date) => items.filter((i) => i.since <= month && (!i.until || i.until > month));

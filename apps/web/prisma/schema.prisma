@@ -241,6 +241,7 @@ model ProjectResourceLink {
   createdAt         DateTime      @default(now())
 
   @@unique([projectId, resourceId, envKey])
+  @@index([resourceId])
   @@map("dt_project_resource_link")
 }
 
@@ -257,6 +258,8 @@ model BackupJob {
   runs       BackupRun[]
   createdAt  DateTime         @default(now())
 
+  @@index([projectId])
+  @@index([resourceId])
   @@map("dt_backup_job")
 }
 
@@ -279,6 +282,8 @@ model BackupSnapshot {
   restoreTestedAt DateTime?
   createdAt       DateTime   @default(now())
 
+  @@index([jobId])
+  @@index([runId])
   @@map("dt_backup_snapshot")
 }
 
@@ -523,6 +528,7 @@ model CostItem {
   createdAt    DateTime  @default(now())
 
   @@index([workspaceId])
+  @@index([projectId])
   @@map("dt_cost_item")
 }
 

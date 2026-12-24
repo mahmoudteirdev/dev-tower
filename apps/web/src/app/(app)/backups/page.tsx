@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import Link from "next/link";
 import { after } from "next/server";
 import { PageHeader } from "@/components/PageHeader";
@@ -18,27 +19,43 @@ const DOING: Record<string, string> = { dump: "Dumping", encrypt: "Encrypting", 
 export default async function BackupsPage() {
   const { workspace } = await requireWorkspace();
   const now = new Date();
-  const [runs, drills30, kit, tools, ws, uploads, dests] = await Promise.all([
+  const inThisWorkspace = { job: { project: { workspaceId: workspace.id } } };
+  const [runs, restorable, drills30, kit, tools, ws, uploads, dests] = await Promise.all([
     prisma.backupRun.findMany({
-      where: { job: { project: { workspaceId: workspace.id } } },
+      where: inThisWorkspace,
       orderBy: { startedAt: "desc" },
       take: LIST_CAP,
-      include: {
-        job: { include: { project: { select: { name: true } }, resource: { select: { name: true } } } },
-        snapshots: true,
-        drills: { where: { target: "scratch" }, orderBy: { startedAt: "desc" }, take: 1 },
+      select: {
+        id: true,
+        number: true,
+        status: true,
+        stage: true,
+        startedAt: true,
+        bytes: true,
+        plaintextSha256: true,
+        job: { select: { project: { select: { name: true } }, resource: { select: { name: true } } } },
+        snapshots: { select: { target: true, status: true, error: true } },
+        drills: { where: { target: "scratch" }, orderBy: { startedAt: "desc" }, take: 1, select: { status: true, startedAt: true } },
       },
     }),
-    prisma.restoreDrill.findMany({
-      where: { target: "scratch", run: { job: { project: { workspaceId: workspace.id } } }, startedAt: { gte: new Date(now.getTime() - 30 * DAY_MS) }, status: { not: "RUNNING" } },
+    // Which of them have table counts to drill against, without loading the counts.
+    prisma.backupRun.findMany({
+      where: { ...inThisWorkspace, tables: { not: Prisma.DbNull } },
       orderBy: { startedAt: "desc" },
+      take: LIST_CAP,
+      select: { id: true },
+    }),
+    prisma.restoreDrill.findMany({
+      where: { target: "scratch", run: inThisWorkspace, startedAt: { gte: new Date(now.getTime() - 30 * DAY_MS) }, status: { not: "RUNNING" } },
+      orderBy: { startedAt: "desc" },
+      select: { status: true, startedAt: true },
     }),
     prisma.recoveryKit.findUnique({ where: { userId: workspace.ownerId } }),
     pgToolsVersion(),
     loadWorkspace(workspace.id),
     prisma.backupSnapshot.groupBy({
       by: ["target"],
-      where: { status: "UPLOADED", job: { project: { workspaceId: workspace.id } } },
+      where: { status: "UPLOADED", ...inThisWorkspace },
       _count: true,
       _sum: { encryptedBytes: true },
     }),
@@ -49,6 +66,7 @@ export default async function BackupsPage() {
     .filter((d) => d.driver || runs.some((r) => r.snapshots.some((s) => s.target === d.target)))
     .map((d) => ({ target: d.target, label: d.label }));
 
+  const hasTables = new Set(restorable.map((r) => r.id));
   const rows: SnapshotRow[] = runs.map((r) => {
     const drill = r.drills[0];
     const integrity: Integrity =
@@ -80,7 +98,7 @@ export default async function BackupsPage() {
       failed: r.status === "FAILED" || drill?.status === "FAILED",
       running: r.status === "RUNNING" || drill?.status === "RUNNING",
       step: r.status === "RUNNING" ? (DOING[r.stage ?? ""] ?? "Connecting") : null,
-      drillable: uploaded.length > 0 && !!r.tables && drill?.status !== "RUNNING",
+      drillable: uploaded.length > 0 && hasTables.has(r.id) && drill?.status !== "RUNNING",
       source: dests.find((d) => d.target === (uploaded.find((s) => s.target === "local") ?? uploaded[0])?.target)?.label ?? null,
     };
   });

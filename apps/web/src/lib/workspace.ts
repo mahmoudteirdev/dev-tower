@@ -88,7 +88,20 @@ async function queryProjects(workspaceId: string) {
       backupJobs: {
         include: {
           resource: true,
-          runs: { where: { status: { not: "RUNNING" } }, orderBy: { startedAt: "desc" }, take: 10, include: { snapshots: true } },
+          // Prisma applies this take after reading every run, so read only small columns: never log or tables.
+          runs: {
+            where: { status: { not: "RUNNING" } },
+            orderBy: { startedAt: "desc" },
+            take: 10,
+            select: {
+              id: true,
+              status: true,
+              startedAt: true,
+              plaintextSha256: true,
+              bytes: true,
+              snapshots: { select: { target: true, status: true, createdAt: true } },
+            },
+          },
         },
       },
     },

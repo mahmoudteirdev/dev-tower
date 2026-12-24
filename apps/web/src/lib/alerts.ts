@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { loadCosts, formatMoney } from "./costs";
 import prisma from "./db";
 import { needsYou } from "@/components/project-status";
@@ -38,6 +39,16 @@ function dateOnly(d: Date) {
   return d.toISOString().slice(0, 10);
 }
 
+/** The person's own tokens and Recovery Kit. The Alerts page and the sidebar count share one read. */
+const readOwn = cache((userId: string) =>
+  Promise.all([
+    prisma.deviceToken.findMany({
+      where: { userId, revokedAt: null, expiresAt: { not: null, lte: new Date(Date.now() + 30 * DAY_MS) } },
+    }),
+    prisma.recoveryKit.findUnique({ where: { userId } }),
+  ]),
+);
+
 /**
  * Alerts about the workspace's projects and costs have keys starting `ws:<id>:`,
  * so syncing one workspace leaves the others' alone. Token and Recovery Kit
@@ -45,13 +56,10 @@ function dateOnly(d: Date) {
  */
 async function computeAlerts(userId: string, workspaceId: string, now: Date): Promise<Alert[]> {
   const w = `ws:${workspaceId}:`;
-  const [ws, costs, tokens, kit] = await Promise.all([
+  const [ws, costs, [tokens, kit]] = await Promise.all([
     loadWorkspace(workspaceId),
     loadCosts(workspaceId, now),
-    prisma.deviceToken.findMany({
-      where: { userId, revokedAt: null, expiresAt: { not: null, lte: new Date(now.getTime() + 30 * DAY_MS) } },
-    }),
-    prisma.recoveryKit.findUnique({ where: { userId } }),
+    readOwn(userId),
   ]);
   const alerts: Alert[] = [];
 
@@ -206,7 +214,12 @@ export async function syncAlerts(userId: string, workspaceId: string, now = new 
   // Opened by this sync (new, or back after being resolved): what a push is about.
   const fresh = current.filter((a) => !a.dueAt && (!before.has(a.key) || before.get(a.key)!.resolvedAt));
 
-  for (const a of current) {
+  // Only what's new, back, or worded differently: most syncs write nothing.
+  const changed = current.filter((a) => {
+    const r = before.get(a.key);
+    return !r || r.resolvedAt || r.severity !== a.severity || r.category !== a.category || r.title !== a.title || r.message !== a.why;
+  });
+  for (const a of changed) {
     const data = { severity: a.severity, category: a.category, title: a.title, message: a.why, resolvedAt: null };
     await prisma.alertEvent.upsert({
       where: { userId_key: { userId, key: a.key } },
@@ -219,7 +232,7 @@ export async function syncAlerts(userId: string, workspaceId: string, now = new 
     await prisma.alertEvent.updateMany({ where: { id: { in: gone.map((g) => g.id) } }, data: { resolvedAt: now, snoozedUntil: null } });
   }
 
-  const rows = new Map((await prisma.alertEvent.findMany({ where: here })).map((r) => [r.key, r]));
+  const rows = changed.length || gone.length ? new Map((await prisma.alertEvent.findMany({ where: here })).map((r) => [r.key, r])) : before;
   const snoozed = (a: Alert) => {
     const until = rows.get(a.key)?.snoozedUntil;
     return !!until && until > now && canSnooze(a);
