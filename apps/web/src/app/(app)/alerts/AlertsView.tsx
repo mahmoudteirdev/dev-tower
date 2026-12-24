@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { startTransition, useOptimistic, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { plural } from "@/components/project-issues";
 import { Alert, Button, Strip, StripList } from "@/components/ui";
@@ -49,11 +49,33 @@ function stripTone(a: AlertItem) {
   return a.tone === "warn" ? "warn" : undefined;
 }
 
-export function AlertsView({ initialTab, checked, upcoming, active, snoozed, resolved }: Props) {
+type Lists = Pick<Props, "upcoming" | "active" | "snoozed">;
+const URGENCY = ["danger", "warn", ""];
+
+/** The lists as they'll be once this snooze (or wake, with 0 days) is saved. */
+function afterSnooze(lists: Lists, { key, days }: { key: string; days: number }): Lists {
+  const found = [...lists.upcoming, ...lists.active, ...lists.snoozed].find((a) => a.key === key);
+  if (!found) return lists;
+  const without = <T extends AlertItem>(list: T[]) => list.filter((a) => a.key !== key);
+  const next = { upcoming: without(lists.upcoming), active: without(lists.active), snoozed: without(lists.snoozed) };
+  if (days) {
+    const until = new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 16).replace("T", " ");
+    next.snoozed = [...next.snoozed, { ...found, until }];
+  } else if (found.unit) {
+    next.upcoming = [...next.upcoming, found].sort((a, b) => Number(a.when) - Number(b.when));
+  } else {
+    next.active = [...next.active, found].sort((a, b) => URGENCY.indexOf(a.tone) - URGENCY.indexOf(b.tone));
+  }
+  return next;
+}
+
+export function AlertsView({ initialTab, checked, resolved, ...saved }: Props) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>(initialTab);
   const [menu, setMenu] = useState<string | null>(null);
   const [error, setError] = useState("");
+  // Moves the alert at once; it goes back if the server refuses.
+  const [{ upcoming, active, snoozed }, showSnooze] = useOptimistic<Lists, { key: string; days: number }>(saved, afterSnooze);
 
   const lists: Record<Exclude<Tab, "Rules">, AlertItem[]> = { Upcoming: upcoming, Active: active, Resolved: resolved };
   const items = tab === "Rules" ? [] : lists[tab];
@@ -65,16 +87,19 @@ export function AlertsView({ initialTab, checked, upcoming, active, snoozed, res
     window.history.replaceState(null, "", `/alerts?tab=${t.toLowerCase()}`);
   }
 
-  async function snooze(key: string, days: 0 | 1 | 7) {
+  function snooze(key: string, days: 0 | 1 | 7) {
     setError("");
     setMenu(null);
-    const res = await fetch("/api/alerts/snooze", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ key, days }),
+    startTransition(async () => {
+      showSnooze({ key, days });
+      const res = await fetch("/api/alerts/snooze", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ key, days }),
+      }).catch(() => null);
+      if (!res?.ok) return setError(((await res?.json().catch(() => ({}))) as { error?: string } | undefined)?.error ?? "Couldn't change the snooze.");
+      startTransition(() => router.refresh());
     });
-    if (!res.ok) return setError(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Couldn't change the snooze.");
-    router.refresh();
   }
 
   return (

@@ -37,13 +37,14 @@ export function McpView({
   scopes,
   tokens,
   audit,
-  server,
+  repo,
   origin,
 }: {
   scopes: { id: string; help: string }[];
   tokens: McpTokenRow[];
   audit: McpAuditRow[];
-  server: { command: string; args: string[] };
+  /** Where the repository is on this computer, when the server knows. */
+  repo: string | null;
   origin: string;
 }) {
   const router = useRouter();
@@ -60,7 +61,7 @@ export function McpView({
 
   const file = CLIENTS.find((c) => c.id === client)!.file;
   const config = `// ${file}\n${JSON.stringify(
-    { mcpServers: { "dev-tower": { ...server, env: { DT_MCP_TOKEN: "${DT_MCP_TOKEN}", DT_API_URL: origin } } } },
+    { mcpServers: { "dev-tower": { command: "node", args: [`${repo ?? "<path to dev-tower>"}/packages/mcp/src/index.ts`], env: { DT_MCP_TOKEN: "${DT_MCP_TOKEN}", DT_API_URL: origin } } } },
     null,
     2,
   )}`;
@@ -220,6 +221,11 @@ export function McpView({
               </Button>
               <span className="t-sm c-muted">The token is read from your environment, never pasted in.</span>
             </span>
+            {!repo && (
+              <p className="t-sm" style={{ margin: 0 }}>
+                Replace <code className="t-codesm">&lt;path to dev-tower&gt;</code> with the folder of your copy of the repository, after running <code className="t-codesm">pnpm install</code> in it.
+              </p>
+            )}
           </div>
         </section>
       </div>

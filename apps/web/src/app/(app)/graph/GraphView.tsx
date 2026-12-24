@@ -3,7 +3,7 @@
 import { X } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { Alert, Button, IconButton } from "@/components/ui";
 
@@ -32,11 +32,16 @@ export interface GraphDb {
 const FILTERS = ["All", "Issues only"] as const;
 
 /** One strip per project, wired project → hosting → databases → services; click a database to trace it. */
-export function GraphView({ rows, dbs, initial }: { rows: GraphRow[]; dbs: Record<string, GraphDb>; initial: string | null }) {
+export function GraphView({ rows, dbs: saved, initial }: { rows: GraphRow[]; dbs: Record<string, GraphDb>; initial: string | null }) {
   const router = useRouter();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const [sel, setSel] = useState<string | null>(initial);
-  const [busy, setBusy] = useState(false);
+  const [busy, startMark] = useTransition();
+  // Shows the choice at once; goes back to what's saved if the server refuses it.
+  const [dbs, showMark] = useOptimistic(saved, (now, m: { host: string; intentional: boolean }) => ({
+    ...now,
+    [m.host]: { ...now[m.host]!, shared: !m.intentional, intentional: m.intentional },
+  }));
   const [error, setError] = useState("");
   const drawerRef = useRef<HTMLElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -67,17 +72,18 @@ export function GraphView({ rows, dbs, initial }: { rows: GraphRow[]; dbs: Recor
     else document.querySelector<HTMLElement>(`button[data-host="${CSS.escape(host ?? "")}"]`)?.focus();
   }
 
-  async function mark(intentional: boolean) {
-    setBusy(true);
+  function mark(host: string, intentional: boolean) {
     setError("");
-    const res = await fetch("/api/graph/intentional", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ host: sel, intentional }),
+    startMark(async () => {
+      showMark({ host, intentional });
+      const res = await fetch("/api/graph/intentional", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ host, intentional }),
+      }).catch(() => null);
+      if (!res?.ok) return setError(((await res?.json().catch(() => ({}))) as { error?: string } | undefined)?.error ?? "Couldn't save that.");
+      startTransition(() => router.refresh());
     });
-    setBusy(false);
-    if (!res.ok) return setError(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Couldn't save that.");
-    router.refresh();
   }
 
   return (
@@ -213,10 +219,10 @@ export function GraphView({ rows, dbs, initial }: { rows: GraphRow[]; dbs: Recor
                     <Link className="dt-btn dt-btn-primary" href={`/projects/${db.projects.at(-1)!.slug}#env`}>
                       Give {db.projects.at(-1)!.name} its own
                     </Link>
-                    <Button loading={busy} loadingLabel="Saving…" onClick={() => mark(true)}>Mark intentional</Button>
+                    <Button loading={busy} loadingLabel="Saving…" onClick={() => mark(db.host, true)}>Mark intentional</Button>
                   </>
                 ) : (
-                  <Button loading={busy} loadingLabel="Saving…" onClick={() => mark(false)}>Mark as a problem again</Button>
+                  <Button loading={busy} loadingLabel="Saving…" onClick={() => mark(db.host, false)}>Mark as a problem again</Button>
                 )}
               </div>
             )}

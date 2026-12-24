@@ -10,21 +10,23 @@ export default async function GraphPage({ searchParams }: { searchParams: Promis
   const { workspace } = await requireWorkspace();
   const { host } = await searchParams;
   const now = new Date();
-  const projects = await prisma.project.findMany({
-    where: { workspaceId: workspace.id, archivedAt: null },
-    orderBy: { name: "asc" },
-    include: { resourceLinks: { include: { resource: true } } },
-  });
-  // Newest finished run per database host, across projects.
-  const runs = await prisma.$queryRaw<{ host: string; status: string; startedAt: Date; drilled: boolean }[]>`
-    SELECT DISTINCT ON (res."host") res."host", r."status", r."startedAt",
-      EXISTS (SELECT 1 FROM "dt_restore_drill" d WHERE d."runId" = r."id" AND d."status" = 'PASSED') AS "drilled"
-    FROM "dt_backup_run" r
-    JOIN "dt_backup_job" j ON j."id" = r."jobId"
-    JOIN "dt_project" p ON p."id" = j."projectId"
-    JOIN "dt_infra_resource" res ON res."id" = j."resourceId"
-    WHERE p."workspaceId" = ${workspace.id} AND r."status" <> 'RUNNING'
-    ORDER BY res."host", r."startedAt" DESC`;
+  const [projects, runs] = await Promise.all([
+    prisma.project.findMany({
+      where: { workspaceId: workspace.id, archivedAt: null },
+      orderBy: { name: "asc" },
+      include: { resourceLinks: { include: { resource: true } } },
+    }),
+    // Newest finished run per database host, across projects.
+    prisma.$queryRaw<{ host: string; status: string; startedAt: Date; drilled: boolean }[]>`
+      SELECT DISTINCT ON (res."host") res."host", r."status", r."startedAt",
+        EXISTS (SELECT 1 FROM "dt_restore_drill" d WHERE d."runId" = r."id" AND d."status" = 'PASSED') AS "drilled"
+      FROM "dt_backup_run" r
+      JOIN "dt_backup_job" j ON j."id" = r."jobId"
+      JOIN "dt_project" p ON p."id" = j."projectId"
+      JOIN "dt_infra_resource" res ON res."id" = j."resourceId"
+      WHERE p."workspaceId" = ${workspace.id} AND r."status" <> 'RUNNING'
+      ORDER BY res."host", r."startedAt" DESC`,
+  ]);
 
   // Every data host with the projects, env keys and intent flags that point at it.
   const dbs = new Map<string, GraphDb & { intentFlags: boolean[] }>();

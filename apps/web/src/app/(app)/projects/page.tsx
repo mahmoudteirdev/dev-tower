@@ -12,14 +12,16 @@ import { loadWorkspace, projectRow } from "@/lib/workspace";
 
 export default async function ProjectsPage() {
   const { workspace } = await requireWorkspace();
-  const ws = await loadWorkspace(workspace.id);
+  const [ws, archived] = await Promise.all([
+    loadWorkspace(workspace.id),
+    prisma.project.findMany({
+      where: { workspaceId: workspace.id, archivedAt: { not: null } },
+      orderBy: { archivedAt: "desc" },
+      select: { name: true, slug: true, archivedAt: true },
+    }),
+  ]);
   const viewer = !atLeast(workspace.role, "DEVELOPER");
   const scan = scanCommand(workspace);
-  const archived = await prisma.project.findMany({
-    where: { workspaceId: workspace.id, archivedAt: { not: null } },
-    orderBy: { archivedAt: "desc" },
-    select: { name: true, slug: true, archivedAt: true },
-  });
 
   return (
     <>

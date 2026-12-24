@@ -71,11 +71,8 @@ export default async function McpPage() {
   const live = tokenRows.length - expired;
 
   const origin = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  // The package isn't on npm yet, so in development the config runs it from this checkout.
-  const server =
-    process.env.NODE_ENV === "production"
-      ? { command: "npx", args: ["-y", "@dev-tower/mcp"] }
-      : { command: "node", args: [resolve(process.cwd(), "../../packages/mcp/src/index.ts").replaceAll("\\", "/")] };
+  // The package isn't on npm yet, so it runs from a copy of the repository. Only in development is that copy's path known.
+  const repo = process.env.NODE_ENV === "production" ? null : resolve(process.cwd(), "../..").replaceAll("\\", "/");
 
   return (
     <>
@@ -87,7 +84,7 @@ export default async function McpPage() {
         }
         subtitle="MCP lets Claude, Antigravity and Cursor see how your projects fit together. It never returns secret values."
       />
-      <McpView scopes={[...MCP_SCOPES]} tokens={tokenRows} audit={auditRows} server={server} origin={origin} />
+      <McpView scopes={[...MCP_SCOPES]} tokens={tokenRows} audit={auditRows} repo={repo} origin={origin} />
     </>
   );
 }

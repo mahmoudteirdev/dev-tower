@@ -1,12 +1,13 @@
 "use client";
 
+import { X } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, use, useRef, useState, type ReactNode } from "react";
-import { Button, WorkspaceSwitcher } from "@/components/ui";
+import { Alert, Button, IconButton, WorkspaceSwitcher } from "@/components/ui";
 import { startBackup } from "@/lib/start-backup";
 import { CommandPalette, type Command } from "./CommandPalette";
-import { CopilotDrawer, type CopilotProvider } from "./CopilotDrawer";
+import type { CopilotDrawer, CopilotProvider } from "./CopilotDrawer";
 
 interface NavItem {
   href: string;
@@ -122,6 +123,21 @@ export function AppShell({ account, workspace, projects = [], copilot = [], coun
   ];
   const [copilotOpen, setCopilotOpen] = useState(false);
   const copilotButton = useRef<HTMLButtonElement>(null);
+  // Loaded on the first open: the chat library is large and most visits never use it.
+  const [Copilot, setCopilot] = useState<typeof CopilotDrawer | null>(null);
+  const [copilotFailed, setCopilotFailed] = useState(false);
+
+  async function openCopilot() {
+    setCopilotOpen(true);
+    if (Copilot) return;
+    setCopilotFailed(false);
+    try {
+      const loaded = await import("./CopilotDrawer");
+      setCopilot(() => loaded.CopilotDrawer);
+    } catch {
+      setCopilotFailed(true);
+    }
+  }
 
   function closeCopilot() {
     setCopilotOpen(false);
@@ -178,7 +194,7 @@ export function AppShell({ account, workspace, projects = [], copilot = [], coun
                 ref={copilotButton}
                 aria-expanded={copilotOpen}
                 aria-controls="copilot"
-                onClick={() => (copilotOpen ? closeCopilot() : setCopilotOpen(true))}
+                onClick={() => (copilotOpen ? closeCopilot() : openCopilot())}
               >
                 Copilot
               </Button>
@@ -194,7 +210,28 @@ export function AppShell({ account, workspace, projects = [], copilot = [], coun
         </main>
       </div>
 
-      {!locked && <CopilotDrawer id="copilot" open={copilotOpen} onClose={closeCopilot} providers={copilot} />}
+      {Copilot ? (
+        <Copilot id="copilot" open={copilotOpen} onClose={closeCopilot} providers={copilot} />
+      ) : copilotOpen && (
+        <aside id="copilot" className="ui-drawer" aria-label="AI Copilot" onKeyDown={(e) => e.key === "Escape" && closeCopilot()}>
+          <div className="dt-panel-head">
+            <h2 className="dt-panel-title">Copilot</h2>
+            <IconButton label="Close Copilot" icon={<X className="dt-icon" aria-hidden />} onClick={closeCopilot} />
+          </div>
+          <div className="dt-chat" aria-live="polite">
+            {copilotFailed ? (
+              <Alert
+                tone="danger"
+                title="Copilot couldn't load"
+                body="Check your connection, then reload the page."
+                action={<Button size="sm" onClick={() => window.location.reload()}>Reload</Button>}
+              />
+            ) : (
+              <p className="t-sm c-muted">Loading…</p>
+            )}
+          </div>
+        </aside>
+      )}
     </div>
   );
 }

@@ -86,17 +86,22 @@ export function workspaceReadOnly(kind: string, owner: BillingFields) {
 }
 
 /**
- * Why a project can't change, or null. On Hobby only the owner's first three
- * projects stay active; the rest keep their last backup and stop new ones.
+ * Answers why a project of this workspace can't change, or null. On Hobby only the
+ * owner's first three projects stay active; the rest keep their last backup and stop
+ * new ones. A page can start this before it knows the project's id.
  */
-export async function readOnlyReason(ws: { kind: string; ownerId: string; owner: BillingFields }, projectId: string) {
+export async function readOnlyCheck(ws: { kind: string; ownerId: string; owner: BillingFields }): Promise<(projectId: string) => string | null> {
   const byWorkspace = workspaceReadOnly(ws.kind, ws.owner);
-  if (byWorkspace) return byWorkspace;
+  if (byWorkspace) return () => byWorkspace;
   const b = billingState(ws.owner);
   const limit = b.limits.projects;
-  if (!limit) return null;
+  if (!limit) return () => null;
   const active = await activeProjectIds(ws.ownerId, limit);
-  return active.has(projectId) ? null : `${b.name} includes ${limit} projects. This one is read-only until the owner upgrades.`;
+  return (projectId) => (active.has(projectId) ? null : `${b.name} includes ${limit} projects. This one is read-only until the owner upgrades.`);
+}
+
+export async function readOnlyReason(ws: { kind: string; ownerId: string; owner: BillingFields }, projectId: string) {
+  return (await readOnlyCheck(ws))(projectId);
 }
 
 async function activeProjectIds(ownerId: string, limit: number) {

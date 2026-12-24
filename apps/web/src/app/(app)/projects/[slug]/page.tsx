@@ -6,7 +6,7 @@ import { Alert, Badge, Strip, StripList } from "@/components/ui";
 import { requireWorkspace } from "@/lib/access";
 import prisma from "@/lib/db";
 import { LIST_CAP } from "@/lib/format";
-import { atLeast, loadMemberships, readOnlyReason } from "@/lib/members";
+import { atLeast, loadMemberships, readOnlyCheck } from "@/lib/members";
 import { formatWhen, loadWorkspace, projectRow } from "@/lib/workspace";
 import { MoveProject } from "./MoveProject";
 import { ProjectWorkspace } from "./ProjectWorkspace";
@@ -14,7 +14,15 @@ import { ProjectWorkspace } from "./ProjectWorkspace";
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const { user, workspace } = await requireWorkspace();
-  const ws = await loadWorkspace(workspace.id);
+  const viewer = !atLeast(workspace.role, "DEVELOPER");
+  const [ws, events, readOnlyFor, memberships] = await Promise.all([
+    loadWorkspace(workspace.id),
+    viewer
+      ? Promise.resolve([])
+      : prisma.projectEvent.findMany({ where: { project: { workspaceId: workspace.id, slug, archivedAt: null } }, orderBy: { createdAt: "desc" }, take: LIST_CAP }),
+    readOnlyCheck(workspace),
+    loadMemberships(user.id),
+  ]);
   const project = ws.projects.find((p) => p.slug === slug);
   if (!project) {
     // An archived project's page is its shutdown report.
@@ -24,12 +32,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   }
 
   const now = new Date();
-  const viewer = !atLeast(workspace.role, "DEVELOPER");
-  const [events, readOnly, memberships] = await Promise.all([
-    viewer ? Promise.resolve([]) : prisma.projectEvent.findMany({ where: { projectId: project.id }, orderBy: { createdAt: "desc" }, take: LIST_CAP }),
-    readOnlyReason(workspace, project.id),
-    loadMemberships(user.id),
-  ]);
+  const readOnly = readOnlyFor(project.id);
   // Moving needs Admin or Owner on both sides.
   const targets = memberships
     .filter((m) => m.workspaceId !== workspace.id && atLeast(m.role, "ADMIN"))
