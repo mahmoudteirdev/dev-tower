@@ -1,6 +1,6 @@
 import "server-only";
 
-import { streamDevTowerCopilot } from "@dev-tower/ai";
+import { COPILOT_TIMED_OUT, streamDevTowerCopilot } from "@dev-tower/ai";
 import type { UIMessage } from "ai";
 import { knownSecretsFor, resolveAiKey } from "./ai-keys";
 import { createBackupRuns, describeRun } from "./backups";
@@ -126,7 +126,13 @@ export async function assistantReply(phone: Phone, messages: unknown) {
     throw err;
   }
   const { result, report } = streamed;
-  const text = await result.text;
+  let text;
+  try {
+    text = await result.text;
+  } catch (err) {
+    if (err instanceof Error && err.name === "TimeoutError") throw new SecurityGateError(COPILOT_TIMED_OUT, 504, "TIMEOUT");
+    throw err;
+  }
   await prisma.aiRequest.create({ data: { userId, provider: key.provider, redacted: report.count } });
   return { text, provider: key.provider, redacted: report.count, keys: [...new Set(report.keys)] };
 }

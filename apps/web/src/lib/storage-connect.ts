@@ -129,6 +129,7 @@ export async function finishGoogle(who: Actor, params: URLSearchParams): Promise
       grant_type: "authorization_code",
       redirect_uri: redirectUri(),
     }),
+    signal: AbortSignal.timeout(15_000),
   });
   const token = (await res.json().catch(() => ({}))) as { refresh_token?: string; id_token?: string; scope?: string };
   if (!res.ok || !token.refresh_token) return "failed";
@@ -177,6 +178,7 @@ export async function disconnect(who: Actor, kind: StorageKind) {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ token: unseal(c.secret) }),
+      signal: AbortSignal.timeout(15_000),
     }).catch(() => undefined);
   }
   await changed(who, ws, kind, "disconnected");

@@ -43,7 +43,7 @@ export default function Assistant() {
     setBusy(true);
     setProblem(null);
     try {
-      const r = await request<AssistantReply>("/api/mobile/assistant", { body: { messages: next.map(({ role, text }) => ({ role, text })) } });
+      const r = await request<AssistantReply>("/api/mobile/assistant", { body: { messages: next.map(({ role, text }) => ({ role, text })) }, timeoutMs: 130_000 });
       setMessages([...next, { role: "assistant", text: r.text, provider: PROVIDER[r.provider], redacted: r.redacted }]);
     } catch (e) {
       setMessages(messages);

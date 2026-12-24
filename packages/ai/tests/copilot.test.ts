@@ -106,4 +106,42 @@ describe("AI Copilot & Secret Redaction", () => {
       sentUserText: "Is [REDACTED:STRIPE_WEBHOOK_SECRET] the right webhook secret?",
     });
   });
+
+  /** Says a word, then nothing. */
+  const stalled = () =>
+    new MockLanguageModelV4({
+      doStream: async () => ({
+        stream: new ReadableStream({
+          start(out) {
+            out.enqueue({ type: "text-start", id: "t" });
+            out.enqueue({ type: "text-delta", id: "t", delta: "ok" });
+          },
+        }),
+      }),
+    });
+  const ask = [{ id: "u1", role: "user" as const, parts: [{ type: "text" as const, text: "Hi" }] }];
+
+  it("ends an answer that stalls", async () => {
+    const { result } = await streamDevTowerCopilot(ask, { provider: "anthropic", apiKey: "", projects: [], model: stalled(), timeoutMs: 200 });
+    await expect(result.text).rejects.toMatchObject({ name: "TimeoutError" });
+  });
+
+  it("ends a wait for a model that never answers", async () => {
+    const model = new MockLanguageModelV4({ doStream: ({ abortSignal }) => new Promise((_, no) => abortSignal!.addEventListener("abort", () => no(abortSignal!.reason))) });
+    const { result } = await streamDevTowerCopilot(ask, { provider: "anthropic", apiKey: "", projects: [], model, timeoutMs: 200 });
+    const chunks: string[] = [];
+    for await (const chunk of result.toUIMessageStream()) chunks.push(chunk.type);
+    // The chat route turns this one into its "timed out" sentence.
+    expect(chunks.at(-1)).toBe("abort");
+    expect(chunks).not.toContain("error");
+  });
+
+  it("stops the model when the person leaves", async () => {
+    const model = stalled();
+    const page = new AbortController();
+    const { result } = await streamDevTowerCopilot(ask, { provider: "anthropic", apiKey: "", projects: [], model, abortSignal: page.signal });
+    setTimeout(() => page.abort(), 100);
+    await result.consumeStream();
+    expect(model.doStreamCalls[0]!.abortSignal!.aborted).toBe(true);
+  });
 });

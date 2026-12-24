@@ -29,7 +29,7 @@ export default function Projects() {
       refreshing={refreshing}
       onRefresh={refresh}
     >
-      {offline ? <Notice>Offline. Showing data from {clock(offline)}.</Notice> : null}
+      {offline ? <Notice>{data?.timedOut ? "Dev Tower timed out" : "Offline"}. Showing data from {clock(offline)}.</Notice> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {!data && !error ? <Skeleton /> : null}
       {all.length ? <Field label="Search projects" value={q} onChangeText={setQ} autoCapitalize="none" autoCorrect={false} /> : null}

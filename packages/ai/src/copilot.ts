@@ -35,6 +35,10 @@ export interface CreateCopilotOptions {
   projects: CopilotContextProject[];
   /** The person's own vault values; each is replaced with `[REDACTED:KEY]` before anything leaves. */
   knownSecrets?: KnownSecret[];
+  /** COPILOT_MS unless a test sets it. */
+  timeoutMs?: number;
+  /** Stops the answer, e.g. when the person closes the page. */
+  abortSignal?: AbortSignal;
   /** Tests pass a mock model here instead of a provider and key. */
   model?: LanguageModel;
 }
@@ -181,6 +185,10 @@ export function buildCopilotTools(projects: CopilotContextProject[]) {
   };
 }
 
+/** Longest one answer may take, tools included. */
+export const COPILOT_MS = 120_000;
+export const COPILOT_TIMED_OUT = "Copilot timed out after 2 minutes. Ask again, or ask for less at once.";
+
 export async function streamDevTowerCopilot(
   messages: UIMessage[],
   options: CreateCopilotOptions,
@@ -191,6 +199,7 @@ export async function streamDevTowerCopilot(
   const modelMessages = await convertToModelMessages(sanitized);
   assertNoKnownValues(modelMessages, known);
 
+  const timeout = AbortSignal.timeout(options.timeoutMs ?? COPILOT_MS);
   const result = streamText({
     model,
     system: [
@@ -203,6 +212,7 @@ export async function streamDevTowerCopilot(
     messages: modelMessages,
     tools: buildCopilotTools(options.projects),
     stopWhen: isStepCount(5),
+    abortSignal: options.abortSignal ? AbortSignal.any([options.abortSignal, timeout]) : timeout,
   });
   return { result, report };
 }

@@ -24,6 +24,7 @@ type ApiError = { error?: string; message?: string };
 /** One request to the Dev Tower API as this token. Errors come back as the API's own sentence. */
 async function request<T>(path: string, body?: unknown): Promise<{ ok: true; data: T } | { ok: false; message: string }> {
   if (!token) return { ok: false, message: "DT_MCP_TOKEN isn't set. Create a token in Dev Tower → MCP and store it in your environment." };
+  const signal = AbortSignal.timeout(15_000);
   try {
     const res = await fetch(`${api}${path}`, {
       method: body === undefined ? "GET" : "POST",
@@ -34,11 +35,16 @@ async function request<T>(path: string, body?: unknown): Promise<{ ok: true; dat
         "x-dt-client": server.getClientVersion()?.name ?? "MCP client",
       },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
     });
-    const json = (await res.json().catch(() => ({}))) as T & ApiError;
+    const json = (await res.json().catch((err) => {
+      if (signal.aborted) throw err;
+      return {};
+    })) as T & ApiError;
     if (!res.ok) return { ok: false, message: json.message ?? json.error ?? `Dev Tower answered ${res.status}.` };
     return { ok: true, data: json };
   } catch (err) {
+    if (signal.aborted) return { ok: false, message: `Dev Tower at ${api} timed out: no answer in 15 seconds.` };
     return { ok: false, message: `Couldn't reach Dev Tower at ${api}: ${err instanceof Error ? err.message : String(err)}` };
   }
 }

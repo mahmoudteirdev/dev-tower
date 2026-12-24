@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { ApiError, call, isOffline } from "./api";
+import { ApiError, call, isOffline, isTimeout } from "./api";
 import { forgetDeviceKey, secrets } from "./device";
 
 type Session = { api: string; token: string };
@@ -10,9 +10,9 @@ type Ctx = {
   session: Session | null;
   signIn: (s: Session) => Promise<void>;
   signOut: () => Promise<void>;
-  request: <T>(path: string, opts?: { method?: string; body?: unknown }) => Promise<T>;
+  request: <T>(path: string, opts?: { method?: string; body?: unknown; timeoutMs?: number }) => Promise<T>;
   /** For Pulse and Projects only (they hold no values): the last answer is kept for offline. */
-  cached: <T>(path: string) => Promise<{ data: T; offlineSince: Date | null }>;
+  cached: <T>(path: string) => Promise<{ data: T; offlineSince: Date | null; timedOut?: boolean }>;
 };
 
 const SessionContext = createContext<Ctx | null>(null);
@@ -44,7 +44,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const request = useCallback(
-    async <T,>(path: string, opts: { method?: string; body?: unknown } = {}) => {
+    async <T,>(path: string, opts: { method?: string; body?: unknown; timeoutMs?: number } = {}) => {
       if (!session) throw new ApiError("This phone isn't paired.", 401);
       try {
         return await call<T>(session.api, path, { ...opts, token: session.token });
@@ -64,10 +64,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         await AsyncStorage.setItem(CACHE + path, JSON.stringify({ at: Date.now(), data }));
         return { data, offlineSince: null };
       } catch (e) {
-        const saved = isOffline(e) ? await AsyncStorage.getItem(CACHE + path) : null;
+        const saved = isOffline(e) || isTimeout(e) ? await AsyncStorage.getItem(CACHE + path) : null;
         if (!saved) throw e;
         const { at, data } = JSON.parse(saved) as { at: number; data: T };
-        return { data, offlineSince: new Date(at) };
+        return { data, offlineSince: new Date(at), timedOut: isTimeout(e) };
       }
     },
     [request],

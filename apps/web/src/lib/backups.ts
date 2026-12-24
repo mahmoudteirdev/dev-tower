@@ -3,7 +3,7 @@ import "server-only";
 import { spawn } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { downloadBackup, runEncryptedBackup } from "@dev-tower/backup";
+import { downloadBackup, runEncryptedBackup, TRANSFER_MS } from "@dev-tower/backup";
 import { decryptSecret, redactTextForAI } from "@dev-tower/core";
 import type { Prisma } from "@prisma/client";
 import { readOnlyProjects, readOnlyReason, type CurrentWorkspace } from "./members";
@@ -91,12 +91,14 @@ function connection(url: string, database?: string) {
   const full = u.toString();
   const password = decodeURIComponent(u.password);
   u.password = "";
-  return { full, withoutPassword: u.toString(), env: { PGPASSWORD: password } };
+  return { full, withoutPassword: u.toString(), env: { PGPASSWORD: password, PGCONNECT_TIMEOUT: "10" } };
 }
 
 async function withClient<T>(url: string, fn: (c: Client) => Promise<T>) {
-  const client = new Client({ connectionString: url });
-  await client.connect();
+  const client = new Client({ connectionString: url, connectionTimeoutMillis: 10_000 });
+  await client.connect().catch((err: Error) => {
+    throw err.message === "timeout expired" ? new Error("The connection to the database timed out.") : err;
+  });
   try {
     return await fn(client);
   } finally {
@@ -208,23 +210,36 @@ async function failUnstarted(work: Work, at: number) {
 }
 
 export function runWork({ kind, id, userId }: Work) {
+  const left = transferTime();
   return withHeartbeat([id], () =>
-    kind === "backup" ? executeBackupRun(id)
-    : kind === "final" ? backupAndDrill(userId!, id)
-    : kind === "drill" ? runDrill(id)
-    : restoreProduction(id),
+    kind === "backup" ? executeBackupRun(id, left)
+    : kind === "final" ? backupAndDrill(userId!, id, left)
+    : kind === "drill" ? runDrill(id, left)
+    : restoreProduction(id, left),
   );
 }
 
+/**
+ * How long an upload or download starting now may take. On Vercel all of one piece of work
+ * shares the function's 5 minutes, so it also has to leave time to record how it went.
+ * Elsewhere nothing ends the work, and a big backup on a slow line may need long.
+ */
+function transferTime() {
+  if (!process.env.VERCEL) return () => 60 * 60_000;
+  const end = Date.now() + 285_000;
+  return () => Math.max(1, Math.min(TRANSFER_MS, end - Date.now()));
+}
+type TransferTime = ReturnType<typeof transferTime>;
+
 /** Final backup, then a restore drill of it. */
-async function backupAndDrill(userId: string, runId: string) {
-  await executeBackupRun(runId);
+async function backupAndDrill(userId: string, runId: string, left: TransferTime) {
+  await executeBackupRun(runId, left);
   const run = await prisma.backupRun.findUnique({ where: { id: runId }, select: { status: true } });
   if (run?.status !== "OK" && run?.status !== "PARTIAL") return;
   try {
     if (await assertDrillable(userId, runId)) return;
     const drill = await prisma.restoreDrill.create({ data: { runId, status: "RUNNING" } });
-    await withHeartbeat([drill.id], () => runDrill(drill.id));
+    await withHeartbeat([drill.id], () => runDrill(drill.id, left));
   } catch (err) {
     console.error(`[dev-tower] final backup drill didn't start: ${message(err)}`);
   }
@@ -400,7 +415,7 @@ export function describeRun(run: { status: string; stage: string | null; started
     : "Dev Tower couldn't connect to the database, so nothing was dumped.";
 }
 
-async function executeBackupRun(runId: string) {
+async function executeBackupRun(runId: string, left: TransferTime) {
   const log = logger();
   let stage = "connect";
   /** Moves on to the next stage and saves it for the pages that follow the run. Not saving it must not stop a backup. */
@@ -463,6 +478,7 @@ async function executeBackupRun(runId: string) {
       masterKey,
       drivers: dests.map((d) => d.driver!),
       kit: kit && { kitId: kit.kitId, publicKey: Buffer.from(kit.publicKey, "base64url") },
+      uploadMs: left,
       onEncrypted: () => enter("upload"),
     });
     log.say(`encrypt ok · AES-256-GCM · sha256:${fingerprint(result.metadata.plaintextSha256)}${result.kitId ? ` · locked to ${result.kitId}` : " · no Recovery Kit yet"}`);
@@ -558,15 +574,16 @@ export async function assertDrillable(userId: string, runId: string) {
 async function downloadRun(
   workspaceId: string,
   run: { plaintextSha256: string | null; snapshots: { status: string; target: string; storageId: string | null; remoteId: string | null; remoteKey: string }[] },
+  left: TransferTime,
 ) {
   const uploaded = run.snapshots.filter((s) => s.status === "UPLOADED").sort((a, b) => Number(b.target === "local") - Number(a.target === "local"));
-  // One copy that can't be read (an expired account, a deleted file) must not hide a good one.
+  // One copy that can't be read (an expired account, a deleted file) must not hide a good one, nor use up its time.
   let failure: string | null = null;
-  for (const snapshot of uploaded) {
+  for (const [i, snapshot] of uploaded.entries()) {
     const dest = await destinationOf(workspaceId, snapshot);
     if (!dest) continue;
     try {
-      const raw = await downloadBackup(dest.driver!, snapshot.remoteId ?? snapshot.remoteKey, run.plaintextSha256!, process.env.VAULT_MASTER_KEY!);
+      const raw = await downloadBackup(dest.driver!, snapshot.remoteId ?? snapshot.remoteKey, run.plaintextSha256!, process.env.VAULT_MASTER_KEY!, left() / (uploaded.length - i));
       return { raw, label: dest.label };
     } catch (err) {
       failure = `${dest.label}: ${message(err)}`;
@@ -576,7 +593,7 @@ async function downloadRun(
   throw new StageError("download", "The storage holding this backup was disconnected. The file is still there; if it was locked to your Recovery Kit, dt restore opens it.");
 }
 
-async function runDrill(drillId: string) {
+async function runDrill(drillId: string, left: TransferTime) {
   const log = logger();
   const drill = await prisma.restoreDrill.findUniqueOrThrow({
     where: { id: drillId },
@@ -588,7 +605,7 @@ async function runDrill(drillId: string) {
   let created = false;
 
   try {
-    const { raw, label } = await downloadRun(run.job.project.workspaceId, run);
+    const { raw, label } = await downloadRun(run.job.project.workspaceId, run, left);
     const dest = { label };
     log.say(`download ok from ${dest.label} · SHA-256 matches · decrypted ${formatBytes(raw.byteLength)}`);
 
@@ -670,7 +687,7 @@ export async function assertRestorable(userId: string, runId: string) {
  * Replaces the live database with a backup: back up the current data first,
  * restore in one transaction (all or nothing), then compare row counts.
  */
-async function restoreProduction(drillId: string) {
+async function restoreProduction(drillId: string, left: TransferTime) {
   const log = logger();
   const drill = await prisma.restoreDrill.findUniqueOrThrow({
     where: { id: drillId },
@@ -692,7 +709,7 @@ async function restoreProduction(drillId: string) {
     // 1. Safety backup of what's there now. If it fails, production is never touched.
     const safety = await prisma.backupRun.create({ data: { jobId: run.jobId, status: "RUNNING" } });
     await prisma.restoreDrill.update({ where: { id: drillId }, data: { safetyRunId: safety.id } });
-    await withHeartbeat([safety.id], () => executeBackupRun(safety.id));
+    await withHeartbeat([safety.id], () => executeBackupRun(safety.id, left));
     const safe = await prisma.backupRun.findUniqueOrThrow({ where: { id: safety.id } });
     if (safe.status !== "OK" && safe.status !== "PARTIAL") {
       log.say(`safety backup #${safe.number} failed: ${safe.error}`);
@@ -703,7 +720,7 @@ async function restoreProduction(drillId: string) {
     log.say(`safety backup #${safe.number} ok · current data saved`);
 
     // 2. The chosen backup.
-    const { raw, label } = await downloadRun(project.workspaceId, run);
+    const { raw, label } = await downloadRun(project.workspaceId, run, left);
     log.say(`download ok from ${label} · SHA-256 matches · decrypted ${formatBytes(raw.byteLength)}`);
 
     // 3. Restore in one transaction: any error rolls everything back.

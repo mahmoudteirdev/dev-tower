@@ -1,5 +1,5 @@
-import { streamDevTowerCopilot } from "@dev-tower/ai";
-import type { UIMessage } from "ai";
+import { COPILOT_TIMED_OUT, streamDevTowerCopilot } from "@dev-tower/ai";
+import { createUIMessageStreamResponse, type UIMessage, type UIMessageChunk } from "ai";
 import { NextResponse } from "next/server";
 import { isAiProvider, knownSecretsFor, resolveAiKey, type CopilotMetadata } from "@/lib/ai-keys";
 import { copilotProjects } from "@/lib/copilot-context";
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
 
     let streamed;
     try {
-      streamed = await streamDevTowerCopilot(body.messages, { ...key, projects, knownSecrets: await knownSecretsFor(userId) });
+      streamed = await streamDevTowerCopilot(body.messages, { ...key, projects, knownSecrets: await knownSecretsFor(userId), abortSignal: request.signal });
     } catch (err) {
       if (err instanceof Error && err.message.startsWith("Redaction check failed")) {
         return NextResponse.json({ error: err.message }, { status: 422 });
@@ -43,7 +43,12 @@ export async function POST(request: Request) {
     await prisma.aiRequest.create({ data: { userId, provider: key.provider, redacted: report.count } });
 
     const metadata: CopilotMetadata = { provider: key.provider, redacted: report.count, keys: [...new Set(report.keys)], sent: report.sentUserText };
-    return result.toUIMessageStreamResponse({ messageMetadata: ({ part }) => (part.type === "start" ? metadata : undefined) });
+    // A stopped answer ends without an error. If the page is still there to read this, it was the timeout.
+    const sayTimedOut = new TransformStream<UIMessageChunk, UIMessageChunk>({
+      transform: (chunk, out) => out.enqueue(chunk.type === "abort" ? { type: "error", errorText: COPILOT_TIMED_OUT } : chunk),
+    });
+    const stream = result.toUIMessageStream({ messageMetadata: ({ part }) => (part.type === "start" ? metadata : undefined) });
+    return createUIMessageStreamResponse({ stream: stream.pipeThrough(sayTimedOut) });
   } catch (err) {
     return securityErrorResponse(err);
   }

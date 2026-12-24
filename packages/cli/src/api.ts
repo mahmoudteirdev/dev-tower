@@ -12,18 +12,25 @@ export async function call<T = Json>(path: string, opts: { method?: string; body
     headers.authorization = `Bearer ${creds.token}`;
   }
   const base = apiUrl(opts.api);
+  const timeoutMs = opts.timeoutMs ?? 30_000;
+  const signal = AbortSignal.timeout(timeoutMs);
   let res: Response;
+  let json: T & { error?: string; message?: string; code?: string };
   try {
     res = await fetch(`${base}${path}`, {
       method: opts.method ?? (opts.body === undefined ? "GET" : "POST"),
       headers,
       body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
-      signal: opts.timeoutMs ? AbortSignal.timeout(opts.timeoutMs) : undefined,
+      signal,
     });
+    json = (await res.json().catch((err) => {
+      if (signal.aborted) throw err;
+      return {};
+    })) as typeof json;
   } catch (err) {
+    if (signal.aborted) throw new CliError(`Dev Tower at ${base} timed out: no answer in ${timeoutMs / 1000} seconds.`);
     throw new CliError(`Couldn't reach Dev Tower at ${base}: ${err instanceof Error ? err.message : String(err)}`);
   }
-  const json = (await res.json().catch(() => ({}))) as T & { error?: string; message?: string; code?: string };
   if (res.status === 401 && opts.auth !== false) throw new CliError("Your CLI sign-in expired or was revoked. Run dt login again.");
   return { ok: res.ok, status: res.status, data: json };
 }

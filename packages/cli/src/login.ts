@@ -53,7 +53,7 @@ export async function login(opts: { api?: string; browser: boolean }) {
     saveCredentials({ api, token: res.data.token!, user: res.data.user!, expiresAt: res.data.expiresAt! });
     // Signing in again replaces the old token: revoke it so it can't linger.
     if (previous && previous.api === api) {
-      await fetch(`${api}/api/cli/me`, { method: "DELETE", headers: { authorization: `Bearer ${previous.token}` } }).catch(() => undefined);
+      await fetch(`${api}/api/cli/me`, { method: "DELETE", headers: { authorization: `Bearer ${previous.token}` }, signal: AbortSignal.timeout(30_000) }).catch(() => undefined);
     }
     ok(`Signed in as ${res.data.user!.name} <${res.data.user!.email}>`, `token expires ${res.data.expiresAt!.slice(0, 10)}`);
     return;

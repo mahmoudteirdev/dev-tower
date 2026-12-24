@@ -47,7 +47,7 @@ export default function Pulse() {
         </Button>
       }
     >
-      {offline ? <Notice>Offline. Showing data from {clock(offline)}.</Notice> : null}
+      {offline ? <Notice>{data?.timedOut ? "Dev Tower timed out" : "Offline"}. Showing data from {clock(offline)}.</Notice> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {!pulse && !error ? <Skeleton /> : null}
 

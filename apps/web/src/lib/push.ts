@@ -88,6 +88,7 @@ async function send(phone: { id: string; label: string; pushToken: string | null
     method: "POST",
     headers,
     body: JSON.stringify(msgs.map((m) => ({ to: phone.pushToken, title: m.title, body: m.body, sound: "default", data: { open: "pulse" } }))),
+    signal: AbortSignal.timeout(15_000),
   }).catch(() => null);
   const tickets = ((await res?.json().catch(() => null)) as { data?: { status: string; details?: { error?: string } }[] } | null)?.data ?? [];
   // The phone uninstalled the app or turned notifications off: stop pushing to it.

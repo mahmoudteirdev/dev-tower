@@ -25,6 +25,7 @@ export interface BackupStorageDriver {
     objectKey: string,
     encryptedPayload: Buffer,
     metadata: BackupArtifactMetadata,
+    timeoutMs?: number,
   ): Promise<UploadedBackupResult>;
-  download(remoteKeyOrId: string): Promise<Buffer>;
+  download(remoteKeyOrId: string, timeoutMs?: number): Promise<Buffer>;
 }

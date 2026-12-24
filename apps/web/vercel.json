@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["fra1"],
-  "buildCommand": "sh scripts/pg-tools.sh && next build"
+  "buildCommand": "sh scripts/pg-tools.sh && next build",
+  "functions": {
+    "src/app/api/ai/chat/route.ts": { "supportsCancellation": true }
+  }
 }

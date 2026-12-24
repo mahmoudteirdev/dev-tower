@@ -54,7 +54,13 @@ async function s3Archives(source: string): Promise<Archive[]> {
     credentials: process.env.BACKUP_S3_ACCESS_KEY_ID
       ? { accessKeyId: process.env.BACKUP_S3_ACCESS_KEY_ID, secretAccessKey: process.env.BACKUP_S3_SECRET_ACCESS_KEY ?? "" }
       : undefined,
+    // A try ends when nothing arrives for a minute, however long a big archive takes on a slow line.
+    requestHandler: { connectionTimeout: 10_000, socketTimeout: 60_000 },
   });
+  const failed = (what: string, err: unknown) => {
+    const why = err instanceof Error && err.name === "TimeoutError" ? "the storage timed out." : err instanceof Error ? err.message : String(err);
+    return new CliError(`Couldn't read ${what}: ${why}`);
+  };
   const found: Archive[] = [];
   let token: string | undefined;
   try {
@@ -68,13 +74,19 @@ async function s3Archives(source: string): Promise<Archive[]> {
           where: `s3://${bucket}/${key}`,
           bytes: o.Size ?? 0,
           modified: o.LastModified ?? new Date(0),
-          read: async () => Buffer.from(await (await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }))).Body!.transformToByteArray()),
+          read: async () => {
+            try {
+              return Buffer.from(await (await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }))).Body!.transformToByteArray());
+            } catch (err) {
+              throw failed(`s3://${bucket}/${key}`, err);
+            }
+          },
         });
       }
       token = page.IsTruncated ? page.NextContinuationToken : undefined;
     } while (token);
   } catch (err) {
-    throw new CliError(`Couldn't read ${source}: ${err instanceof Error ? err.message : String(err)}`);
+    throw failed(source, err);
   }
   return found;
 }

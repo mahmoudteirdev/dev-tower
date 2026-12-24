@@ -203,8 +203,8 @@ export async function testDriver(driver: S3BackupDriver | GoogleDriveBackupDrive
       ciphertextSha256: "",
       plaintextBytes: payload.length,
       encryptedBytes: payload.length,
-    });
-    const back = await driver.download(up.remoteId ?? up.remoteKey);
+    }, 20_000);
+    const back = await driver.download(up.remoteId ?? up.remoteKey, 20_000);
     if (driver instanceof GoogleDriveBackupDriver && up.remoteId) await driver.remove(up.remoteId).catch(() => undefined);
     if (!back.equals(payload)) throw new Error("The file came back different.");
   };

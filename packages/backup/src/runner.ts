@@ -10,6 +10,8 @@ export interface RunEncryptedBackupParams {
   /** When set, the archive can also be opened with the Recovery Kit words. */
   kit?: RecoveryKitPublicKey | null;
   timestamp?: Date;
+  /** How long the uploads may take, read when they start. */
+  uploadMs?: () => number;
   /** Called between encrypting and the first upload. */
   onEncrypted?: () => Promise<void>;
 }
@@ -19,8 +21,8 @@ export type UploadOutcome =
   | { target: BackupTargetType; ok: false; error: string };
 
 /**
- * Encrypts a dump locally, then uploads it to every destination. A failing
- * destination doesn't stop the others; each outcome is reported.
+ * Encrypts a dump locally, then uploads it to every destination at once. A failing
+ * or stalled destination doesn't stop the others; each outcome is reported.
  */
 export async function runEncryptedBackup(params: RunEncryptedBackupParams) {
   const ts = (params.timestamp ?? new Date()).toISOString().replace(/[:.]/g, "-");
@@ -40,21 +42,23 @@ export async function runEncryptedBackup(params: RunEncryptedBackupParams) {
   };
 
   await params.onEncrypted?.();
-  const uploads: UploadOutcome[] = [];
-  for (const driver of params.drivers) {
-    try {
-      const up = await driver.upload(objectKey, encrypted.buffer, metadata);
-      uploads.push({ target: driver.target, ok: true, remoteKey: up.remoteKey, remoteId: up.remoteId });
-    } catch (err) {
-      uploads.push({ target: driver.target, ok: false, error: err instanceof Error ? err.message : String(err) });
-    }
-  }
+  const timeoutMs = params.uploadMs?.();
+  const uploads = await Promise.all(
+    params.drivers.map(async (driver): Promise<UploadOutcome> => {
+      try {
+        const up = await driver.upload(objectKey, encrypted.buffer, metadata, timeoutMs);
+        return { target: driver.target, ok: true, remoteKey: up.remoteKey, remoteId: up.remoteId };
+      } catch (err) {
+        return { target: driver.target, ok: false, error: err instanceof Error ? err.message : String(err) };
+      }
+    }),
+  );
   return { metadata, kitId: encrypted.kitId, uploads };
 }
 
 /** Downloads an archive, decrypts it with the vault key and checks its SHA-256. */
-export async function downloadBackup(driver: BackupStorageDriver, remoteKeyOrId: string, expectedSha256: string, masterKey: string) {
-  const { rawData, plaintextSha256 } = decryptBackupBuffer(await driver.download(remoteKeyOrId), masterKey);
+export async function downloadBackup(driver: BackupStorageDriver, remoteKeyOrId: string, expectedSha256: string, masterKey: string, timeoutMs?: number) {
+  const { rawData, plaintextSha256 } = decryptBackupBuffer(await driver.download(remoteKeyOrId, timeoutMs), masterKey);
   if (plaintextSha256 !== expectedSha256) {
     throw new Error(`Downloaded backup hash ${plaintextSha256.slice(0, 8)}… doesn't match the recorded ${expectedSha256.slice(0, 8)}….`);
   }

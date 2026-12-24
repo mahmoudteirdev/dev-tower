@@ -89,7 +89,7 @@ export async function scan(opts: { path?: string; workspace?: string; dryRun: bo
     if (opts.dryRun) {
       ok(body.slug, detail);
     } else {
-      const res = await call<{ error?: string }>("/api/projects", { body });
+      const res = await call<{ error?: string }>("/api/projects", { body, timeoutMs: 120_000 });
       if (res.ok) ok(body.slug, `${detail}${keys ? " → vault" : ""}`);
       else {
         failed++;
