@@ -19,6 +19,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
         <p><strong>Secret values:</strong> stored encrypted with AES-256-GCM and shown only to you after your Passkey or 2FA. Our server holds the encryption key; the Security page explains when it decrypts.</p>
         <p><strong>Model and storage keys:</strong> a Claude, Gemini or OpenAI key, S3 keys or a Google Drive token you add are stored encrypted like your other secrets.</p>
         <p><strong>Activity:</strong> an audit log of sign-ins, reveals, restores and tokens, with the device used.</p>
+        <p><strong>Page speed:</strong> how fast pages open, with your country, browser, device type and connection speed. Project names, run ids and anything after “?” in an address are left out, and invite, recovery and CLI approval pages send nothing.</p>
         <p><strong>Billing:</strong> your plan. Card details will stay with our payment provider, [PAYMENT PROVIDER].</p>
       </>
     ),
@@ -36,6 +37,7 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
     body: (
       <>
         <p>[HOSTING PROVIDER]: runs our servers. Resend: sends sign-up codes, invites, recovery links and security notices, so it handles your email address and what those emails say. [PAYMENT PROVIDER]: handles cards and invoices.</p>
+        <p>Vercel Speed Insights: receives the page speed data. It sets no cookies. It uses a device id that changes every day, and Vercel says the data isn’t tied to your identity or IP address.</p>
         <p>Your own AI provider, only if you connect one, and only redacted text. We don’t sell data, show ads or train models on your content.</p>
       </>
     ),

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { PageSpeed } from "@/components/PageSpeed";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen">
         {children}
+        {process.env.VERCEL && <PageSpeed />}
       </body>
     </html>
   );
